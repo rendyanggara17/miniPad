@@ -1,0 +1,73 @@
+# HarmonyOS 4.3 device baseline — Huawei MatePad Mini
+
+Sanitized device facts collected over ADB on 2026-12-25. No serial numbers, account IDs, or other
+personal identifiers are recorded here.
+
+## Device and firmware
+
+| Fact | Value | Source |
+|---|---|---|
+| Manufacturer | HUAWEI | `getprop ro.product.manufacturer` |
+| Model / product | MLR-W09 | `getprop ro.product.model` |
+| Device | HWMLR | `getprop ro.product.device` |
+| Build display ID | `MLR-W09 4.3.0.118(C301E3R1P2)` | `getprop ro.build.display.id` |
+| HarmonyOS | 4.3.0 | `getprop hw_sc.build.platform.version` |
+| EMUI | EmotionUI_15.0.0 | `getprop ro.build.version.emui` |
+| Android version | 12 | `getprop ro.build.version.release` |
+| Android SDK / API | 31 | `getprop ro.build.version.sdk` |
+| Security patch | 2021-10-05 | `getprop ro.build.version.security_patch` |
+| CPU ABI | arm64-v8a | `getprop ro.product.cpu.abi` |
+| RAM | 12,096,280 kB (~11.5 GiB) | `/proc/meminfo` |
+
+## Display
+
+| Fact | Value | Source |
+|---|---|---|
+| Physical size | 1600 x 2560 px | `wm size` |
+| Density | 380 dpi | `wm density` |
+| Approx. dp (portrait) | ~674 x 1078 dp | computed from size/density |
+| Supported refresh rates | 60, 90, 120 Hz | `dumpsys display` |
+| Active display mode during audit | 90 Hz (`mActiveSfDisplayMode`) | `dumpsys display` |
+| Default/base mode | 60 Hz (`baseModeId=1`, primary range 0–60) | `dumpsys display` |
+| `peak_refresh_rate` / `min_refresh_rate` | `null` / `null` | `settings get system` |
+| Cutout | none reported (`DisplayCutout` insets all 0) | `dumpsys window displays` |
+| Rotation during audit | `ROTATION_0` (portrait), auto-rotate off | `dumpsys window displays`, settings |
+| Brightness during audit | 4 (manual mode) | `settings get system` |
+| Battery during audit | 4 %, charging | `dumpsys battery` |
+
+## Current HOME setup
+
+| Fact | Value |
+|---|---|
+| Default HOME | `com.huawei.android.launcher/.unihome.UniHomeLauncher` |
+| Huawei Home version | 14.5.0.670 (versionCode 140500670, minSdk 30, targetSdk 34) |
+| User setup complete | 1 |
+| Device provisioned | 1 |
+| HOME activities installed | Huawei Home, Kids Corner (`com.huawei.kidsmode/.HomeActivity`), FallbackHome (`com.android.settings/.FallbackHome`) |
+| Foreground after audit | Huawei Home restored with HOME key |
+
+## Default-launcher selection
+
+`android.settings.HOME_SETTINGS` resolves to
+`com.android.permissioncontroller/.role.ui.HomeSettingsActivity`. Opening it on the tablet showed a
+**Default home app** screen with the choices **Huawei Home** and **Kids Corner** (no third-party
+launcher was installed at audit time). The role-based default-home picker is therefore present and
+functional; the third-party (MiniPad) entry still has to be confirmed after the first install.
+
+Rollback path: keep Huawei Home installed and enabled at all times, and switch back from this same
+**Default home app** screen (or `adb shell cmd role add-role-holder android.app.role.HOME
+com.huawei.android.launcher` only if the UI path is unavailable). Never disable or uninstall Huawei
+Home or SystemUI.
+
+## Compatibility notes and limitations
+
+- Target device runs Android 12 (API 31) under HarmonyOS 4.3.0.118; upstream compiles/targets SDK 36
+  with minSdk 26, so install and runtime behaviour on API 31 must be verified on this tablet.
+- Security patch level reports 2021-10-05; this is recorded as reported and does not imply a missing
+  HarmonyOS update.
+- The tablet was at 4 % battery (charging) during the audit. Charge it before installation,
+  performance runs, or battery tests; measurements taken now are not representative.
+- Screen was in portrait (`ROTATION_0`) with auto-rotate off and brightness at 4 during the audit.
+  Landscape, rotation, split-screen, keyboard, and gesture checks remain to be tested.
+- No wireless ADB / mDNS services were used; connection is over USB. The tablet first appeared to
+  macOS as a USB device without an ADB interface until USB debugging / file transfer mode was enabled.

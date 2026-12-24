@@ -1,0 +1,102 @@
+# Raw stock snapshot — 2026-12-25
+
+Sanitized excerpts from read-only ADB commands on the MatePad Mini. Serial numbers and device
+addresses removed. Single snapshot, battery 4% charging.
+
+## Device props
+
+```
+ro.product.manufacturer=HUAWEI
+ro.product.model=MLR-W09
+ro.product.device=HWMLR
+ro.build.display.id=MLR-W09 4.3.0.118(C301E3R1P2)
+ro.build.version.release=12
+ro.build.version.sdk=31
+ro.build.version.security_patch=2021-10-05
+ro.build.version.emui=EmotionUI_15.0.0
+hw_sc.build.platform.version=4.3.0
+ro.product.cpu.abi=arm64-v8a
+wm size: Physical size: 1600x2560
+wm density: Physical density: 380
+MemTotal: 12096280 kB
+```
+
+## Default HOME
+
+```
+cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+com.huawei.android.launcher/.unihome.UniHomeLauncher
+
+cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+3 activities found:
+  com.huawei.android.launcher/.unihome.UniHomeLauncher
+  com.huawei.kidsmode/.HomeActivity
+  com.android.settings/.FallbackHome
+
+android.settings.HOME_SETTINGS -> com.android.permissioncontroller/.role.ui.HomeSettingsActivity
+UI text: "Default home app", "Huawei Home", "Kids Corner"
+```
+
+## Display and state
+
+```
+dumpsys display:
+  Built-in screen, 1600 x 2560, supportedModes fps=60,90,120
+  mDisplayModeSpecs baseModeId=1 primaryRefreshRateRange=[0 60]
+  mActiveSfDisplayMode=DisplayMode{id=1, ... refreshRate=90.0}
+  density 380, rotation 0, cutout insets all 0
+settings get system peak_refresh_rate -> null
+settings get system min_refresh_rate -> null
+settings get system screen_brightness -> 4
+settings get system screen_brightness_mode -> 0
+settings get system accelerometer_rotation -> 0
+settings get system user_rotation -> 0
+dumpsys battery: level: 4, status: 2 (charging), temperature: 310 (0.1 C units -> 31.0 C)
+```
+
+## Stock launcher memory
+
+```
+** MEMINFO in pid 2052 [com.huawei.android.launcher] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+  Native Heap    30495    27888     2576    76050    31980   123072   114632     8439
+  Dalvik Heap    10754    10672       52     1648    11988    18046     9023     9023
+  GL mtrack      91752    91752        0        0    91752
+        TOTAL   255772   139672    26712    84640   298608   141118   123655    17462
+```
+
+## Stock launcher CPU
+
+```
+dumpsys cpuinfo:
+  0.4% 2052/com.huawei.android.launcher: 0.3% user + 0.1% kernel / faults: 12299 minor 222 major
+  5.2% TOTAL: 2% user + 2.1% kernel + 0% iowait + 0.7% irq + 0.2% softirq
+
+top -b -n 1:
+  2052 u0_a94 10 -10 45G 197M 132M S 0.0 1.6 1:29.24 com.huawei.android.launcher
+```
+
+## Stock launcher gfxinfo
+
+```
+** Graphics info for pid 2052 [com.huawei.android.launcher] **
+Total frames rendered: 4997
+Janky frames: 165 (3.30%)
+Janky frames (legacy): 196 (3.92%)
+50th percentile: 7ms
+90th percentile: 13ms
+95th percentile: 15ms
+99th percentile: 26ms
+Number Missed Vsync: 53
+Number Slow UI thread: 144
+Number Slow bitmap uploads: 2
+Number Slow issue draw commands: 42
+Number Frame deadline missed: 165
+50th gpu percentile: 3ms
+90th gpu percentile: 11ms
+95th gpu percentile: 11ms
+99th gpu percentile: 13ms
+Pipeline=Skia (OpenGL)
+```
