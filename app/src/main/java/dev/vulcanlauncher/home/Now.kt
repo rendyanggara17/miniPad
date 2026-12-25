@@ -267,7 +267,10 @@ private fun MainActivity.buildNow(): NowPanel {
     fun card(title: String?, body: View, menu: List<Triple<String, String, () -> Unit>> = emptyList()): View =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(m3.surfaceContainer, 24 * dp)
+            background =
+                if (m3.glass && looks.colors(darkPanels)["now"] == null)
+                    GlassCapsuleDrawable(true, m3.dark, 0, 24 * dp, maxOf(1f, dp / 2))
+                else rounded(m3.surfaceContainer, 24 * dp)
             if (title == null) setPadding(pad, pad / 2, pad, pad / 2)
             else {
                 setPadding(pad + pad / 4, pad, pad + pad / 4, pad + pad / 4)

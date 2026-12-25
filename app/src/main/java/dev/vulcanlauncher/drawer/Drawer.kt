@@ -18,6 +18,7 @@ import dev.vulcanlauncher.GroupChild
 import dev.vulcanlauncher.MainActivity
 import dev.vulcanlauncher.R
 import dev.vulcanlauncher.home.CellLayout
+import dev.vulcanlauncher.home.GlassCapsuleDrawable
 import dev.vulcanlauncher.home.GlyphIcon
 import dev.vulcanlauncher.home.HomeRoot
 import dev.vulcanlauncher.home.HomeShows
@@ -872,13 +873,7 @@ class Drawer(private val a: MainActivity) {
                                     a.dp,
                                 )
                             else if (housing) a.well(24 * a.dp, m3.well, m3.dark)
-                            else if (glass)
-                                a.rounded(
-                                    if (m3.dark) 0x1FFFFFFF else 0x8CFFFFFF.toInt(),
-                                    28 * a.dp,
-                                    if (m3.dark) 0x1AFFFFFF else 0x14000000,
-                                    a.dp / 2,
-                                )
+                            else if (glass) GlassCapsuleDrawable(true, m3.dark, 0, 28 * a.dp, maxOf(1f, a.dp / 2))
                             else a.rounded(m3.surfaceHighest, 28 * a.dp)
                         setPaddingRelative(pad, 0, (4 * a.dp).toInt(), 0)
                         addView(searchIcon, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad })

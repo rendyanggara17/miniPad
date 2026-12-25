@@ -118,6 +118,11 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   same sheen and rim when `m3.glass` has system folder colours. Unit-tested in `GlassSurfaceTest`;
   emulator-verified via pixel sampling and screenshot crops in light and dark (dock, search pill,
   drawer smart-folder tiles).
+- MiniPad Glass drawer search bar and Now cards now use the shared glass capsule/card face:
+  `Drawer.kt` uses `GlassCapsuleDrawable` for the drawer search bar (custom `searchColor` untouched) and
+  `Now.kt` `card()` uses it for Now page cards when `m3.glass` has no custom `now` background, so
+  media/frequent/widget cards match the light/dark glass system while custom Now backgrounds keep
+  opaque cards. Emulator-verified in light and dark at 1600×2560.
 - MiniPad Glass popup menus and folder popup windows now draw static translucent glass faces
   (`home/Depth.kt` `staticGlassTint`/`frost`, `home/HomeMenus.kt` menu card and arrow fill) with a
   hairline edge and soft shadow instead of the appliance housing; folder opacity scales the static

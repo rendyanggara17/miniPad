@@ -136,10 +136,13 @@ dependencies without documented need remain out of scope.
    pill; custom `dockColor` keeps its original translucent tint. Folder tiles (`FolderIcon` via
    `folderFace`) use the same static glass fill (`folderGlassFill`, scaled by `folderAlpha`) with a
    sheen and glass rim when `m3.glass` follows the system folder colours; folder popup windows already
-   use `frost()`. No live blur/animation added; Samsung `semBlur` path unchanged. Emulator-verified on
-   the 1600×2560 AVD: screenshot pixel sampling and crops in light and dark for the dock, search pill
-   and drawer smart-folder tiles (gradient fill, sheen and rim), plus UI-hierarchy checks that dock
-   icons and folder tiles keep their bounds; physical tablet verification pending.
+   use `frost()`; the drawers MiniPad Glass search bar now uses the same glass capsule as homes pill,
+   and Now page cards (`Now.kt` `card()`) use the glass card face (custom `now` background keeps opaque
+   cards, custom search bar colours untouched). No live blur/animation added; Samsung `semBlur` path
+   unchanged. Emulator-verified on the 1600×2560 AVD: screenshot pixel sampling and crops in light and
+   dark for the dock, search pill, drawer search bar, drawer smart-folder tiles and Now cards
+   (gradient fill, sheen and rim), plus UI-hierarchy checks that dock icons and folder tiles keep their
+   bounds; physical tablet verification pending.
 5. **Now / Frequently used / usage info presentation:** keep the current offline local launch
    counts by default; Usage Access (`PACKAGE_USAGE_STATS`) is now allowed in principle for a future
    opt-in richer usage/Screen Time-style card, after a concrete design, permission explanation, and
