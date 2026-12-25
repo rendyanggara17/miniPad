@@ -109,6 +109,11 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   trailing link glyph on real system settings links; the system link card keeps Default home app visibly
   separate from launcher preferences. Emulator-verified at 1600×2560 in portrait; light/dark and narrow
   layout checks still pending.
+- MiniPad Glass dock capsule glass polish: `home/GlassDock.kt` adds `GlassDockDrawable` with
+  theme-aware translucent gradient fill (`dockGlassFill`), top sheen, hairline rim (`dockGlassEdge`,
+  `dockGlassSheen`) and a rounded outline for the dock shadow; `MainActivity.applyDockBackground` uses
+  it for `DockBg.GLASS` while keeping the original tint for custom `dockColor` and the Samsung `semBlur`
+  path. Unit-tested in `GlassSurfaceTest`; emulator-verified in light and dark via screenshot sampling.
 - MiniPad Glass popup menus and folder popup windows now draw static translucent glass faces
   (`home/Depth.kt` `staticGlassTint`/`frost`, `home/HomeMenus.kt` menu card and arrow fill) with a
   hairline edge and soft shadow instead of the appliance housing; folder opacity scales the static
