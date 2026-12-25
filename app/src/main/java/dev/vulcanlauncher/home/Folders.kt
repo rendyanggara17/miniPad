@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.ColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
@@ -12,6 +13,7 @@ import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.view.DragEvent
 import android.view.Gravity
@@ -130,6 +132,8 @@ class FolderIcon(
     private val color: Int,
     private val clip: Boolean,
     private val firstBig: Boolean,
+    private val glassAlpha: Int = -1,
+    private val dark: Boolean = false,
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val b = RectF()
@@ -138,6 +142,8 @@ class FolderIcon(
     private val slots = folderPreview(style, icons.size, firstBig)
     private val shapeBounds = Rect()
     private var shapeReady = false
+    private var fillShader: Shader? = null
+    private var sheenShader: Shader? = null
     /** "border": the icon shape's outline only, in the folder icon colour, with no fill. */
     private val border = bg.startsWith("border:")
 
@@ -151,6 +157,28 @@ class FolderIcon(
         shapeReady = true
         b.set(bounds)
         val w = b.width()
+        if (glassAlpha >= 0) {
+            fillShader =
+                LinearGradient(
+                    0f,
+                    b.top,
+                    0f,
+                    b.bottom,
+                    folderGlassFill(dark, glassAlpha, top = true),
+                    folderGlassFill(dark, glassAlpha, top = false),
+                    Shader.TileMode.CLAMP,
+                )
+            sheenShader =
+                LinearGradient(
+                    0f,
+                    b.top,
+                    0f,
+                    b.top + b.height() * 0.55f,
+                    folderGlassSheen(dark, glassAlpha),
+                    0x00FFFFFF,
+                    Shader.TileMode.CLAMP,
+                )
+        }
         shape.rewind()
         when (bg) {
             "circle",
@@ -173,9 +201,23 @@ class FolderIcon(
     override fun draw(canvas: Canvas) {
         if (!shapeReady || shapeBounds != bounds) updateShape(bounds)
         val w = b.width()
+        val glass = glassAlpha >= 0 && bg != "none" && !border
         paint.style = Paint.Style.FILL
-        paint.color = color
-        if (bg != "none" && !border) canvas.drawPath(shape, paint)
+        if (glass) {
+            // Static glass fill clipped to the folder shape: vertical tint then the top sheen.
+            canvas.save()
+            canvas.clipPath(shape)
+            paint.color = 0xFFFFFFFF.toInt()
+            paint.shader = fillShader
+            canvas.drawRect(b, paint)
+            paint.shader = sheenShader
+            canvas.drawRect(b, paint)
+            paint.shader = null
+            canvas.restore()
+        } else {
+            paint.color = color
+            if (bg != "none" && !border) canvas.drawPath(shape, paint)
+        }
         if (border) {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = w / 24
@@ -184,13 +226,13 @@ class FolderIcon(
         } else if (bg == "disc") {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = w / 24
-            paint.color = color or 0xFF000000.toInt()
+            paint.color = if (glass) dockGlassEdge(dark) else color or 0xFF000000.toInt()
             canvas.drawCircle(b.centerX(), b.centerY(), w / 2 - w / 48, paint)
         } else if (bg != "none" && bg != "platform") {
             // Subtle crisp hairline rim so folder plates read cleanly over any wallpaper (#186).
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = maxOf(1f, w / 48f)
-            paint.color = 0x4DFFFFFF
+            paint.color = if (glass) dockGlassEdge(dark) else 0x4DFFFFFF
             canvas.drawPath(shape, paint)
         }
         canvas.save()
@@ -338,6 +380,11 @@ internal fun MainActivity.folderFace(previews: List<Drawable>, surfaceFallback: 
         folderTint(surfaceFallback),
         looks.on("folderClip"),
         looks.on("folderFirstBig"),
+        glassAlpha =
+            if (m3.glass && looks.str("folderColor") == "system" && looks.str("folderIconColor") == "window")
+                looks.int("folderAlpha")
+            else -1,
+        dark = m3.dark,
     )
 
 /**

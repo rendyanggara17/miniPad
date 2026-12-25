@@ -32,11 +32,25 @@ internal fun dockGlassEdge(dark: Boolean): Int = if (dark) 0x2EFFFFFF else 0x1F0
 /** The specular sheen at the capsule's top edge. */
 internal fun dockGlassSheen(dark: Boolean): Int = if (dark) 0x2EFFFFFF else 0x59FFFFFF
 
+/** Folder tiles' sheen, scaled by `folderAlpha` (0..100) so a transparent folder has no visible glass at all. */
+internal fun folderGlassSheen(dark: Boolean, alphaPercent: Int): Int {
+    val base = dockGlassSheen(dark)
+    val alpha = ((base ushr 24) and 0xFF) * alphaPercent.coerceIn(0, 100) / 100
+    return (base and 0xFFFFFF) or (alpha shl 24)
+}
+
+/** Folder tiles' glass fill: the dock's theme-aware glass at [alphaPercent] of `folderAlpha` (0..100). */
+internal fun folderGlassFill(dark: Boolean, alphaPercent: Int, top: Boolean): Int {
+    val base = dockGlassFill(system = true, dark = dark, color = 0, top = top)
+    val alpha = ((base ushr 24) and 0xFF) * alphaPercent.coerceIn(0, 100) / 100
+    return (base and 0xFFFFFF) or (alpha shl 24)
+}
+
 /**
- * Static liquid-glass dock capsule for MiniPad Glass: a vertical translucent fill, a sheen fading from the top edge and
- * a hairline rim, with an outline so the dock shadow follows the pill. No live blur or animation.
+ * Static liquid-glass capsule for MiniPad Glass (dock and search pill): a vertical translucent fill, a sheen fading
+ * from the top edge and a hairline rim, with an outline so shadows follow the pill. No live blur or animation.
  */
-class GlassDockDrawable(
+class GlassCapsuleDrawable(
     private val system: Boolean,
     private val dark: Boolean,
     private val color: Int,
@@ -48,7 +62,7 @@ class GlassDockDrawable(
     private val edge =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = this@GlassDockDrawable.strokeWidth
+            strokeWidth = this@GlassCapsuleDrawable.strokeWidth
             color = dockGlassEdge(dark)
         }
     private val rect = RectF()

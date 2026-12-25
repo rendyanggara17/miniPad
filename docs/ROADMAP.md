@@ -130,12 +130,16 @@ dependencies without documented need remain out of scope.
    and no continuous animation when home is hidden. Static glass for MiniPad Glass popup menus and
    folder popup windows is now in place and emulator-verified; continue polishing the dock capsule,
    search pill, and folder tiles/remaining surfaces when measurements allow.
-   **Progress (2026-12-26):** the home/drawer dock capsule uses the new `home/GlassDock.kt`
-   `GlassDockDrawable` — theme-aware milky glass gradient (light white / dark navy), a specular top
-   sheen and a theme-aware hairline rim, with an outline so the existing dock shadow follows the pill;
-   custom `dockColor` keeps its original translucent tint. No live blur/animation added; Samsung
-   `semBlur` path unchanged. Emulator-verified via screenshot pixels in light and dark (gradient top
-   to bottom, rim, dock icons unchanged); remaining: search pill and folder tiles/surfaces.
+   **Progress (2026-12-26):** the home/drawer dock capsule and MiniPad Glass search pill share
+   `home/GlassDock.kt` `GlassCapsuleDrawable` — theme-aware milky glass gradient (light white / dark
+   navy), a specular top sheen and a theme-aware hairline rim, with an outline so shadows follow the
+   pill; custom `dockColor` keeps its original translucent tint. Folder tiles (`FolderIcon` via
+   `folderFace`) use the same static glass fill (`folderGlassFill`, scaled by `folderAlpha`) with a
+   sheen and glass rim when `m3.glass` follows the system folder colours; folder popup windows already
+   use `frost()`. No live blur/animation added; Samsung `semBlur` path unchanged. Emulator-verified on
+   the 1600×2560 AVD: screenshot pixel sampling and crops in light and dark for the dock, search pill
+   and drawer smart-folder tiles (gradient fill, sheen and rim), plus UI-hierarchy checks that dock
+   icons and folder tiles keep their bounds; physical tablet verification pending.
 5. **Now / Frequently used / usage info presentation:** keep the current offline local launch
    counts by default; Usage Access (`PACKAGE_USAGE_STATS`) is now allowed in principle for a future
    opt-in richer usage/Screen Time-style card, after a concrete design, permission explanation, and

@@ -39,7 +39,7 @@ import dev.vulcanlauncher.home.Depth
 import dev.vulcanlauncher.home.DragController
 import dev.vulcanlauncher.home.FolderFx
 import dev.vulcanlauncher.home.Glance
-import dev.vulcanlauncher.home.GlassDockDrawable
+import dev.vulcanlauncher.home.GlassCapsuleDrawable
 import dev.vulcanlauncher.home.HomeChrome
 import dev.vulcanlauncher.home.HomeMenus
 import dev.vulcanlauncher.home.HomeRoot
@@ -1203,7 +1203,7 @@ class MainActivity : VulcanActivity() {
         } else if (bg == DockBg.GLASS) {
             val system = looks.str("dockColor") == "system"
             val c = if (system) 0xFFFFFF else looks.color("dockColor") and 0xFFFFFF
-            target.background = GlassDockDrawable(system, m3.dark, c, 32 * dp, maxOf(1f, dp / 2))
+            target.background = GlassCapsuleDrawable(system, m3.dark, c, 32 * dp, maxOf(1f, dp / 2))
             if (viewBlur) target.semBlur((24 * dp).toInt(), c or 0x33000000, 32 * dp)
         } else if (bg != DockBg.NONE)
             target.background =

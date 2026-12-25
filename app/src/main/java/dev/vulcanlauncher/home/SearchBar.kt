@@ -103,13 +103,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
     return LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
         if (glassPill) {
-            background =
-                rounded(
-                    if (palette.dark) 0x99141A22.toInt() else 0xB8FFFFFF.toInt(),
-                    radius,
-                    if (palette.dark) 0x2EFFFFFF else 0x1F0A0A12,
-                    dp / 2,
-                )
+            background = GlassCapsuleDrawable(true, palette.dark, 0, radius, maxOf(1f, dp / 2))
             elevation = 0f
         } else if (translucent) {
             background = rounded(color, radius, if (alpha < 40) 0x33FFFFFF else 0, dp)
