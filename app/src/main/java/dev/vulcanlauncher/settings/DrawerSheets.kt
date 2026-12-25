@@ -155,7 +155,7 @@ fun SettingsActivity.drawerStyleOpacityRow(): View {
                     orientation = LinearLayout.VERTICAL
                     addView(grid, LinearLayout.LayoutParams(-1, -2))
                     // The cards have no line of their own: the chosen one's goes under them.
-                    if (style == DrawerStyle.PAGES)
+                    if (style.paged)
                         addView(
                             text(getString(R.string.drawerStyle_pages_info), 13f, m3.onSurfaceVariant),
                             LinearLayout.LayoutParams(-1, -2).apply {
@@ -656,7 +656,7 @@ fun SettingsActivity.drawerFrequentRow(): View {
 /** Fast scrollbar toggle; explains clearly why it is inactive under Horizontal pages without dimming text. */
 fun SettingsActivity.drawerFastScrollRow(): View {
     val c = choiceOf("fastScroll")!!
-    val inPages = looks.drawerStyle() == DrawerStyle.PAGES
+    val inPages = looks.drawerStyle().paged
     return sheetToggle(
         title = getString(c.title),
         summary =

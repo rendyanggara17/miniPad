@@ -567,7 +567,7 @@ class Drawer(private val a: MainActivity) {
      * those icons did nothing (#47); this one is 28 dp, and an icon under the finger takes the tap unless the letters
      * are showing. Horizontal pages have none.
      */
-    private val letterIndex = a.looks.on("fastScroll") && style != DrawerStyle.PAGES
+    private val letterIndex = a.looks.on("fastScroll") && !style.paged
     private val searchPlace = a.looks.str("drawerSearch")
     /** Search bar under the thumb, results stacked above it: glass and housing put it there unless the user chose. */
     private val bottomBar = if (searchPlace == "style") glass || housing else searchPlace == "bottom"
@@ -577,8 +577,8 @@ class Drawer(private val a: MainActivity) {
      * One-handed bottom controls (`controls` or `on`): tabs and frequent row sit below the app list, near the thumb.
      * [stackFromBottom] (`on` only) also fills the app list from the bottom up (#180). Neither applies to paged style.
      */
-    private val bottomControls = a.looks.str("fillFromBottom") != "off" && style != DrawerStyle.PAGES
-    private val stackFromBottom = a.looks.str("fillFromBottom") == "on" && style != DrawerStyle.PAGES
+    private val bottomControls = a.looks.str("fillFromBottom") != "off" && !style.paged
+    private val stackFromBottom = a.looks.str("fillFromBottom") == "on" && !style.paged
     /** As Nova: the grid's height holds this many rows; the icons shrink to fit if they must. */
     private val rows = drawerGridRows(a.looks, screen)
     /** A row's height, which neither the keyboard nor a search moves (DrawerCells.kt). */
@@ -605,7 +605,7 @@ class Drawer(private val a: MainActivity) {
      * Bottom page indicator for horizontal drawer pages; follows Home's indicator style with signal dots as fallback.
      */
     private val pageIndicator: Indicator? =
-        if (style == DrawerStyle.PAGES)
+        if (style.paged)
             Indicator(
                 a,
                 0,
@@ -782,13 +782,12 @@ class Drawer(private val a: MainActivity) {
         object : FrameLayout(a) {
             override fun onMeasure(widthSpec: Int, heightSpec: Int) {
                 if (MeasureSpec.getMode(heightSpec) != MeasureSpec.UNSPECIFIED) {
-                    val list: View = if (style == DrawerStyle.PAGES) pager else grid
+                    val list: View = if (style.paged) pager else grid
                     val had = cells.rowHeight > 0
                     val area = MeasureSpec.getSize(heightSpec) - list.paddingTop - list.paddingBottom
                     val changed = cells.measure(area, keyboard, searching())
                     // The pages keep their rows' height whatever the keyboard leaves; this area clips the rest.
-                    if (style == DrawerStyle.PAGES && cells.rowHeight > 0)
-                        pager.layoutParams.height = rows * cells.rowHeight
+                    if (style.paged && cells.rowHeight > 0) pager.layoutParams.height = rows * cells.rowHeight
                     // Rows on show are laid out again without being bound again, and would keep the old height.
                     if (changed && had && grid.isShown) a.afterLayout(this) { grid.invalidateViews() }
                 }
@@ -870,7 +869,7 @@ class Drawer(private val a: MainActivity) {
                     pad,
                     ((8 * a.dp).toInt() - tabInsetY).coerceAtLeast(0),
                 )
-                if (style == DrawerStyle.PAGES) {
+                if (style.paged) {
                     content.addView(pager)
                     // A typed query's results: a list that scrolls above the keyboard, as Nova's and Launcher3's.
                     grid.visibility = View.GONE
@@ -886,9 +885,9 @@ class Drawer(private val a: MainActivity) {
                 if (letterIndex) content.addView(index, FrameLayout.LayoutParams((28 * a.dp).toInt(), -1, Gravity.END))
                 if (bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
                 // Nova: above the tabs, except horizontal pages, where it sits under them. A divider closes it off.
-                if (style != DrawerStyle.PAGES) addView(frequentRow, LinearLayout.LayoutParams(-1, -2))
+                if (!style.paged) addView(frequentRow, LinearLayout.LayoutParams(-1, -2))
                 addView(tabScroll, LinearLayout.LayoutParams(-1, -2))
-                if (style == DrawerStyle.PAGES) addView(frequentRow, LinearLayout.LayoutParams(-1, -2))
+                if (style.paged) addView(frequentRow, LinearLayout.LayoutParams(-1, -2))
                 addView(privateBar, LinearLayout.LayoutParams(-1, -2).apply { setMargins(pad, 0, pad / 2, 0) })
                 if (!bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
                 if (pageIndicator != null) addView(pageIndicator, LinearLayout.LayoutParams(-1, (18 * a.dp).toInt()))
@@ -933,7 +932,7 @@ class Drawer(private val a: MainActivity) {
         when {
             root.hits(searchBar, x, y) || root.hits(frequentRow, x, y) -> PullFrom.BAR
             // Within the list area: the pager keeps its height under the keyboard and runs past it.
-            style == DrawerStyle.PAGES &&
+            style.paged &&
                 (root.hits(content, x, y) && pager.isShown || pageIndicator?.let { root.hits(it, x, y) } == true) ->
                 PullFrom.LIST
             root.hits(content, x, y) && grid.isShown && !grid.canScrollVertically(-1) -> PullFrom.LIST
@@ -947,7 +946,7 @@ class Drawer(private val a: MainActivity) {
     internal fun prepareTouch(root: HomeRoot, x: Float, y: Float) {
         if (!visible || !root.hits(content, x, y)) return
         tabAnim?.end()
-        if (style == DrawerStyle.PAGES && (pager.translationX != 0f || pager.alpha != 1f)) {
+        if (style.paged && (pager.translationX != 0f || pager.alpha != 1f)) {
             pager.animate().cancel()
             pager.translationX = 0f
             pager.alpha = 1f
@@ -959,8 +958,7 @@ class Drawer(private val a: MainActivity) {
      * pages do. Kept active when Isolate tabs is on so a sideways swipe cancels GridView's tap instead of launching the
      * app under the finger, while [dragTabs] refuses to switch tabs.
      */
-    internal fun tabsAt(root: HomeRoot, x: Float, y: Float) =
-        style != DrawerStyle.PAGES && root.hits(content, x, y) && grid.isShown
+    internal fun tabsAt(root: HomeRoot, x: Float, y: Float) = !style.paged && root.hits(content, x, y) && grid.isShown
 
     internal fun followClose(down: Float, vy: Float, end: Boolean) = motion.followClose(down, vy, end)
 
@@ -1036,13 +1034,13 @@ class Drawer(private val a: MainActivity) {
         // Grid styles: the row height holds the air between rows.
         verticalSpacing = if (style == DrawerStyle.LIST) (16 * a.dp).toInt() else 0
         // The paged style's results: no side padding, as its pages have none, so the columns stay where they were.
-        val side = if (style == DrawerStyle.PAGES) 0 else ((if (bottomBar) 12 else 8) * a.dp).toInt()
+        val side = if (style.paged) 0 else ((if (bottomBar) 12 else 8) * a.dp).toInt()
         setPaddingRelative(side, (if (bottomBar) 16 * a.dp else 8 * a.dp).toInt(), side, (8 * a.dp).toInt())
         clipToPadding = false
     }
 
     init {
-        if (style == DrawerStyle.PAGES) {
+        if (style.paged) {
             pager.onScroll = {
                 pageIndicator?.position = it.coerceIn(0f, (pager.childCount - 1).coerceAtLeast(0).toFloat())
             }
@@ -1219,7 +1217,7 @@ class Drawer(private val a: MainActivity) {
      */
     private fun forgetPosition() {
         tab = homeTab
-        if (style == DrawerStyle.PAGES) {
+        if (style.paged) {
             pager.snapTo(0, animate = false)
             pageIndicator?.position = 0f
         }
@@ -1289,7 +1287,7 @@ class Drawer(private val a: MainActivity) {
     fun save(out: Bundle) {
         if (!visible || closing) return
         val text = search.text.toString()
-        val at = if (style == DrawerStyle.PAGES) pager.current else anchorApp()
+        val at = if (style.paged) pager.current else anchorApp()
         out.putBundle(
             "drawer",
             Bundle().apply {
@@ -1306,7 +1304,7 @@ class Drawer(private val a: MainActivity) {
         val text = state.getString("search").orEmpty()
         val at = state.getInt("scroll", -1)
         // Applied once the apps are in: a refresh before that leaves the list empty.
-        if (style == DrawerStyle.PAGES) pendingPage = at.takeIf { it >= 0 } else if (text.isEmpty()) restoreScroll = at
+        if (style.paged) pendingPage = at.takeIf { it >= 0 } else if (text.isEmpty()) restoreScroll = at
         refresh()
         if (text.isNotEmpty()) {
             if (barOff) searchBar.visibility = View.VISIBLE
@@ -1712,7 +1710,7 @@ class Drawer(private val a: MainActivity) {
         showEntries()
         // Queue a modest lookahead only *after* GridView lays out and queues visible cells, so off-screen prefetches
         // never jump ahead of the visible viewport.
-        if (style != DrawerStyle.PAGES || q.isNotEmpty()) {
+        if (!style.paged || q.isNotEmpty()) {
             a.afterLayout(grid) {
                 if (prefetchGen == pGen && visible && !flinging) {
                     val start =
@@ -1771,7 +1769,7 @@ class Drawer(private val a: MainActivity) {
             else if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         // As showEntries: pages, or the list. Not isShown, which is false as the drawer opens, before its root shows.
-        if (style == DrawerStyle.PAGES && pager.visibility == View.VISIBLE) walk(pager) else grid.invalidateViews()
+        if (style.paged && pager.visibility == View.VISIBLE) walk(pager) else grid.invalidateViews()
         walk(frequentRow)
     }
 
@@ -1920,7 +1918,7 @@ class Drawer(private val a: MainActivity) {
                     // A swipe still settling would otherwise land after this and take its tab back.
                     setOnClickListener {
                         tabAnim?.end()
-                        if (key != tab && style == DrawerStyle.PAGES) pendingPage = 0
+                        if (key != tab && style.paged) pendingPage = 0
                         tab = key
                         refresh()
                     }
@@ -2046,8 +2044,8 @@ class Drawer(private val a: MainActivity) {
 
     /** Puts [entries] on show. The paged style has pages for its apps and a scrolling list for a query's results. */
     private fun showEntries() {
-        val list = style != DrawerStyle.PAGES || search.text.isNotBlank()
-        if (style == DrawerStyle.PAGES) {
+        val list = !style.paged || search.text.isNotBlank()
+        if (style.paged) {
             // Each search starts at its first result, not where the last one was left.
             if (list && grid.visibility != View.VISIBLE) forgetScroll = true
             grid.visibility = if (list) View.VISIBLE else View.GONE

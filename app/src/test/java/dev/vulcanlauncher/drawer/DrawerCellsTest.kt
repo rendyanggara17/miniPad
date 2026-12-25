@@ -79,6 +79,15 @@ class DrawerCellsTest {
     }
 
     @Test
+    fun glassAndHorizontalPagesUseSidewaysPages() {
+        assertTrue(DrawerStyle.GLASS.paged)
+        assertTrue(DrawerStyle.PAGES.paged)
+        assertFalse(DrawerStyle.GRID.paged)
+        assertFalse(DrawerStyle.LIST.paged)
+        assertFalse(DrawerStyle.HOUSING.paged)
+    }
+
+    @Test
     fun listRowsWrap() {
         assertEquals(0, height(0, 1200, style = DrawerStyle.LIST))
         assertEquals(0, height(0, 700, keyboard = 500, searching = true, style = DrawerStyle.LIST))

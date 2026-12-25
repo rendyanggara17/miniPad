@@ -262,7 +262,7 @@ fun VulcanActivity.arrangeApps(
     val dm = resources.displayMetrics
     val cols = (columns ?: if (style == DrawerStyle.LIST) 1 else drawerGridCols(looks, dm)).coerceAtLeast(1)
     val listMode = cols == 1
-    val pageRows = if (style == DrawerStyle.PAGES && !listMode) drawerGridRows(looks, dm) else 0
+    val pageRows = if (style.paged && !listMode) drawerGridRows(looks, dm) else 0
     val baseStyle = home.style("drawer")
     val iconStyle =
         IconStyle(

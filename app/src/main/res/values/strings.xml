@@ -104,7 +104,7 @@
     <string name="set_dockOverlay_info">Home grid continues behind the dock</string>
     <string name="set_drawerStyle">App drawer style</string>
     <string name="drawerStyle_housing">Housing grid</string>
-    <string name="drawerStyle_glass">Glass grid</string>
+    <string name="drawerStyle_glass">Glass pages</string>
     <string name="drawerStyle_grid">Vertical grid</string>
     <string name="drawerStyle_list">List</string>
     <string name="drawerStyle_pages">Horizontal pages</string>

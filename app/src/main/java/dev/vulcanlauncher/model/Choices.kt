@@ -45,6 +45,10 @@ enum class DrawerStyle(val key: String) {
     LIST("list"),
     PAGES("pages");
 
+    /** MiniPad Glass and Horizontal pages turn apps as sideways pages; the other styles scroll vertically. */
+    val paged: Boolean
+        get() = this == GLASS || this == PAGES
+
     companion object {
         private val byKey = entries.associateBy { it.key }
 
