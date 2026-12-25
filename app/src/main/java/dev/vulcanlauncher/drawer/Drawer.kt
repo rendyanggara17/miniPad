@@ -247,9 +247,31 @@ internal class DrawerTabs(
     private val rowGap: Int = gap,
     private val equal: Boolean = false,
     private val minEqualWidth: Int = 0,
+    private val glassTrack: GlassCapsuleDrawable? = null,
 ) : ViewGroup(context) {
     private val positions = mutableListOf<android.graphics.Rect>()
+    private val density = context.resources.displayMetrics.density
     var chipToReveal: View? = null
+
+    init {
+        setWillNotDraw(glassTrack == null)
+    }
+
+    /** MiniPad Glass: a static glass capsule behind a single row of tab chips, with the selected chip on top. */
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        val track = glassTrack ?: return
+        if (positions.isEmpty() || positions.any { it.top != positions[0].top }) return
+        val margin = (3 * density).toInt()
+        val inset = (2 * density).toInt()
+        track.setBounds(
+            positions.minOf { it.left } - margin,
+            positions.minOf { it.top } + inset,
+            positions.maxOf { it.right } + margin,
+            positions.maxOf { it.bottom } - inset,
+        )
+        track.draw(canvas)
+    }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val availWidth = MeasureSpec.getSize(widthSpec)
@@ -516,6 +538,12 @@ class Drawer(private val a: MainActivity) {
             rowGap = tabRowGap,
             equal = equalTabs,
             minEqualWidth = (MIN_EQUAL_TAB_DP * a.dp).toInt(),
+            glassTrack =
+                if (style == DrawerStyle.GLASS && !underlineTabs)
+                    GlassCapsuleDrawable(true, m3.dark, 0, tabVisualHeight / 2f, maxOf(1f, a.dp / 2)).apply {
+                        alpha = 220
+                    }
+                else null,
         )
     private val tabScroll: FrameLayout =
         if (wrapTabs)

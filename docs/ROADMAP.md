@@ -116,7 +116,14 @@ dependencies without documented need remain out of scope.
    Installs that already had folders/tabs get `minipadLibrary=kept` and are untouched.
    Emulator-verified: simulated new Settings app re-filed into Tools; Clock removed from Tools stayed
    out; new Calendar with no existing Productivity folder stayed loose and created no folder.
-   Remaining: further spacing/tabs/frequent-row polish.
+   **Progress (2026-12-26):** the MiniPad Glass drawer tab strip (`DrawerTabs`) now draws a static
+   glass capsule track behind a single row of tabs (reusing `GlassCapsuleDrawable`, hidden for
+   underline mode and skipped when wrapped tabs span multiple rows), so the selected tab pill sits
+   inside the same milky-glass material as the dock and search bar. Emulator-verified in light and
+   dark at 1600×2560 with three tabs (All apps / Work / Play): track fill, sheen and rim render around
+   the chips, tapping Work moves the selected pill, and tab hit bounds are unchanged. Full
+   `./tools/check.sh` (with `ANDROID_SERIAL=emulator-5554`) passes. Remaining: further
+   spacing/frequent-row polish.
 3. **Settings sidebar polish (from the Settings sidebar reference):** keep the verified two-pane
    layout, refine sidebar grouping/search and grouped-card contrast in light/dark themes, and keep
    launcher preferences visibly separate from real system settings links.
