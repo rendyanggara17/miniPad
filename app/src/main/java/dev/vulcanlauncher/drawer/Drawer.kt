@@ -231,6 +231,20 @@ internal fun layoutTabChips(
 const val MIN_EQUAL_TAB_DP = 72
 
 /**
+ * The glass capsule behind [chips]: their union when they sit on a single row, or null when there are none or they wrap
+ * onto more than one row. [margin] widens it sideways; [inset] trims it at the top and bottom.
+ */
+internal fun tabTrackBounds(chips: List<TabChipBounds>, margin: Int, inset: Int): TabChipBounds? {
+    if (chips.isEmpty() || chips.any { it.top != chips[0].top }) return null
+    return TabChipBounds(
+        chips.minOf { it.left } - margin,
+        chips.minOf { it.top } + inset,
+        chips.maxOf { it.right } + margin,
+        chips.maxOf { it.bottom } - inset,
+    )
+}
+
+/**
  * Height of the wrapped tab strip: whole rows only (a cut row hid its selected pill, L4-05), up to three, as many as
  * fit in a third of [available], and at least one.
  */
@@ -251,6 +265,7 @@ internal class DrawerTabs(
 ) : ViewGroup(context) {
     private val positions = mutableListOf<android.graphics.Rect>()
     private val density = context.resources.displayMetrics.density
+    private var track: TabChipBounds? = null
     var chipToReveal: View? = null
 
     init {
@@ -260,17 +275,10 @@ internal class DrawerTabs(
     /** MiniPad Glass: a static glass capsule behind a single row of tab chips, with the selected chip on top. */
     override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
-        val track = glassTrack ?: return
-        if (positions.isEmpty() || positions.any { it.top != positions[0].top }) return
-        val margin = (3 * density).toInt()
-        val inset = (2 * density).toInt()
-        track.setBounds(
-            positions.minOf { it.left } - margin,
-            positions.minOf { it.top } + inset,
-            positions.maxOf { it.right } + margin,
-            positions.maxOf { it.bottom } - inset,
-        )
-        track.draw(canvas)
+        val drawable = glassTrack ?: return
+        val bounds = track ?: return
+        drawable.setBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
+        drawable.draw(canvas)
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -320,6 +328,9 @@ internal class DrawerTabs(
             )
         positions.clear()
         layout.chips.forEach { b -> positions.add(android.graphics.Rect(b.left, b.top, b.right, b.bottom)) }
+        track =
+            if (glassTrack == null) null
+            else tabTrackBounds(layout.chips, margin = (3 * density).toInt(), inset = (2 * density).toInt())
         setMeasuredDimension(layout.width, resolveSize(layout.height, heightSpec))
     }
 

@@ -3,6 +3,7 @@ package dev.vulcanlauncher.drawer
 import dev.vulcanlauncher.model.DrawerStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -235,6 +236,14 @@ class DrawerCellsTest {
             )
         assertEquals(10 + 6 * 72 + 5 * 8 + 10, overflow.width)
         assertEquals(List(6) { 72 }, overflow.chips.map { it.right - it.left })
+    }
+
+    @Test
+    fun glassTabTrackSpansOnlyASingleRow() {
+        val oneRow = listOf(TabChipBounds(40, 10, 120, 58), TabChipBounds(128, 10, 200, 58))
+        assertEquals(TabChipBounds(37, 12, 203, 56), tabTrackBounds(oneRow, margin = 3, inset = 2))
+        assertNull(tabTrackBounds(emptyList(), 3, 2))
+        assertNull(tabTrackBounds(oneRow + TabChipBounds(40, 68, 120, 116), 3, 2))
     }
 
     @Test

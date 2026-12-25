@@ -130,7 +130,9 @@ dependencies without documented need remain out of scope.
    underline mode and skipped when wrapped tabs span multiple rows), so the selected tab pill sits
    inside the same milky-glass material as the dock and search bar. Emulator-verified in light and
    dark at 1600×2560 with three tabs (All apps / Work / Play): track fill, sheen and rim render around
-   the chips, tapping Work moves the selected pill, and tab hit bounds are unchanged. The
+   the chips, tapping Work moves the selected pill, and tab hit bounds are unchanged (bounds logic is
+   unit-tested in `DrawerCellsTest.glassTabTrackSpansOnlyASingleRow`, covering empty and multi-row
+   strips). The
    **Frequently used** row now drops its side inset in paged (MiniPad Glass) drawers so its icon slots
    line up exactly with the app pages below (verified at `[0,204][320,399]` … `[1280,204][1600,399]`
    matching the 320 px page columns); shortcut chips keep their side padding. Full
