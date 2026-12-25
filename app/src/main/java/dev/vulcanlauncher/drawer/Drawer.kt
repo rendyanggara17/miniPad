@@ -354,6 +354,18 @@ fun pagedTabSwipe(
 }
 
 /**
+ * Whether the drawer's bottom slot should show the home dock: moved in, no keyboard or search under way, and the dock
+ * itself not hidden (toggled off / overview).
+ */
+internal fun drawerDockShown(
+    dockInDrawer: Boolean,
+    keyboard: Int,
+    searching: Boolean,
+    searchFocused: Boolean,
+    dockVisible: Boolean,
+): Boolean = dockInDrawer && keyboard == 0 && !searching && !searchFocused && dockVisible
+
+/**
  * Page indicator style for horizontal drawer pages: follows the Home page indicator setting, falling back to signal
  * dots when Home's indicator is turned off so paged drawers always keep a visual cue.
  */
@@ -661,6 +673,7 @@ class Drawer(private val a: MainActivity) {
                 }
                 index.invalidate()
                 if (!f && barOff && text.isBlank()) searchBar.visibility = View.GONE
+                syncDockHost()
             }
         }
 
@@ -672,6 +685,7 @@ class Drawer(private val a: MainActivity) {
         searchBar.visibility = View.VISIBLE
         search.requestFocus()
         a.getSystemService(InputMethodManager::class.java).showSoftInput(search, 0)
+        syncDockHost()
     }
 
     private lateinit var menuButton: View
@@ -795,6 +809,22 @@ class Drawer(private val a: MainActivity) {
             }
         }
 
+    /** Bottom slot the home dock moves into while the drawer shows it, above the search bar. */
+    private val dockHost =
+        FrameLayout(a).apply {
+            visibility = View.GONE
+            clipChildren = false
+            clipToPadding = false
+        }
+
+    /** Keeps the drawer's dock slot visible only while the dock shows here, not behind the keyboard or a search. */
+    internal fun syncDockHost() {
+        val dockVisible = a.viewsReady && a.dockBox.visibility == View.VISIBLE
+        val show = drawerDockShown(a.dockInDrawer, keyboard, searching(), search.hasFocus(), dockVisible)
+        val want = if (show) View.VISIBLE else View.GONE
+        if (dockHost.visibility != want) dockHost.visibility = want
+    }
+
     val root =
         object : LinearLayout(a) {
                 // Only a drawer that's fully open and at rest takes a new touch: home's root swallows one while it
@@ -891,6 +921,7 @@ class Drawer(private val a: MainActivity) {
                 addView(privateBar, LinearLayout.LayoutParams(-1, -2).apply { setMargins(pad, 0, pad / 2, 0) })
                 if (!bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
                 if (pageIndicator != null) addView(pageIndicator, LinearLayout.LayoutParams(-1, (18 * a.dp).toInt()))
+                addView(dockHost, LinearLayout.LayoutParams(-1, -2))
                 if (bottomBar) addView(bar, barParams)
                 // setProgress fades this sheet and each of its parts. Drawn as overlapping, every faded part would
                 // render into its
@@ -930,7 +961,7 @@ class Drawer(private val a: MainActivity) {
      */
     internal fun pullFrom(root: HomeRoot, x: Float, y: Float) =
         when {
-            root.hits(searchBar, x, y) || root.hits(frequentRow, x, y) -> PullFrom.BAR
+            root.hits(searchBar, x, y) || root.hits(frequentRow, x, y) || root.hits(dockHost, x, y) -> PullFrom.BAR
             // Within the list area: the pager keeps its height under the keyboard and runs past it.
             style.paged &&
                 (root.hits(content, x, y) && pager.isShown || pageIndicator?.let { root.hits(it, x, y) } == true) ->
@@ -978,6 +1009,7 @@ class Drawer(private val a: MainActivity) {
     fun applyInsets(l: Int, t: Int, r: Int, b: Int, keyboard: Int) {
         this.keyboard = keyboard
         root.setPadding(l, t + if (housing) (sheetGap + gripArea).toInt() else 0, r, b)
+        syncDockHost()
     }
 
     /**
@@ -1233,11 +1265,13 @@ class Drawer(private val a: MainActivity) {
         // A close cut short by this open never reached gone(): what it resets is reset here.
         closed(release = false)
         if (!a.looks.on("rememberPosition")) forgetPosition()
+        a.embedDockInDrawer(dockHost)
         if (inputs() != shown) refresh()
         if (badgesStale) {
             badgesStale = false
             drawBadges()
         }
+        syncDockHost()
     }
 
     internal fun opened() {
@@ -1311,6 +1345,8 @@ class Drawer(private val a: MainActivity) {
             search.setText(text)
             search.setSelection(text.length)
         }
+        a.embedDockInDrawer(dockHost)
+        syncDockHost()
         motion.openNow()
     }
 
@@ -1344,6 +1380,7 @@ class Drawer(private val a: MainActivity) {
         }
         // The focus goes before the text does on the way out, so the focus listener leaves the bar showing.
         if (barOff) searchBar.visibility = View.GONE
+        if (release) a.restoreDockFromDrawer()
     }
 
     /**
@@ -1722,6 +1759,7 @@ class Drawer(private val a: MainActivity) {
         }
         index.invalidate() // its letters are the new list's
         a.refreshOverlay() // an open drawer folder shows what the drawer now has
+        syncDockHost()
     }
 
     /**

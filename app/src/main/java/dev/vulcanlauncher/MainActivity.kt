@@ -27,6 +27,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -163,6 +164,9 @@ fun menuX(left: Int, right: Int, w: Int, width: Int, margin: Int) =
  */
 fun dockHousingRadiusDp(hasSearchInDock: Boolean): Float = if (hasSearchInDock) 32f else 1000f
 
+/** Whether the home dock can be shown inside the app drawer as well as on home. */
+fun canShowDockInDrawer(sideDock: Boolean, dockOn: Boolean): Boolean = !sideDock && dockOn
+
 class MainActivity : VulcanActivity() {
     companion object {
         const val HOST_ID = 1024
@@ -265,6 +269,23 @@ class MainActivity : VulcanActivity() {
     lateinit var dockBox: LinearLayout
         private set
 
+    /**
+     * The home search bar stacked inside [dockBox] (searchBar "dockAbove"/"dockBelow"), hidden while the dock is in the
+     * drawer.
+     */
+    private var dockSearch: View? = null
+    /** Home's place for [dockBox] while the open drawer shows it in [Drawer.dockHost]. */
+    private var dockHomeParent: ViewGroup? = null
+    private var dockHomeIndex = -1
+    private var dockHomeParams: ViewGroup.LayoutParams? = null
+    private var dockPlaceholder: View? = null
+    private var dockDrawerHost: ViewGroup? = null
+    private var dockBottomPad = 0
+
+    /** True while the dock is showing inside the drawer instead of its home slot. */
+    var dockInDrawer = false
+        private set
+
     lateinit var indicator: Indicator
         private set
 
@@ -295,6 +316,111 @@ class MainActivity : VulcanActivity() {
             lastDrawerInsets?.let { ins -> d.applyInsets(ins[0], ins[1], ins[2], ins[3], ins[4]) }
         }
         return d
+    }
+
+    /**
+     * Moves the one home dock into the open drawer's [host] slot, leaving a same-size placeholder in home's layout so
+     * the pages underneath never reflow. The home search bar stacked in the dock box hides while it's there: the drawer
+     * already has its own search bar. Idempotent; [restoreDockFromDrawer] puts it back.
+     */
+    fun embedDockInDrawer(host: ViewGroup) {
+        if (!viewsReady || !canShowDockInDrawer(sideDock, looks.dockOn)) return
+        if (dockBox.parent === host) return
+        if (dockInDrawer) return
+        val parent = dockBox.parent as? ViewGroup ?: return
+        val index = parent.indexOfChild(dockBox)
+        if (index < 0) return
+        val lp = dockBox.layoutParams
+        val height =
+            dockBox.height.takeIf { it > 0 } ?: dockBox.measuredHeight.takeIf { it > 0 } ?: estimatedDockBoxHeight()
+        dockHomeParent = parent
+        dockHomeIndex = index
+        dockHomeParams = lp
+        val placeholder =
+            View(this).apply {
+                visibility = View.INVISIBLE
+            }
+        val phLp =
+            when (lp) {
+                is LinearLayout.LayoutParams ->
+                    LinearLayout.LayoutParams(lp).apply {
+                        this.height = height
+                    }
+                is FrameLayout.LayoutParams ->
+                    FrameLayout.LayoutParams(lp).apply {
+                        this.height = height
+                    }
+                else -> ViewGroup.LayoutParams(lp.width, height)
+            }
+        parent.removeView(dockBox)
+        parent.addView(placeholder, index, phLp)
+        dockPlaceholder = placeholder
+        dockSearch?.visibility = View.GONE
+        dockInDrawer = true
+        dockDrawerHost = host
+        applyDockBottomPad()
+        val compactDock = m3.glass && looks.dockOn
+        val dockLp =
+            FrameLayout.LayoutParams(
+                    if (compactDock) compactDockWidth() else -1,
+                    -2,
+                    Gravity.CENTER_HORIZONTAL,
+                )
+                .apply {
+                    if (floatingDock) {
+                        leftMargin = (14 * dp).toInt()
+                        rightMargin = (14 * dp).toInt()
+                        topMargin = (4 * dp).toInt()
+                        bottomMargin = (10 * dp).toInt()
+                    }
+                }
+        host.addView(dockBox, dockLp)
+    }
+
+    /** Puts [dockBox] back in its home slot and restores the home search bar stacked in it. */
+    fun restoreDockFromDrawer() {
+        if (!dockInDrawer) return
+        val host = dockDrawerHost
+        if (host != null) {
+            if (dockBox.parent === host) host.removeView(dockBox)
+            host.visibility = View.GONE
+        }
+        (dockBox.parent as? ViewGroup)?.takeIf { it !== dockHomeParent && it !== dockPlaceholder }?.removeView(dockBox)
+        dockSearch?.visibility = View.VISIBLE
+        val parent = dockHomeParent
+        val placeholder = dockPlaceholder
+        if (parent != null) {
+            val at = placeholder?.let(parent::indexOfChild)?.takeIf { it >= 0 } ?: dockHomeIndex
+            if (placeholder != null && placeholder.parent === parent) parent.removeView(placeholder)
+            if (dockBox.parent == null) parent.addView(dockBox, at.coerceIn(0, parent.childCount), dockHomeParams)
+        }
+        dockHomeParent = null
+        dockHomeIndex = -1
+        dockHomeParams = null
+        dockPlaceholder = null
+        dockDrawerHost = null
+        dockInDrawer = false
+        applyDockBottomPad()
+    }
+
+    /**
+     * Estimated dock height for the hidden home placeholder before the dock has been laid out (drawer restored on
+     * recreate).
+     */
+    private fun estimatedDockBoxHeight(): Int {
+        val (_, dockPadY) = dockPaddingOf(looks.str("dockPadding"))
+        val dockHeight = ((dockIconDp() + 28 + dockLabelDp() + 2 * dockPadY) * dp).toInt()
+        val search =
+            dockSearch?.let { v ->
+                v.height.takeIf { it > 0 } ?: v.measuredHeight.takeIf { it > 0 } ?: ((52 + 18) * dp).toInt()
+            } ?: 0
+        return dockHeight + search + dockBottomPad
+    }
+
+    private fun applyDockBottomPad() {
+        if (!::dockBox.isInitialized) return
+        val pad = if (dockInDrawer) 0 else dockBottomPad
+        if (dockBox.paddingBottom != pad) dockBox.setPadding(0, 0, 0, pad)
     }
 
     /**
@@ -624,6 +750,7 @@ class MainActivity : VulcanActivity() {
         drag.reset()
         // Its open or close animator would go on writing the new home's alpha until it ended.
         drawerOrNull?.hide(animate = false)
+        restoreDockFromDrawer()
         _drawer = null
         lastDrawerInsets = null
         deferredItems = emptyList()
@@ -863,6 +990,7 @@ class MainActivity : VulcanActivity() {
 
     /** The dock's pages and the box around them, with its background and its search bar. */
     private fun buildDock(gesture: (String) -> Unit, search: String) {
+        dockSearch = null
         dockPages =
             List(looks.dockPages) {
                 CellLayout(this, looks.dockCols, 1, -1 - it, sideDock).apply {
@@ -889,14 +1017,14 @@ class MainActivity : VulcanActivity() {
                 orientation = LinearLayout.VERTICAL
                 visibility = if (looks.dockOn) View.VISIBLE else View.GONE
                 // Side dock: a column down the right edge; its search bar moves under the pages.
-                if (search == "dockAbove" && !sideDock) addView(searchBar())
+                if (search == "dockAbove" && !sideDock) dockSearch = searchBar().also { addView(it) }
                 val labels = dockLabelDp()
                 addView(
                     dock,
                     if (sideDock) LinearLayout.LayoutParams(((dockIconDp() + 28 + 2 * dockPadX) * dp).toInt(), -1)
                     else LinearLayout.LayoutParams(-1, ((dockIconDp() + 28 + labels + 2 * dockPadY) * dp).toInt()),
                 )
-                if (search == "dockBelow" && !sideDock) addView(searchBar())
+                if (search == "dockBelow" && !sideDock) dockSearch = searchBar().also { addView(it) }
                 val bg = looks.dockBg()
                 // Glass: a light frost that's a little brighter at the top, with a hairline edge; on Samsung it really
                 // blurs the wallpaper behind it.
@@ -1214,7 +1342,8 @@ class MainActivity : VulcanActivity() {
                             height = if (g == Gravity.TOP) top + (64 * dp).toInt() else bars + (96 * dp).toInt()
                         }
                 }
-                dockBox.setPadding(0, 0, 0, if (behind) bars else 0)
+                dockBottomPad = if (behind) bars else 0
+                applyDockBottomPad()
                 val kb = maxOf(0, ins.systemWindowInsetBottom - bars)
                 lastDrawerInsets =
                     intArrayOf(

@@ -205,7 +205,7 @@ class HomeChrome(private val a: MainActivity) {
     }
 
     fun updateDockCover() {
-        if (!a.viewsReady) return
+        if (!a.viewsReady || a.dockInDrawer) return
         val laidOut = a.dockBox.isLaidOut && a.dock.isLaidOut && a.workspace.isLaidOut
         val dockTop =
             dockCoverTop(
@@ -260,7 +260,10 @@ class HomeChrome(private val a: MainActivity) {
                 else -> View.GONE
             }
         val becameVisible = a.dockBox.visibility != View.VISIBLE && wantDockVisibility == View.VISIBLE
-        if (a.dockBox.visibility != wantDockVisibility) a.dockBox.visibility = wantDockVisibility
+        if (a.dockBox.visibility != wantDockVisibility) {
+            a.dockBox.visibility = wantDockVisibility
+            a.drawerOrNull?.syncDockHost()
+        }
 
         val wantAlpha = state.dockAndIndicatorAlpha
         if (snapAnimations) {
