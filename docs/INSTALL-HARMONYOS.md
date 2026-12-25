@@ -88,6 +88,11 @@ Verified on the tablet:
 
 Not yet fully verified, and therefore not claimed:
 
+- Dock inside the app drawer (commit `43bdd42`, built and unit/androidTest-build checked): expected
+  to show the same home dock above the drawer search bar, hide while the keyboard/search is active,
+  and return home on close. It was not yet installed on the tablet at doc update because ADB
+  reported the device unauthorized; verify portrait/landscape, open/close, dock interactions,
+  search/keyboard and rotation before treating it as verified.
 - Two-widget hosting lifecycle and rotation behavior under MiniPad.
 - Split-screen/multi-window, hardware keyboard, stylus, and system gesture navigation checks.
 - Full three-trial performance, memory, frame-timing, and battery comparison against Huawei Home.

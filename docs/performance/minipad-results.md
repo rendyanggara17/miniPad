@@ -13,6 +13,11 @@ performance budgets in the project instructions have been met.
   iPadOS-style horizontal drawer/Now gesture pulls, and horizontal app pages inside the glass
   drawer (using the existing paged-drawer path). The pull uses translation/alpha only; no
   continuous animation runs when home is hidden.
+- Commit `43bdd42` adds the same single home dock inside the drawer (reparented above the drawer
+  search bar, hidden during keyboard/search) and passes unit/androidTest builds, but it is **not yet
+  installed or measured on device** (ADB reported unauthorized at update). It adds no new
+  permission, dependency, service or continuous animation; verify/measure its memory/jank impact
+  with the controlled protocol before any acceptance claim.
 - Default `blur` is off. No new permission, `INTERNET`, service, polling loop, dependency, or
   database was added.
 - These facts reduce risk but **do not replace measurement**.

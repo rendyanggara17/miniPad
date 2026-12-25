@@ -115,3 +115,16 @@ Home or SystemUI.
   split-screen/multi-window, hardware keyboard, stylus, system gesture navigation, and the full
   performance/battery protocol (see `docs/performance/minipad-results.md` and `docs/ROADMAP.md` for
   the next-target checklist).
+
+## Later build check (2026-12-25, commit `43bdd42`)
+
+- `./tools/format.sh` and `./tools/check.sh` pass for commit `43bdd42` (home dock moved into the
+  app drawer with unit tests for dock eligibility and visibility rules); debug APK and androidTest
+  APK build successfully.
+- The build was **not installed** during this update: `adb devices -l` reported the connected tablet
+  as `unauthorized`, so no device state was changed and the latest installed build remains `30aff13`.
+- Pending on device after re-authorizing USB debugging: install `43bdd42`, verify the dock appears
+  inside the MiniPad Glass drawer in portrait and landscape (above the drawer search bar, without
+  overlapping pages or blocking paging), hides while search/keyboard is active, dock taps/menus/
+  drags and horizontal dock pages work inside the drawer, closing or rotating restores it on home,
+  and both Huawei Home rollback and the prior features remain unaffected.
