@@ -3748,7 +3748,7 @@
           ]
         },
         "searchBar": {
-          "default": "dockBelow",
+          "default": "dockAbove",
           "x-names": {
             "dockBelow": "Dock (below icons)",
             "top": "Top of screen",

@@ -56,6 +56,22 @@ fun MainActivity.searchBar(): View {
     }
 }
 
+/**
+ * MiniPad Glass home search: a small, centred glass pill above the dock, as on iPhone. Same tap/search and long-press
+ * search menu as [searchBar], without the full-width strip or the wrapper's shadow padding.
+ */
+fun MainActivity.compactSearchBar(): View {
+    val height = 44 * dp
+    val pill =
+        searchPill(height).apply {
+            onHold { searchBarMenu() }
+        }
+    return FrameLayout(this).apply {
+        clipToPadding = false
+        addView(pill, FrameLayout.LayoutParams(-1, height.toInt()))
+    }
+}
+
 /** Ink that reads on a search bar of [color]: [behind]'s where the bar is mostly see-through, else dark on light. */
 fun searchInk(color: Int, behind: Int): Int =
     if (color ushr 24 < SEARCH_SEE_THROUGH) behind else if (isLight(color)) 0xFF2A2A28.toInt() else Color.WHITE

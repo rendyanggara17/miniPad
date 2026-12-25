@@ -458,6 +458,7 @@
     <string name="permissions">Permissions</string>
     <string name="permissions_info">What the launcher can access</string>
     <string name="default_home">Default home app</string>
+    <string name="huawei_home_shortcut">Huawei Home</string>
     <string name="default_home_info">Make Vulcan your home screen</string>
     <string name="default_home_is">Vulcan is your home screen</string>
     <string name="choose_hidden_apps">Choose hidden apps</string>

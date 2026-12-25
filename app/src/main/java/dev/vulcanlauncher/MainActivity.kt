@@ -56,6 +56,7 @@ import dev.vulcanlauncher.home.Workspace
 import dev.vulcanlauncher.home.answerClose
 import dev.vulcanlauncher.home.clockView
 import dev.vulcanlauncher.home.closeOverlay
+import dev.vulcanlauncher.home.compactSearchBar
 import dev.vulcanlauncher.home.defaultLayout
 import dev.vulcanlauncher.home.endCircle
 import dev.vulcanlauncher.home.firstFreeSpot
@@ -410,9 +411,12 @@ class MainActivity : VulcanActivity() {
     private fun estimatedDockBoxHeight(): Int {
         val (_, dockPadY) = dockPaddingOf(looks.str("dockPadding"))
         val dockHeight = ((dockIconDp() + 28 + dockLabelDp() + 2 * dockPadY) * dp).toInt()
+        val compactDock = m3.glass && !sideDock && looks.dockOn
+        val compactPill = compactDock && widgetFlow.searchBarWidgetId <= 0
+        val fallbackSearch = (if (compactPill) 44 + 10 else 52 + 18) * dp
         val search =
             dockSearch?.let { v ->
-                v.height.takeIf { it > 0 } ?: v.measuredHeight.takeIf { it > 0 } ?: ((52 + 18) * dp).toInt()
+                v.height.takeIf { it > 0 } ?: v.measuredHeight.takeIf { it > 0 } ?: fallbackSearch.toInt()
             } ?: 0
         return dockHeight + search + dockBottomPad
     }
@@ -959,6 +963,33 @@ class MainActivity : VulcanActivity() {
                 )
                 ?.let { next = next.copy(items = next.items + it.copy(action = "clock")) }
         }
+        // Existing installs get the same Huawei Home (default home picker) shortcut once, in the first free cell
+        // (starting at page 0); a user who removes it doesn't get it back.
+        if (looks.raw("minipadHuaweiShortcut") != "on") {
+            looks["minipadHuaweiShortcut"] = "on"
+            if (next.items.none { it.action == "homesettings" }) {
+                firstFreeSpot(
+                        next.items.filter { !isDock(it.page) },
+                        next.pages,
+                        looks.cols * sub,
+                        looks.rows * sub,
+                        sub,
+                        sub,
+                        0,
+                    )
+                    ?.let {
+                        next =
+                            next.copy(
+                                items =
+                                    next.items +
+                                        it.copy(
+                                            action = "homesettings",
+                                            label = getString(R.string.huawei_home_shortcut),
+                                        ),
+                            )
+                    }
+            }
+        }
         editLayout(redraw = false, automatic = true) { next }
         if (loadedRevision < rev) loadedRevision = rev
     }
@@ -1012,68 +1043,104 @@ class MainActivity : VulcanActivity() {
                 onGesture = gesture
                 onScroll = { if (deferredItems.isNotEmpty() && it != dock.current.toFloat()) flushDeferredRender() }
             }
+        val compactDock = m3.glass && !sideDock && looks.dockOn
         dockBox =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
                 visibility = if (looks.dockOn) View.VISIBLE else View.GONE
-                // Side dock: a column down the right edge; its search bar moves under the pages.
-                if (search == "dockAbove" && !sideDock) dockSearch = searchBar().also { addView(it) }
-                val labels = dockLabelDp()
-                addView(
-                    dock,
-                    if (sideDock) LinearLayout.LayoutParams(((dockIconDp() + 28 + 2 * dockPadX) * dp).toInt(), -1)
-                    else LinearLayout.LayoutParams(-1, ((dockIconDp() + 28 + labels + 2 * dockPadY) * dp).toInt()),
-                )
-                if (search == "dockBelow" && !sideDock) dockSearch = searchBar().also { addView(it) }
-                val bg = looks.dockBg()
-                // Glass: a light frost that's a little brighter at the top, with a hairline edge; on Samsung it really
-                // blurs the wallpaper behind it.
-                // Housing: an Appliance body standing off the wallpaper, a pill in the housing colour (or the chosen
-                // one)
-                // with a recessed channel that the icons sit in.
-                if (bg == DockBg.HOUSING) {
-                    val c = themed("dockColor", m3.surface)
-                    val hasSearchInDock = !sideDock && (search == "dockAbove" || search == "dockBelow")
-                    val r = dockHousingRadiusDp(hasSearchInDock) * dp
-                    val wellInset = (5 * dp).toInt()
-                    val wellR = if (hasSearchInDock) maxOf(0f, r - wellInset) else r
-                    housing(this, r, c)
-                    background =
-                        android.graphics.drawable
-                            .LayerDrawable(
-                                arrayOf(
-                                    housingFace(c, r),
-                                    well(wellR, blend(c, Color.BLACK, if (m3.dark) 0.3f else 0.06f)),
-                                ),
-                            )
-                            .apply { setLayerInset(1, wellInset, wellInset, wellInset, wellInset) }
-                } else if (bg == DockBg.GLASS) {
-                    val c = if (looks.str("dockColor") == "system") 0xFFFFFF else looks.color("dockColor") and 0xFFFFFF
-                    background =
-                        GradientDrawable(
-                                GradientDrawable.Orientation.TOP_BOTTOM,
-                                intArrayOf(c or 0x3D000000, c or 0x24000000),
-                            )
-                            .apply {
-                                cornerRadius = 32 * dp
-                                setStroke(maxOf(1, (dp / 2).toInt()), 0x2EFFFFFF)
-                            }
-                    if (viewBlur) semBlur((24 * dp).toInt(), c or 0x33000000, 32 * dp)
-                } else if (bg != DockBg.NONE)
-                    background =
-                        GradientDrawable().apply {
-                            setColor(
-                                themed("dockColor", m3.surfaceContainer) and
-                                    0xFFFFFF or
-                                    ((looks.int("dockAlpha") * 255 / 100) shl 24),
-                            )
-                            cornerRadius = if (bg == DockBg.RECT) 0f else 28 * dp
-                        }
-                if (bg.castsShadow && looks.on("dockShadow")) {
-                    elevation = 8 * dp
-                    outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                fun addSearch(top: Int, bottom: Int) {
+                    val compactPill = compactDock && widgetFlow.searchBarWidgetId <= 0
+                    val v = if (compactPill) compactSearchBar() else searchBar()
+                    dockSearch = v
+                    if (compactDock)
+                        addView(
+                            v,
+                            LinearLayout.LayoutParams(
+                                    if (compactPill) minOf((184 * dp).toInt(), compactDockWidth())
+                                    else compactDockWidth(),
+                                    -2,
+                                )
+                                .apply {
+                                    gravity = Gravity.CENTER_HORIZONTAL
+                                    topMargin = top
+                                    bottomMargin = bottom
+                                },
+                        )
+                    else addView(v)
                 }
+                // MiniPad Glass: search sits as a small separate pill above the dock capsule, as on iOS; the dock
+                // itself keeps the glass background so the two surfaces stay distinct.
+                if (search == "dockAbove" && !sideDock) addSearch(0, (10 * dp).toInt())
+                val labels = dockLabelDp()
+                val dockParams =
+                    if (sideDock) LinearLayout.LayoutParams(((dockIconDp() + 28 + 2 * dockPadX) * dp).toInt(), -1)
+                    else LinearLayout.LayoutParams(-1, ((dockIconDp() + 28 + labels + 2 * dockPadY) * dp).toInt())
+                if (compactDock) {
+                    val rail =
+                        LinearLayout(this@MainActivity).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(dock, dockParams)
+                        }
+                    applyDockBackground(rail, search, compact = true)
+                    addView(rail, LinearLayout.LayoutParams(-1, -2))
+                } else addView(dock, dockParams)
+                if (search == "dockBelow" && !sideDock) addSearch((10 * dp).toInt(), 0)
+                if (!compactDock) applyDockBackground(this, search, compact = false)
             }
+    }
+
+    /**
+     * Paints [target]'s dock background (glass, housing, plain shapes) and elevation; [compact] is the separate rail.
+     */
+    private fun applyDockBackground(target: LinearLayout, search: String, compact: Boolean) {
+        val bg = looks.dockBg()
+        // Glass: a light frost that's a little brighter at the top, with a hairline edge; on Samsung it really blurs
+        // the wallpaper behind it.
+        // Housing: an Appliance body standing off the wallpaper, a pill in the housing colour (or the chosen one) with
+        // a recessed channel that the icons sit in.
+        if (bg == DockBg.HOUSING) {
+            val c = themed("dockColor", m3.surface)
+            val hasSearchInDock = !compact && !sideDock && (search == "dockAbove" || search == "dockBelow")
+            val r = dockHousingRadiusDp(hasSearchInDock) * dp
+            val wellInset = (5 * dp).toInt()
+            val wellR = if (hasSearchInDock) maxOf(0f, r - wellInset) else r
+            housing(target, r, c)
+            target.background =
+                android.graphics.drawable
+                    .LayerDrawable(
+                        arrayOf(
+                            housingFace(c, r),
+                            well(wellR, blend(c, Color.BLACK, if (m3.dark) 0.3f else 0.06f)),
+                        ),
+                    )
+                    .apply { setLayerInset(1, wellInset, wellInset, wellInset, wellInset) }
+        } else if (bg == DockBg.GLASS) {
+            val c = if (looks.str("dockColor") == "system") 0xFFFFFF else looks.color("dockColor") and 0xFFFFFF
+            target.background =
+                GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(c or 0x3D000000, c or 0x24000000),
+                    )
+                    .apply {
+                        cornerRadius = 32 * dp
+                        setStroke(maxOf(1, (dp / 2).toInt()), 0x2EFFFFFF)
+                    }
+            if (viewBlur) target.semBlur((24 * dp).toInt(), c or 0x33000000, 32 * dp)
+        } else if (bg != DockBg.NONE)
+            target.background =
+                GradientDrawable().apply {
+                    setColor(
+                        themed("dockColor", m3.surfaceContainer) and
+                            0xFFFFFF or
+                            ((looks.int("dockAlpha") * 255 / 100) shl 24),
+                    )
+                    cornerRadius = if (bg == DockBg.RECT) 0f else 28 * dp
+                }
+        if (bg.castsShadow && looks.on("dockShadow")) {
+            target.elevation = 8 * dp
+            target.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+        }
     }
 
     /** The pages with what sits under them: indicator, swipe arrow, and in portrait the dock. */

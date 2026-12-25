@@ -436,7 +436,7 @@ val LOOKS =
             HOME,
             "searchBar",
             R.string.set_searchBar,
-            "dockBelow",
+            "dockAbove",
             listOf("off", "top", "bottom", "dockAbove", "dockBelow"),
             listOf(
                 R.string.searchBar_off,

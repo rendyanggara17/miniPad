@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Process
 import android.provider.MediaStore
 import dev.vulcanlauncher.MainActivity
+import dev.vulcanlauncher.R
 import dev.vulcanlauncher.model.DOCK
 import dev.vulcanlauncher.model.Item
 
@@ -100,6 +101,15 @@ fun MainActivity.defaultLayout(): MutableList<Item> {
             home.mapIndexed { i, a ->
                 Item(0, i * sub, (looks.rows - 1) * sub, sub, sub, pkg = a.pkg, cls = a.cls, user = a.serial)
             } +
+            Item(
+                0,
+                0,
+                0,
+                sub,
+                sub,
+                action = "homesettings",
+                label = getString(R.string.huawei_home_shortcut),
+            ) +
             Item(0, (looks.cols - 1) * sub, 0, sub, sub, action = "settings"))
         .toMutableList()
 }
