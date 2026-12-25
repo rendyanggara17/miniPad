@@ -533,9 +533,9 @@ val LOOKS =
             listOf(R.string.orientation_portrait, R.string.orientation_auto, R.string.orientation_landscape),
         ),
         onOff(DOCK_GROUP, "dock", R.string.set_dock, true),
-        // MiniPad: four dock columns is the balanced default on a tablet with four dock apps; the downstream
-        // PRE_NOVA_DEFAULTS migration no longer needs to rewrite an old value to this one.
-        Choice(DOCK_GROUP, "dockCols", R.string.set_dockCols, "4", range(2, 9)),
+        // iPadOS-like seven dock columns is the MiniPad Glass default; the downstream PRE_NOVA_DEFAULTS migration
+        // no longer needs to rewrite an old value to this one.
+        Choice(DOCK_GROUP, "dockCols", R.string.set_dockCols, "7", range(2, 9)),
         Choice(DOCK_GROUP, "dockPages", R.string.set_dockPages, "1", range(1, 5)),
         sizes(DOCK_GROUP, "dockIconSize", R.string.set_dockIconSize, "home", home = true),
         // Off, the home screen's label size ("on", the old switch's value) or the dock's own (Nova's dock label size).

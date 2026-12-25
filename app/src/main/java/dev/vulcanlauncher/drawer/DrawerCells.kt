@@ -35,22 +35,22 @@ fun drawerGridRows(looks: Looks, dm: android.util.DisplayMetrics): Int = drawerG
 
 /**
  * A drawer row's height (px): 0 while it isn't known, and in the list style, whose rows wrap their content. [known] is
- * the height so far; [area] the list area's height now, of which the keyboard has taken [keyboard]; [searching] says a
- * search is under way, which hides the tabs and the frequent row (or shows a search bar that is otherwise off), so the
- * area isn't the resting one. First seen mid-search, the height is a little off until the search ends.
+ * the height so far; [area] the list area's height now, of which the keyboard has taken [keyboard]; [notResting] says a
+ * search or a hidden dock slot is under way, which hides the tabs, the frequent row and/or the dock, so the area isn't
+ * the resting one. First seen mid-search, the height is a little off until the search ends.
  */
 internal fun drawerRowHeight(
     known: Int,
     style: DrawerStyle,
     area: Int,
     keyboard: Int,
-    searching: Boolean,
+    notResting: Boolean,
     rows: Int,
 ): Int =
     when {
         style == DrawerStyle.LIST -> 0
         area <= 0 || rows <= 0 -> known
-        known > 0 && (searching || keyboard > 0) -> known
+        known > 0 && (notResting || keyboard > 0) -> known
         else -> (area + keyboard) / rows
     }
 
@@ -60,9 +60,9 @@ internal class DrawerCells(private val style: DrawerStyle, val rows: Int) {
         private set
 
     /** The list area was measured: see [drawerRowHeight]. True when the row height changed. */
-    fun measure(area: Int, keyboard: Int, searching: Boolean): Boolean {
+    fun measure(area: Int, keyboard: Int, notResting: Boolean): Boolean {
         val was = rowHeight
-        rowHeight = drawerRowHeight(was, style, area, keyboard, searching, rows)
+        rowHeight = drawerRowHeight(was, style, area, keyboard, notResting, rows)
         return rowHeight != was
     }
 }

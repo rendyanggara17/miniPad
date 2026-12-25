@@ -84,6 +84,21 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   toggle keep working, and the status line shows without Appliance's " · " prefix. Verified on the
   Android 14 emulator in portrait/landscape and light/dark; physical MatePad Mini verification is
   still pending.
+- MiniPad Glass uses an iPadOS-style **seven-icon dock** (`dockCols=7` default): `DefaultLayout.kt`
+  `defaultDockCandidates()` orders Phone, Messages, Photos, Browser, Calendar, Camera, Files (Clock
+  fallback), fresh layouts fill the dock from it, and existing MiniPad Glass installs get missing roles
+  once via `dockFillPlan` / `freeDockSlots` and the `minipadDock7` looks flag (an old home Gallery moves
+  into the dock; apps in folders are untouched; no INTERNET or new dependency). Verified on the Android 14
+  emulator via UI hierarchy in portrait and landscape; physical MatePad Mini verification is still pending.
+- MiniPad Glass drawers with no user folders or custom tabs get **App Library-style smart folders** once:
+  `model/Groups.kt` now hosts the shared `VulcanActivity.smartCategories()` (moved from
+  `settings/GroupEditor.kt`) and `canAutoCreateLibrary()`, and `MainActivity.loadItems` runs
+  `smartGroups(..., keepInDrawer = false)` behind the `minipadLibrary` looks flag. Folder tiles appear in
+  the existing paged glass drawer and open in the existing glass folder popup; existing arranged drawers
+  are left unchanged. Emulator-verified (Photos & Images, Social & Communication, Tools).
+- `Drawer.kt` / `DrawerCells.kt` lock the drawer row height while the embedded dock slot is hidden, fixing
+  the `drawercells` on-device failure; `DrawerCellsCheck` uses a 3×4 grid on sparse emulators so its scroll
+  assertion no longer depends on inflated cells.
 - MiniPad Glass popup menus and folder popup windows now draw static translucent glass faces
   (`home/Depth.kt` `staticGlassTint`/`frost`, `home/HomeMenus.kt` menu card and arrow fill) with a
   hairline edge and soft shadow instead of the appliance housing; folder opacity scales the static

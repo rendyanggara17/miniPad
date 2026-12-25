@@ -14,11 +14,11 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 | Device build | Latest installed APK is from `39fe4ca` (debug **3.5 MB**, versionName `0.37.1`) on the MatePad Mini; installed over the prior debug build and relaunched as HOME |
 | Default HOME | MiniPad (`dev.vulcanlauncher/.MainActivity`) is the default HOME; Huawei Home remains installed and enabled, and the home **Huawei Home** shortcut tile opens the system Default home app picker for rollback |
 | Device state at update | 1600x2560 physical size (no `wm size` override), portrait `user_rotation=0`, night mode on, battery ~41% charging |
-| Visual defaults | MiniPad Glass: `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`, `drawerRows=6`, `dockCols=4`, `dockBg=glass`, `drawerStyle=glass`, `searchBar=dockAbove`, `orientation=auto`; original static **Lagoon** backdrop drawn by the launcher (system wallpaper untouched) |
-| Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock capsule with a separate small, centred search pill above it in portrait and landscape; fresh layouts and existing installs include the **Huawei Home** default-picker shortcut tile; fresh MiniPad Glass layouts open with a static translucent **2×2 clock card** at top left (existing MiniPad Glass installs get it once via the `minipadClock` one-time migration unless they already have a clock) with big time, full date, optional status line, and long-press Resize / Date only / Remove |
+| Visual defaults | MiniPad Glass: `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`, `drawerRows=6`, `dockCols=7`, `dockBg=glass`, `drawerStyle=glass`, `searchBar=dockAbove`, `orientation=auto`; original static **Lagoon** backdrop drawn by the launcher (system wallpaper untouched) |
+| Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock capsule with a separate small, centred search pill above it in portrait and landscape; fresh layouts and existing installs include the **Huawei Home** default-picker shortcut tile; fresh MiniPad Glass layouts open with a static translucent **2×2 clock card** at top left (existing MiniPad Glass installs get it once via the `minipadClock` one-time migration unless they already have a clock) with big time, full date, optional status line, and long-press Resize / Date only / Remove; fresh layouts and existing MiniPad Glass installs get the iPadOS-style **seven-icon dock** (Phone, Messages, Photos, Browser, Calendar, Camera, Files, Clock fallback) via `dockCols=7` and a one-time `minipadDock7` migration that moves an old home Gallery into a free dock slot |
 | Glass surfaces | MiniPad Glass popup menus and folder popup windows use static translucent glass faces (cool white light / deep navy dark) with a hairline edge and soft shadow via `staticGlassTint`/`frost`, respecting folder opacity; no live blur, new dependency, or background work |
 | Gestures | iPadOS-style defaults: `g_swipeUp=none`, `g_swipeLeft=drawer`, `g_swipeRight=now`; swipe left past the last page pulls the drawer in from the right edge live (short pull springs back); swipe right on the first page pulls the Now page; all remappable in Settings → Gestures |
-| Drawer | Opens from the right edge on swipe left; **MiniPad Glass turns apps as horizontal pages** (sideways swipe, page dots, no vertical scroll; `DrawerStyle.GLASS.paged`); search pill tap opens drawer with focused search field and vertical results list. The single home dock moves into a drawer slot above the drawer search bar (home placeholder prevents reflow; home's duplicate search pill hides there; dock hides during keyboard/search) and restores on close/rotation — **verified on device in portrait and landscape**; dock drag/reorder and multi-page dock paging inside the drawer remain untested |
+| Drawer | Opens from the right edge on swipe left; **MiniPad Glass turns apps as horizontal pages** (sideways swipe, page dots, no vertical scroll; `DrawerStyle.GLASS.paged`); search pill tap opens drawer with focused search field and vertical results list. The single home dock moves into a drawer slot above the drawer search bar (home placeholder prevents reflow; home's duplicate search pill hides there; dock hides during keyboard/search) and restores on close/rotation — **verified on device in portrait and landscape**; dock drag/reorder and multi-page dock paging inside the drawer remain untested; fresh MiniPad Glass drawers and unarranged existing installs get **App Library-style smart folders** once via the `minipadLibrary` flag (same `smartCategories()` rules as Settings → Suggest folders, `keepInDrawer=false`) — emulator-verified that Photos & Images, Social & Communication and Tools folders appear as tiles; installs that already have folders or custom tabs are left untouched |
 | Now page | Offline date/clock, Media card, **Frequently used** card using existing local launch counts (no Usage Access permission), plus existing local calendar/contacts cards when the user opts in |
 | Settings | MiniPad Settings two-pane layout at >=600 dp (sidebar + grouped cards + search + rotation state retention), single-pane below 600 dp; tested narrow layout at `wm size 700x1600` then reset |
 | Privacy / resources | Current build: no `INTERNET`, no new permissions, no AndroidX/Compose/WebView/third-party runtime libraries, no background service or polling, no live blur or animated wallpaper. **Owner decision 2026-12-25:** needed permissions are allowed in principle for future features, but each still needs justification, user-facing explanation, opt-in where applicable, and `docs/PERMISSIONS.md` update; the shipped build stays unchanged until then |
@@ -36,7 +36,7 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
   search/keyboard, dock icon tap launches an app, restored on close/rotation), **Huawei Home**
   shortcut opening the system Default home app picker with Back returning to MiniPad unchanged,
   Huawei Home still present for rollback, no `INTERNET` in manifest.
-- **Pending verification:** dock drag/reorder and multi-page dock paging inside the drawer;
+- **Pending verification:** seven-icon dock layout and `minipadDock7` migration on the physical tablet (portrait and landscape, light and dark); dock drag/reorder and multi-page dock paging inside the drawer;
   two-widget hosting lifecycle/rotation/resize; split-screen/multi-window; hardware keyboard; stylus;
   system gesture navigation; release APK size; and the full performance, frame-timing, startup,
   memory, and battery comparison against Huawei Home.
@@ -46,12 +46,18 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
   glass popup menus and folder popup windows in portrait and landscape, light and dark (hairline
   edge, soft shadow, readable text, with the menu arrow matching the panel); the physical MatePad
   Mini verification is still pending.
-- **Emulator device-check finding (2026-12-25, pre-existing dock-in-drawer behavior, not the clock
-  card):** `ANDROID_SERIAL=emulator-5554 ./tools/check.sh` passes `gestures`, `pages`, `homestate`,
-  `touch`, and `importer`, but `drawercells` fails on the housing/glass/grid/pages styles because
-  the drawer cell height changes while the embedded dock hides during search (e.g. 255 → 296 px,
-  back to 255 when the query clears); list style and grid with search bar off pass. Re-check on the
-  physical tablet and fix separately if it reproduces there.
+- **Fixed on emulator (2026-12-25):** `drawercells` used to fail on the housing/glass/grid/pages
+  styles because the embedded dock hid during a search before the query or IME was visible, so the
+  content measurement recomputed the row height from the taller area. `Drawer.kt` now keeps the row
+  height locked while the dock slot is hidden, and `DrawerCellsCheck` uses a 3×4 grid on the sparse
+  emulator so its scroll assertion does not depend on inflated cells.
+  `ANDROID_SERIAL=emulator-5554 ./tools/check.sh` now passes all checks (`gestures`, `pages`,
+  `homestate`, `touch`, `drawercells`, `importer`) plus formatting, unit tests and both debug builds.
+- **Verified on emulator only (2026-12-25, UI hierarchy):** the seven-icon dock upgrade (Phone,
+  Messages, Gallery, Browser, Calendar, Camera, Files), applied through the `minipadDock7` migration
+  on an existing MiniPad Glass install, lays out all seven evenly inside the centred pill in both
+  portrait (1600×2560) and landscape (2560×1600), with no clipping; physical tablet verification is
+  still pending.
 
 ## Referensi inspirasi iPadOS (arah, bukan aset)
 
@@ -101,6 +107,10 @@ dependencies without documented need remain out of scope.
    tabs/folders/frequent row and spacing toward clearer grouped browsing and faster search, without a
    separate app, database, or new permission. Preserve the horizontal swipe-in, the MiniPad Glass
    horizontal app pages with page dots, and current grid/list options.
+   **Progress (2026-12-25):** smart category folders are now created automatically once for MiniPad Glass
+   when the drawer has no user folders or custom tabs, reusing the existing smart-folder engine
+   (`model/Groups.kt` `smartCategories()`, moved out of `GroupEditor.kt`) and folder tiles / glass
+   folder popup. Remaining: further spacing/tabs/frequent-row polish and new-app handling.
 3. **Settings sidebar polish (from the Settings sidebar reference):** keep the verified two-pane
    layout, refine sidebar grouping/search and grouped-card contrast in light/dark themes, and keep
    launcher preferences visibly separate from real system settings links.

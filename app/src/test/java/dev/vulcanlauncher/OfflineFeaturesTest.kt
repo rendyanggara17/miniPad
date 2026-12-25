@@ -21,6 +21,7 @@ import dev.vulcanlauncher.model.SEARCH_ENGINES
 import dev.vulcanlauncher.model.SEARCH_ENGINE_NAMES
 import dev.vulcanlauncher.model.WIDGET_SLOT
 import dev.vulcanlauncher.model.accepts
+import dev.vulcanlauncher.model.canAutoCreateLibrary
 import dev.vulcanlauncher.model.choiceOf
 import dev.vulcanlauncher.model.isNightSun
 import dev.vulcanlauncher.model.removeApps
@@ -420,6 +421,13 @@ class OfflineFeaturesTest {
             smartGroups(groups, mapOf("Social" to listOf("d"), "Games" to listOf("e", "f")), keepInDrawer = true)
         assertTrue(outKept.first { it.name == "Social" }.keepInDrawer)
         assertTrue(outKept.first { it.name == "Games" }.keepInDrawer)
+    }
+
+    @Test
+    fun miniPadLibraryOnlyRunsOnAnUnarrangedDrawer() {
+        assertTrue(canAutoCreateLibrary(emptyList()))
+        assertFalse(canAutoCreateLibrary(listOf(Group("Games", GroupType.FOLDER, listOf("a", "b")))))
+        assertFalse(canAutoCreateLibrary(listOf(Group("Work", GroupType.TAB, listOf("c")))))
     }
 
     @Test

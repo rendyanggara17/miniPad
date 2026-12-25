@@ -57,11 +57,14 @@ import dev.vulcanlauncher.home.answerClose
 import dev.vulcanlauncher.home.clockView
 import dev.vulcanlauncher.home.closeOverlay
 import dev.vulcanlauncher.home.compactSearchBar
+import dev.vulcanlauncher.home.defaultDockCandidates
 import dev.vulcanlauncher.home.defaultLayout
+import dev.vulcanlauncher.home.dockFillPlan
 import dev.vulcanlauncher.home.endCircle
 import dev.vulcanlauncher.home.firstFreeSpot
 import dev.vulcanlauncher.home.fitItems
 import dev.vulcanlauncher.home.folderIcon
+import dev.vulcanlauncher.home.freeDockSlots
 import dev.vulcanlauncher.home.granted
 import dev.vulcanlauncher.home.markWelcome
 import dev.vulcanlauncher.home.nowCards
@@ -90,6 +93,7 @@ import dev.vulcanlauncher.importer.REPIN_SHORTCUTS
 import dev.vulcanlauncher.model.ACTION_SYMBOLS
 import dev.vulcanlauncher.model.App
 import dev.vulcanlauncher.model.AppRepo
+import dev.vulcanlauncher.model.DOCK
 import dev.vulcanlauncher.model.DockBg
 import dev.vulcanlauncher.model.Item
 import dev.vulcanlauncher.model.LOOKS
@@ -99,6 +103,7 @@ import dev.vulcanlauncher.model.PageLayout
 import dev.vulcanlauncher.model.Store
 import dev.vulcanlauncher.model.actionName
 import dev.vulcanlauncher.model.badgeMode
+import dev.vulcanlauncher.model.canAutoCreateLibrary
 import dev.vulcanlauncher.model.checked
 import dev.vulcanlauncher.model.dockBg
 import dev.vulcanlauncher.model.dockIndex
@@ -116,6 +121,8 @@ import dev.vulcanlauncher.model.removeApps
 import dev.vulcanlauncher.model.removePackage
 import dev.vulcanlauncher.model.savesNow
 import dev.vulcanlauncher.model.searchUrl
+import dev.vulcanlauncher.model.smartCategories
+import dev.vulcanlauncher.model.smartGroups
 import dev.vulcanlauncher.settings.saveGroups
 import dev.vulcanlauncher.ui.WallpaperView
 import dev.vulcanlauncher.ui.blend
@@ -1005,6 +1012,47 @@ class MainActivity : VulcanActivity() {
                         0,
                     )
                     ?.let { next = next.copy(items = next.items + it.copy(action = "clock")) }
+            }
+        }
+        // Existing MiniPad Glass installs get the iPadOS-style seven-icon dock once: fill free dock slots with the
+        // missing default dock roles, moving the old default home Gallery into the dock rather than duplicating it.
+        // Apps the user removes later don't come back; an explicitly kept narrower dock is left alone.
+        if (m3.glass && looks.raw("minipadDock7") != "on") {
+            looks["minipadDock7"] = "on"
+            val dock = next.items.filter { it.page == -1 }
+            val freeX = freeDockSlots(dock, looks.dockCols)
+            if (freeX.isNotEmpty()) {
+                val candidates = defaultDockCandidates()
+                val plan =
+                    dockFillPlan(
+                        dockKeys = dock.filter { it.isApp }.map { it.appKey }.toSet(),
+                        homeKeys = next.items.filter { !isDock(it.page) && it.isApp }.map { it.appKey }.toSet(),
+                        folderKeys = next.items.flatMap { it.children }.filter { it.isApp }.map { it.appKey }.toSet(),
+                        candidates = candidates.map { it.key },
+                        freeSlots = freeX.size,
+                    )
+                if (plan.isNotEmpty()) {
+                    val byKey = candidates.associateBy { it.key }
+                    var items = next.items
+                    val added = mutableListOf<Item>()
+                    plan.forEachIndexed { index, (key, fromHome) ->
+                        val app = byKey.getValue(key)
+                        if (fromHome) items = items.filterNot { !isDock(it.page) && it.isApp && it.appKey == key }
+                        added += Item(DOCK, freeX[index], 0, pkg = app.pkg, cls = app.cls, user = app.serial)
+                    }
+                    next = next.copy(items = items + added)
+                }
+            }
+        }
+        // Existing MiniPad Glass installs with no drawer folders or custom tabs get App Library-style smart folders
+        // once, from the same category rules as Settings -> Suggest folders. Apps inside a smart folder leave the
+        // loose drawer list (keepInDrawer = false); a user who already arranged groups keeps them untouched.
+        if (m3.glass && looks.raw("minipadLibrary") != "on" && repo.apps.isNotEmpty()) {
+            looks["minipadLibrary"] = "on"
+            val groups = store.groups()
+            if (canAutoCreateLibrary(groups)) {
+                val (out, made, added) = smartGroups(groups, smartCategories(), keepInDrawer = false)
+                if (made > 0 || added > 0) saveGroups(out)
             }
         }
         editLayout(redraw = false, automatic = true) { next }

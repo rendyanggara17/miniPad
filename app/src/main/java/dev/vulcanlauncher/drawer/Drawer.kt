@@ -799,7 +799,10 @@ class Drawer(private val a: MainActivity) {
                     val list: View = if (style.paged) pager else grid
                     val had = cells.rowHeight > 0
                     val area = MeasureSpec.getSize(heightSpec) - list.paddingTop - list.paddingBottom
-                    val changed = cells.measure(area, keyboard, searching())
+                    // The embedded dock hides during a search or keyboard, before the query or IME is visible:
+                    // that taller area isn't the resting one either (#151).
+                    val dockHidden = a.dockInDrawer && dockHost.visibility != View.VISIBLE
+                    val changed = cells.measure(area, keyboard, searching() || dockHidden)
                     // The pages keep their rows' height whatever the keyboard leaves; this area clips the rest.
                     if (style.paged && cells.rowHeight > 0) pager.layoutParams.height = rows * cells.rowHeight
                     // Rows on show are laid out again without being bound again, and would keep the old height.

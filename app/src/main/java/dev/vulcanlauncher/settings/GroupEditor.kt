@@ -1,7 +1,5 @@
 package dev.vulcanlauncher.settings
 
-import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -34,10 +32,6 @@ import dev.vulcanlauncher.model.ALL_HIDDEN
 import dev.vulcanlauncher.model.ALL_NAME
 import dev.vulcanlauncher.model.App
 import dev.vulcanlauncher.model.BadgeMode
-import dev.vulcanlauncher.model.CAT_FINANCE
-import dev.vulcanlauncher.model.CAT_HEALTH
-import dev.vulcanlauncher.model.CAT_SHOPPING
-import dev.vulcanlauncher.model.CAT_TOOLS
 import dev.vulcanlauncher.model.Choice
 import dev.vulcanlauncher.model.DRAWER_FOLDERS
 import dev.vulcanlauncher.model.DrawerSort
@@ -71,7 +65,7 @@ import dev.vulcanlauncher.model.previewSlice
 import dev.vulcanlauncher.model.putData
 import dev.vulcanlauncher.model.setDrawerSort
 import dev.vulcanlauncher.model.setFolderPlace
-import dev.vulcanlauncher.model.smartCategory
+import dev.vulcanlauncher.model.smartCategories
 import dev.vulcanlauncher.model.smartGroups
 import dev.vulcanlauncher.model.tabsInOrder
 import dev.vulcanlauncher.model.workAt
@@ -1789,71 +1783,4 @@ private fun SettingsActivity.suggestFolders() {
             .setNegativeButton(R.string.cancel, null)
             .show()
     cta()
-}
-
-/** Each app category's folder name and its apps' keys (see [smartCategory]), A to Z. */
-private fun SettingsActivity.smartCategories(): Map<String, List<String>> {
-    // Apps whose intent filters say what they are, for those that declare no category.
-    fun role(cat: Int, vararg intents: Intent) =
-        intents.flatMap { packageManager.queryIntentActivities(it, 0) }.map { it.activityInfo.packageName to cat }
-    fun main(c: String) = Intent(Intent.ACTION_MAIN).addCategory(c)
-    val roles =
-        (role(CAT_TOOLS, main(Intent.CATEGORY_APP_CALCULATOR), main(Intent.CATEGORY_APP_FILES)) +
-                role(ApplicationInfo.CATEGORY_NEWS, main(Intent.CATEGORY_APP_WEATHER)) +
-                role(
-                    ApplicationInfo.CATEGORY_PRODUCTIVITY,
-                    main(Intent.CATEGORY_APP_CALENDAR),
-                    main(Intent.CATEGORY_APP_EMAIL),
-                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:")),
-                ) +
-                role(
-                    ApplicationInfo.CATEGORY_SOCIAL,
-                    main(Intent.CATEGORY_APP_MESSAGING),
-                    main(Intent.CATEGORY_APP_CONTACTS),
-                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:")),
-                    Intent(Intent.ACTION_DIAL),
-                ) +
-                role(ApplicationInfo.CATEGORY_MAPS, main(Intent.CATEGORY_APP_MAPS)) +
-                role(ApplicationInfo.CATEGORY_AUDIO, main(Intent.CATEGORY_APP_MUSIC)) +
-                role(CAT_HEALTH, main(Intent.CATEGORY_APP_FITNESS)) +
-                role(
-                    ApplicationInfo.CATEGORY_IMAGE,
-                    main(Intent.CATEGORY_APP_GALLERY),
-                    Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE),
-                ))
-            .reversed()
-            .toMap() // the first role listed wins
-    val names =
-        mapOf(
-            CAT_FINANCE to R.string.cat_finance,
-            CAT_SHOPPING to R.string.cat_shopping,
-            CAT_HEALTH to R.string.cat_health,
-            CAT_TOOLS to R.string.cat_tools,
-        )
-    // Hidden and Private Space apps stay out of suggested folders, as they do out of All apps.
-    val hidden = home.repo.spaces.hidden
-    @Suppress("DEPRECATION")
-    val byName =
-        home.repo.apps.values
-            .filter { home.repo.spaces.shows(it, Surface.SUGGEST, hidden) }
-            .mapNotNull { a ->
-                val ai = a.info.applicationInfo
-                val cat =
-                    smartCategory(
-                        ai.category,
-                        ai.flags and ApplicationInfo.FLAG_IS_GAME != 0,
-                        roles[a.pkg],
-                        a.pkg,
-                        a.title,
-                        ai.flags and ApplicationInfo.FLAG_SYSTEM != 0,
-                    ) ?: return@mapNotNull null
-                val name =
-                    names[cat]?.let(::getString)
-                        ?: ApplicationInfo.getCategoryTitle(this, cat)?.toString()
-                        ?: return@mapNotNull null
-                name to a
-            }
-            .groupBy({ it.first }, { it.second })
-            .mapValues { (_, l) -> l.sortedBy { it.title.lowercase() }.map { it.key } }
-    return byName.toSortedMap()
 }

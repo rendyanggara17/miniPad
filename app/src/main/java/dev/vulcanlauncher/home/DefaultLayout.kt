@@ -7,6 +7,7 @@ import android.os.Process
 import android.provider.MediaStore
 import dev.vulcanlauncher.MainActivity
 import dev.vulcanlauncher.R
+import dev.vulcanlauncher.model.App
 import dev.vulcanlauncher.model.DOCK
 import dev.vulcanlauncher.model.Item
 
@@ -57,45 +58,16 @@ internal fun <T> pickDefaultActivity(
     return inPkg[0]
 }
 
-/** A fresh install's layout, as Nova sets it up: a five-app dock, mail and photos above it, settings top right. */
+/**
+ * The iPadOS-inspired fresh layout: a full tablet-first dock (seven icons by default), mail and photos above it, the
+ * clock card on MiniPad Glass, and settings top right.
+ */
 fun MainActivity.defaultLayout(): MutableList<Item> {
-    val me = repo.serial(Process.myUserHandle())
-    val ownApps = repo.apps.values.filter { it.serial == me }
     val glass = m3.glass
     fun role(category: String) = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category)
-    fun apps(vararg intents: Intent) =
-        intents
-            .mapNotNull { intent ->
-                // The user's default first; with no default set, resolveActivity returns the chooser, so fall back
-                // to any handler.
-                val handlers =
-                    listOfNotNull(packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)) +
-                        packageManager.queryIntentActivities(intent, 0)
-                val dialer = intent.action == Intent.ACTION_DIAL
-                handlers.firstNotNullOfOrNull { r ->
-                    pickDefaultActivity(
-                        ownApps,
-                        r.activityInfo.packageName,
-                        r.activityInfo.name,
-                        r.activityInfo.targetActivity,
-                        pkgOf = { it.pkg },
-                        clsOf = { it.cls },
-                        preferDialer = dialer,
-                    )
-                }
-            }
-            .distinctBy { it.key }
-    val dock =
-        apps(
-                Intent(Intent.ACTION_DIAL),
-                role(Intent.CATEGORY_APP_MESSAGING),
-                role(Intent.CATEGORY_APP_MAPS),
-                Intent(Intent.ACTION_VIEW, Uri.parse("https://")),
-                Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
-            )
-            .take(looks.dockCols)
+    val dock = defaultDockCandidates().take(looks.dockCols)
     val home =
-        apps(role(Intent.CATEGORY_APP_EMAIL), role(Intent.CATEGORY_APP_GALLERY)).filter { a ->
+        defaultApps(role(Intent.CATEGORY_APP_EMAIL), role(Intent.CATEGORY_APP_GALLERY)).filter { a ->
             dock.none { it.key == a.key }
         }
     // MiniPad Glass opens with the clock card as a 2×2 widget at top left, home apps and Settings beside it, and the
@@ -122,4 +94,72 @@ fun MainActivity.defaultLayout(): MutableList<Item> {
             ) +
             Item(0, (looks.cols - 1) * sub, actionY, sub, sub, action = "settings"))
         .toMutableList()
+}
+
+/**
+ * Apps for the default dock, in iPadOS-like order: Phone, Messages, Photos, Browser, Calendar, Camera, Files, then
+ * Clock as a fallback when a vendor ROM lacks Files. Missing roles are skipped; callers cap at `looks.dockCols`.
+ */
+internal fun MainActivity.defaultDockCandidates(): List<App> =
+    defaultApps(
+        Intent(Intent.ACTION_DIAL),
+        Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MESSAGING),
+        Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY),
+        Intent(Intent.ACTION_VIEW, Uri.parse("https://")),
+        Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR),
+        Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
+        Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_FILES),
+        Intent("android.intent.action.SHOW_ALARMS"),
+    )
+
+/** Resolves each of [intents] to one own-profile app, handling multi-activity packages as an OEM launcher does. */
+private fun MainActivity.defaultApps(vararg intents: Intent): List<App> {
+    val me = repo.serial(Process.myUserHandle())
+    val ownApps = repo.apps.values.filter { it.serial == me }
+    return intents
+        .mapNotNull { intent ->
+            // The user's default first; with no default set, resolveActivity returns the chooser, so fall back
+            // to any handler.
+            val handlers =
+                listOfNotNull(packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)) +
+                    packageManager.queryIntentActivities(intent, 0)
+            val dialer = intent.action == Intent.ACTION_DIAL
+            handlers.firstNotNullOfOrNull { r ->
+                pickDefaultActivity(
+                    ownApps,
+                    r.activityInfo.packageName,
+                    r.activityInfo.name,
+                    r.activityInfo.targetActivity,
+                    pkgOf = { it.pkg },
+                    clsOf = { it.cls },
+                    preferDialer = dialer,
+                )
+            }
+        }
+        .distinctBy { it.key }
+}
+
+/** Free single-cell slots in the first dock row, accounting for dock items wider than one cell. */
+internal fun freeDockSlots(dock: List<Item>, cols: Int): List<Int> =
+    (0 until cols).filter { x -> dock.none { it.y == 0 && it.x <= x && x < it.x + it.w } }
+
+/**
+ * What to add when filling an existing MiniPad Glass dock once ([dockFillPlan]): missing default candidates up to
+ * [freeSlots]. A candidate already on home is moved to the dock (the old default had Gallery on home) instead of being
+ * duplicated; one inside a folder or hidden isn't touched.
+ */
+internal fun dockFillPlan(
+    dockKeys: Set<String>,
+    homeKeys: Set<String>,
+    folderKeys: Set<String>,
+    candidates: List<String>,
+    freeSlots: Int,
+): List<Pair<String, Boolean>> {
+    val out = mutableListOf<Pair<String, Boolean>>()
+    for (key in candidates) {
+        if (out.size >= freeSlots.coerceAtLeast(0)) break
+        if (key in dockKeys || key in folderKeys) continue
+        out += key to (key in homeKeys)
+    }
+    return out
 }

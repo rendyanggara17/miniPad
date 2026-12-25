@@ -1,5 +1,8 @@
 package dev.vulcanlauncher.model
 
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.net.Uri
 import dev.vulcanlauncher.R
 import dev.vulcanlauncher.VulcanActivity
 import org.json.JSONArray
@@ -659,3 +662,78 @@ fun mergedGroups(ours: List<Group>, theirs: List<Group>): List<Group> =
         if (i < 0) out + g
         else out.toMutableList().apply { this[i] = this[i].copy(apps = (this[i].apps + g.apps).distinct()) }
     }
+
+/**
+ * Whether MiniPad's one-time App Library folder pass may run: only while the user has no drawer folders and no custom
+ * tabs yet, so an already arranged drawer is never rewritten behind their back.
+ */
+fun canAutoCreateLibrary(groups: List<Group>): Boolean = groups.none {
+    it.type == GroupType.FOLDER || it.type == GroupType.TAB
+}
+
+/** Each app category's folder name and its apps' keys (see [smartCategory]), A to Z. */
+fun VulcanActivity.smartCategories(): Map<String, List<String>> {
+    // Apps whose intent filters say what they are, for those that declare no category.
+    fun role(cat: Int, vararg intents: Intent) =
+        intents.flatMap { packageManager.queryIntentActivities(it, 0) }.map { it.activityInfo.packageName to cat }
+    fun main(c: String) = Intent(Intent.ACTION_MAIN).addCategory(c)
+    val roles =
+        (role(CAT_TOOLS, main(Intent.CATEGORY_APP_CALCULATOR), main(Intent.CATEGORY_APP_FILES)) +
+                role(ApplicationInfo.CATEGORY_NEWS, main(Intent.CATEGORY_APP_WEATHER)) +
+                role(
+                    ApplicationInfo.CATEGORY_PRODUCTIVITY,
+                    main(Intent.CATEGORY_APP_CALENDAR),
+                    main(Intent.CATEGORY_APP_EMAIL),
+                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:")),
+                ) +
+                role(
+                    ApplicationInfo.CATEGORY_SOCIAL,
+                    main(Intent.CATEGORY_APP_MESSAGING),
+                    main(Intent.CATEGORY_APP_CONTACTS),
+                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:")),
+                    Intent(Intent.ACTION_DIAL),
+                ) +
+                role(ApplicationInfo.CATEGORY_MAPS, main(Intent.CATEGORY_APP_MAPS)) +
+                role(ApplicationInfo.CATEGORY_AUDIO, main(Intent.CATEGORY_APP_MUSIC)) +
+                role(CAT_HEALTH, main(Intent.CATEGORY_APP_FITNESS)) +
+                role(
+                    ApplicationInfo.CATEGORY_IMAGE,
+                    main(Intent.CATEGORY_APP_GALLERY),
+                    Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE),
+                ))
+            .reversed()
+            .toMap() // the first role listed wins
+    val names =
+        mapOf(
+            CAT_FINANCE to R.string.cat_finance,
+            CAT_SHOPPING to R.string.cat_shopping,
+            CAT_HEALTH to R.string.cat_health,
+            CAT_TOOLS to R.string.cat_tools,
+        )
+    // Hidden and Private Space apps stay out of suggested folders, as they do out of All apps.
+    val hidden = home.repo.spaces.hidden
+    @Suppress("DEPRECATION")
+    val byName =
+        home.repo.apps.values
+            .filter { home.repo.spaces.shows(it, Surface.SUGGEST, hidden) }
+            .mapNotNull { a ->
+                val ai = a.info.applicationInfo
+                val cat =
+                    smartCategory(
+                        ai.category,
+                        ai.flags and ApplicationInfo.FLAG_IS_GAME != 0,
+                        roles[a.pkg],
+                        a.pkg,
+                        a.title,
+                        ai.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+                    ) ?: return@mapNotNull null
+                val name =
+                    names[cat]?.let(::getString)
+                        ?: ApplicationInfo.getCategoryTitle(this, cat)?.toString()
+                        ?: return@mapNotNull null
+                name to a
+            }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, l) -> l.sortedBy { it.title.lowercase() }.map { it.key } }
+    return byName.toSortedMap()
+}

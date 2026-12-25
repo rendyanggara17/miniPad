@@ -2528,7 +2528,7 @@
           "title": "Display as overlay"
         },
         "dockCols": {
-          "default": "4",
+          "default": "7",
           "description": "Dock.",
           "title": "Dock icons",
           "enum": [

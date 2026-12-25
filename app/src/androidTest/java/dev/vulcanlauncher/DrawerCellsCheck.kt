@@ -162,7 +162,16 @@ class DrawerCellsCheck(private val test: Instrumentation) {
         val listStyle = style == DrawerStyle.LIST
         ui {
             a.drawer.hide(false)
-            mapOf("drawerStyle" to style.key, "drawerSearch" to bar, "frequent" to "on", "showKeyboard" to "off")
+            // A small grid guarantees more results than fit on screen even on a bare emulator: the scroll below must
+            // happen with a fixed row height, not because a search inflates the cells.
+            mapOf(
+                    "drawerStyle" to style.key,
+                    "drawerSearch" to bar,
+                    "frequent" to "on",
+                    "showKeyboard" to "off",
+                    "drawerCols" to "3",
+                    "drawerRows" to "4",
+                )
                 .forEach { (k, v) -> a.looks[k] = v }
             a.rebuild()
         }
