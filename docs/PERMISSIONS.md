@@ -4,6 +4,8 @@ Read the [privacy policy](privacy.html), also available offline in Settings → 
 
 Vulcan has no internet permission, so it can't send anything anywhere. There are no ads, analytics or crash reports. Anyone can check the permission list of the APK.
 
+**MiniPad note:** the MiniPad visual changes, launcher-drawn backdrop, and two-pane settings add no permissions. The built APK's manifest lists only the existing permissions below and no `INTERNET` (verified with `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk`).
+
 Most permissions below stay **off until you turn on the feature that needs them**, and Vulcan says why when it asks.
 
 | What it's for | When it's used | Android permission |

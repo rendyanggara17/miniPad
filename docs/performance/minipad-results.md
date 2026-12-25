@@ -1,0 +1,49 @@
+# MiniPad performance results — status
+
+Updated 2026-12-25. **No acceptance benchmark has been completed yet.** This file intentionally
+records only verified facts and outstanding work; nothing below should be read as a claim that the
+performance budgets in the project instructions have been met.
+
+## What has been verified
+
+| Check | Result | Evidence |
+|---|---|---|
+| Offline / no network permission | Verified | `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk` lists no `INTERNET` |
+| No always-on foreground service added | Verified in manifest | Manifest declares only upstream opt-in `NotificationListenerService` and `AccessibilityService` components; neither runs unless enabled by the user |
+| Debug APK size | `3.5 MB` debug build | `app-debug.apk` after `./tools/check.sh`; release APK not built yet |
+| Visual/interaction smoke test on device | Portrait/landscape, light/dark home, drawer, two-pane and narrow Settings checked manually | ADB screenshots during implementation |
+
+## Preliminary single-session process snapshot (not an acceptance result)
+
+Measured immediately after a debug reinstall and launch on the MatePad Mini (HarmonyOS 4.3.0.118,
+battery about 32% and charging, night mode on, portrait). Caches and app list were still settling:
+
+- `dumpsys meminfo dev.vulcanlauncher` TOTAL PSS: **85,816 kB** at that moment.
+- The project goal for settled idle PSS is <= 30 MB, and <= 45 MB with two widgets. The preliminary
+  number is above that goal, but it is **not comparable** to a settled-idle result (fresh install,
+  no controlled settling period, no reboot) and is not comparable to the stock snapshot either.
+
+## Why the stock comparison is not yet valid
+
+- The existing [`stock-baseline.md`](stock-baseline.md) is a single-session Phase 0 snapshot taken
+  at 4% battery, 90 Hz, portrait, without reboot. The protocol requires at least three trials per
+  configuration after a reboot, with matched brightness, refresh-rate setting, wallpaper/app set,
+  widgets, and test sequence.
+- MiniPad has not yet been measured through that same three-trial protocol for:
+  - settled idle PSS (and two-widget PSS),
+  - CPU at idle and through scripted interactions,
+  - frame timing/jank during drawer open, scrolling, folder open, and rotation,
+  - cold and warm HOME startup,
+  - controlled battery drain,
+  - Settings process footprint.
+
+## Required protocol before any acceptance claim
+
+1. Charge the tablet, record firmware/battery/brightness/refresh/orientation/running apps.
+2. Reboot before each run and use the same settling period for Huawei Home and MiniPad.
+3. Run at least three trials per configuration; report median and range with raw output under
+   `docs/performance/`.
+4. Measure PSS, CPU, frame timing, HOME startup latency, and long-duration battery drain, separating
+   launcher-process memory from system-wide memory.
+5. Fix any regressions before marking the release candidate done, and update this file with the
+   real numbers and limitations.

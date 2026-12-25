@@ -68,6 +68,28 @@ Home or SystemUI.
 - The tablet was at 4 % battery (charging) during the audit. Charge it before installation,
   performance runs, or battery tests; measurements taken now are not representative.
 - Screen was in portrait (`ROTATION_0`) with auto-rotate off and brightness at 4 during the audit.
-  Landscape, rotation, split-screen, keyboard, and gesture checks remain to be tested.
 - No wireless ADB / mDNS services were used; connection is over USB. The tablet first appeared to
   macOS as a USB device without an ADB interface until USB debugging / file transfer mode was enabled.
+- `cmd role get-role-holders android.app.role.HOME` is not supported by this HarmonyOS build
+  (`Unknown command`); `cmd package resolve-activity --brief -a android.intent.action.MAIN -c
+  android.intent.category.HOME` does report the active HOME activity.
+
+## Runtime verification on MiniPad (2026-12-25)
+
+- `./tools/format.sh` and `./tools/check.sh` pass (formatting, unit tests, debug and androidTest
+  builds). Debug APK built at 3.5 MB.
+- `adb install -r` succeeded after the package installer's **CONTINUE** and AppGallery's local
+  risk-check **INSTALL** prompts.
+- MiniPad was selected as the default HOME: `cmd package resolve-activity --brief -a
+  android.intent.action.MAIN -c android.intent.category.HOME` reports
+  `dev.vulcanlauncher/.MainActivity` with `isDefault=true`. Huawei Home remains installed.
+- Verified manually on device: portrait and landscape (`user_rotation` 0/1), light and dark system
+  (`cmd uimode night no/yes`), home with MiniPad Glass backdrop, compact bottom dock and search pill,
+  drawer open via swipe up in both orientations, launcher Settings two-pane and rotation state
+  restore.
+- Narrow Settings layout tested with temporary `wm size 700x1600`, then reset with `wm size reset`
+  back to 1600x2560.
+- The APK manifest has no `INTERNET` permission (verified with `aapt2 dump permissions`).
+- Still unverified on device: widget hosting lifecycle/rotation, split-screen/multi-window,
+  hardware keyboard, stylus, system gesture navigation, and the full performance/battery protocol
+  (see `docs/performance/minipad-results.md`).

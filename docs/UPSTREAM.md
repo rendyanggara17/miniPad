@@ -23,9 +23,28 @@ upstream so history can be fetched when the network allows it.
 The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` before the project-specific
 `AGENTS.md` was placed at the repository root.
 
-## Local modifications
+## Local modifications (MiniPad)
 
 - Replaced root `AGENTS.md` with MiniPad project instructions (upstream copy kept at `docs/UPSTREAM-AGENTS.md`).
-- Added this file (`docs/UPSTREAM.md`).
-
-No application source, resources, build files, or third-party dependencies have been modified yet.
+- Added project docs: `docs/UPSTREAM.md`, `docs/ASSET-LICENSES.md`, `docs/INSTALL-HARMONYOS.md`,
+  `docs/device/HARMONYOS-43-BASELINE.md`, and `docs/performance/{stock-baseline,minipad-results}.md`.
+- Branding strings (`app_name` becomes MiniPad) and a new `minipad` accent choice.
+- MiniPad Glass defaults in `model/Looks.kt` (synced in `docs/schema/vulcan-backup-2.json` and
+  tests): `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`,
+  `drawerRows=6`, `dockCols=4`, `iconShadow=on`, `dockBg=glass`, `dockShadow=on`,
+  `drawerStyle=glass`, `orientation=auto`.
+- Original static launcher-drawn "Lagoon" backdrop (`ui/Wallpapers.kt`) shown behind MiniPad Glass
+  home; it does not read or change the system wallpaper, and other themes restore the system
+  wallpaper unchanged.
+- Grouped light palette and glass tints (`ui/Palette.kt`, `home/Depth.kt`, `home/SearchBar.kt`,
+  `home/Welcome.kt`, `settings/ColorEditor.kt`); squircle icon shadow rendering in `icons/IconView.kt`.
+- iPadOS-inspired MiniPad Settings (`SettingsUi.kt`, `ui/Kit.kt`): two-pane sidebar/detail layout at
+  >=600 dp width, single-pane narrow flow below that, rounded-square category badges, grouped cards,
+  search, child-page back navigation, and state retention across rotation.
+- Landscape tablet dock stays as a centred compact bottom dock for MiniPad Glass
+  (`MainActivity.sideDock`, `home/HomeChrome.kt`) instead of upstream's right-edge side dock; the
+  dock includes the search pill and shows four slots by default.
+- MiniPad Glass settings shortcut uses a neutral rounded-square gear tile labelled "Settings"
+  (new original `gear` symbol in `icons/Symbols.kt`); the general settings symbol is unchanged.
+- No third-party dependencies, Gradle/SDK changes, network permissions, background services, or
+  proprietary Apple assets were added.
