@@ -52,7 +52,8 @@ personal identifiers are recorded here.
 `com.android.permissioncontroller/.role.ui.HomeSettingsActivity`. Opening it on the tablet showed a
 **Default home app** screen with the choices **Huawei Home** and **Kids Corner** (no third-party
 launcher was installed at audit time). The role-based default-home picker is therefore present and
-functional; the third-party (MiniPad) entry still has to be confirmed after the first install.
+functional; after MiniPad was installed, MiniPad appeared as a choice and was selected (see
+"Current HOME setup on MiniPad" below).
 
 Rollback path: keep Huawei Home installed and enabled at all times, and switch back from this same
 **Default home app** screen (or `adb shell cmd role add-role-holder android.app.role.HOME
@@ -77,22 +78,38 @@ Home or SystemUI.
 ## Runtime verification on MiniPad (2026-12-25)
 
 - `./tools/format.sh` and `./tools/check.sh` pass (formatting, unit tests, debug and androidTest
-  builds). Debug APK built at 3.5 MB.
+  builds). Debug APK built at 3.5 MB. Latest installed build is from commit `b612c18`
+  (versionName `0.37.1`, lastUpdate 2026-12-25 10:43).
 - `adb install -r` succeeded after the package installer's **CONTINUE** and AppGallery's local
   risk-check **INSTALL** prompts.
 - MiniPad was selected as the default HOME: `cmd package resolve-activity --brief -a
   android.intent.action.MAIN -c android.intent.category.HOME` reports
-  `dev.vulcanlauncher/.MainActivity` with `isDefault=true`. Huawei Home remains installed.
+  `dev.vulcanlauncher/.MainActivity` with `isDefault=true`. Huawei Home remains installed and
+  enabled for rollback.
+
+### Current HOME setup on MiniPad
+
+| Fact | Value (verified at doc update) |
+|---|---|
+| Default HOME | `dev.vulcanlauncher/.MainActivity` (`isDefault=true`) |
+| MiniPad package | `dev.vulcanlauncher`, versionName `0.37.1`, debug build |
+| Huawei Home package | `com.huawei.android.launcher` still installed |
+| Display override | none; physical size 1600x2560 (`wm size`) |
+| Orientation / theme / battery | portrait (`user_rotation=0`), night mode on, ~35% charging so far |
+| Launcher prefs | device `shared_prefs/looks.xml` only stores migration flags, so MiniPad code defaults apply |
+
 - Verified manually on device: portrait and landscape (`user_rotation` 0/1), light and dark system
   (`cmd uimode night no/yes`), home with MiniPad Glass backdrop, compact bottom dock and search pill,
   horizontal swipe left opening the drawer from the right edge (including partial-pull spring-back),
   swipe right opening the Now page with the locally counted "Frequently used" card, and swipe up no
-  longer opening the drawer; launcher Settings two-pane and rotation state restore.
+  longer opening the drawer; launcher Settings two-pane and rotation state restore. Tap on the search
+  pill opens the drawer with the "Search apps" field focused.
 - App drawer and Now page gestures were checked in portrait and landscape after installing the build
   containing the iPadOS-style gesture defaults.
 - Narrow Settings layout tested with temporary `wm size 700x1600`, then reset with `wm size reset`
   back to 1600x2560.
 - The APK manifest has no `INTERNET` permission (verified with `aapt2 dump permissions`).
-- Still unverified on device: widget hosting lifecycle/rotation, split-screen/multi-window,
-  hardware keyboard, stylus, system gesture navigation, and the full performance/battery protocol
-  (see `docs/performance/minipad-results.md`).
+- Still unverified on device: widget hosting lifecycle/rotation with two widgets,
+  split-screen/multi-window, hardware keyboard, stylus, system gesture navigation, and the full
+  performance/battery protocol (see `docs/performance/minipad-results.md` and `docs/ROADMAP.md` for
+  the next-target checklist).

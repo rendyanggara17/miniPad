@@ -281,6 +281,7 @@ Keep these documents current:
 
 - `docs/UPSTREAM.md` — source URL, MIT license, upstream remote, commit SHA, date, and local modifications.
 - `docs/UPSTREAM-AGENTS.md` — original upstream agent instructions, preserved verbatim.
+- `docs/ROADMAP.md` — current verified condition, pending checks, and prioritized next targets.
 - `docs/device/HARMONYOS-43-BASELINE.md` — sanitized device/firmware facts and compatibility findings.
 - `docs/performance/stock-baseline.md` — Huawei Home benchmark.
 - `docs/performance/minipad-results.md` — MiniPad benchmark and comparison.

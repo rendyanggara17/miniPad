@@ -1,0 +1,117 @@
+# MiniPad roadmap — current state and next targets
+
+Updated 2026-12-25. This file is the single place to check **what is true today** and **what comes next**.
+Performance budgets and unverified items stay marked as pending until measured on the physical MatePad Mini;
+see [`performance/minipad-results.md`](performance/minipad-results.md).
+
+## Current condition (verified)
+
+| Area | State |
+|---|---|
+| Upstream base | Vulcan Launcher snapshot `64b8fb6` (MIT), imported at commit `f4b9ddd` |
+| Local commits | `fa8a454` device/stock baseline · `7fe415a` MiniPad Glass visual system + tablet settings · `3058245` docs · `b612c18` iPadOS-style horizontal swipes |
+| Build gate | `./tools/format.sh` and `./tools/check.sh` pass (formatting, unit tests, debug + androidTest builds) |
+| Device build | Debug APK **3.5 MB**, versionName `0.37.1`, built and installed on the MatePad Mini |
+| Default HOME | MiniPad (`dev.vulcanlauncher/.MainActivity`) is the default HOME; Huawei Home remains installed and enabled for one-tap rollback |
+| Device state at update | 1600x2560 physical size (no `wm size` override), portrait `user_rotation=0`, night mode on, battery ~35% charging |
+| Visual defaults | MiniPad Glass: `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`, `drawerRows=6`, `dockCols=4`, `dockBg=glass`, `drawerStyle=glass`, `orientation=auto`; original static **Lagoon** backdrop drawn by the launcher (system wallpaper untouched) |
+| Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock with embedded search pill in portrait and landscape |
+| Gestures | iPadOS-style defaults: `g_swipeUp=none`, `g_swipeLeft=drawer`, `g_swipeRight=now`; swipe left past the last page pulls the drawer in from the right edge live (short pull springs back); swipe right on the first page pulls the Now page; all remappable in Settings → Gestures |
+| Drawer | Opens from the right edge on swipe left; search pill tap opens drawer with focused search field |
+| Now page | Offline date/clock, Media card, **Frequently used** card using existing local launch counts (no Usage Access permission), plus existing local calendar/contacts cards when the user opts in |
+| Settings | MiniPad Settings two-pane layout at >=600 dp (sidebar + grouped cards + search + rotation state retention), single-pane below 600 dp; tested narrow layout at `wm size 700x1600` then reset |
+| Privacy / resources | No `INTERNET`, no new permissions, no AndroidX/Compose/WebView/third-party runtime libraries, no background service or polling, no live blur or animated wallpaper |
+| Performance acceptance | **Not yet achieved/measured.** Only a preliminary post-install PSS snapshot exists (85,816 kB, not comparable to settled idle). Full three-trial protocol still outstanding |
+
+### Verified vs pending on the tablet
+
+- **Verified manually:** install/launch as default HOME, portrait + landscape, light + dark system theme,
+  MiniPad Glass home/dock/search pill, horizontal swipe left/right and short-pull spring-back, swipe up
+  no-op, drawer and Now page in both orientations, Now Frequently used card, Settings two-pane/narrow
+  flow and rotation retention, Huawei Home still present for rollback, no `INTERNET` in manifest.
+- **Pending verification:** two-widget hosting lifecycle/rotation/resize, split-screen/multi-window,
+  hardware keyboard, stylus, system gesture navigation, release APK size, and the full performance,
+  frame-timing, startup, memory, and battery comparison against Huawei Home.
+
+## Referensi inspirasi iPadOS (arah, bukan aset)
+
+Tujuh screenshot UI iPadOS yang dibagikan sebelumnya dipakai sebagai **inspirasi arah visual dan
+interaksi**, bukan file yang disalin, di-commit, atau dibundel ke APK. Pemetaannya:
+
+| Referensi inspirasi | Arah MiniPad |
+|---|---|
+| Home dengan clock/weather/widget stack | Kartu widget native/Now offline dengan penataan rapi; tanpa feed cuaca online |
+| App Library berkategori | Polish drawer/tab/folder yang sudah ada agar lebih mudah dikelompokkan |
+| Sidebar Settings + kartu terkelompok | Two-pane Settings sudah ada; penyempurnaan sidebar/kartu berikutnya |
+| Control Center | **Di luar cakupan** — milik SystemUI HarmonyOS, jangan buat toggle palsu |
+| Stage Manager / multitasking | **Di luar cakupan** — milik window manager OS, tanpa overlay/Accessibility |
+| iPadOS 26 glass dock | Polish dock/surface glass statis; tanpa live blur/animasi wallpaper |
+| Home sparse dengan widget | Penataan spacing/kartu widget native dalam batas dua widget |
+
+## Next targets (in priority order)
+
+The iPadOS reference screenshots were used as **direction only**; no Apple artwork, code, fonts, or
+assets may be copied. All items below reuse the existing native Android/Vulcan architecture and must
+not add permissions, network access, services, live blur, or runtime dependencies.
+
+### P1 — Acceptance gates before more visual work
+
+1. Verify native widget hosting with **two lightweight widgets** across rotation, resize, provider
+   update, launcher restart, and Home re-entry; confirm no lifecycle leaks or orphaned widget views.
+2. Run the controlled comparison against Huawei Home under the protocol in
+   [`performance/minipad-results.md`](performance/minipad-results.md): reboot before runs, three trials
+   per configuration, matched brightness/refresh/wallpaper/apps, and record raw output.
+3. Hit or explicitly document deviations from the budgets: settled idle PSS <= 30 MB, two-widget PSS
+   <= 45 MB, Settings incremental PSS <= 25 MB, release APK target <= 3 MB, no idle CPU/battery
+   regression, no jank regression on drawer open/scroll, folder open, or rotation.
+4. Build and document a release APK only after the checks above pass, with install/rollback steps
+   still valid.
+
+### P2 — iPadOS-inspired polish using existing components
+
+1. **Home widgets / glass cards (from the clock-weather-stack and sparse-widget references):**
+   use the existing native `AppWidgetHost` and existing Now cards for a clean clock/date/calendar
+   card treatment and tidy tablet spacing. A built-in weather feed is **not** planned because it
+   needs network access; a weather card is possible only when the user already has a local/native
+   widget provider. Keep the two-widget performance test as the cap.
+2. **App Library-style drawer (from the categorized grid reference):** refine the existing drawer
+   tabs/folders/frequent row and spacing toward clearer grouped browsing and faster search, without a
+   separate app, database, or new permission. Preserve the horizontal swipe-in and current grid/list
+   options.
+3. **Settings sidebar polish (from the Settings sidebar reference):** keep the verified two-pane
+   layout, refine sidebar grouping/search and grouped-card contrast in light/dark themes, and keep
+   launcher preferences visibly separate from real system settings links.
+4. **Dock and folder glass polish (from the iPadOS 26 glass dock reference):** refine the static
+   rounded/translucent dock, search pill, and folder surfaces with original drawing; no live blur
+   and no continuous animation when home is hidden.
+5. **Now / Frequently used presentation:** keep it offline using local launch counts and existing
+   cards; no `PACKAGE_USAGE_STATS` / Usage Access permission. Improve card typography/spacing only if
+   frame and memory measurements stay within budget.
+
+### Out of scope (do not implement)
+
+- **Control Center replacement** (reference screenshot): belongs to HarmonyOS SystemUI. The launcher
+  only exposes the existing status-bar/quick-settings expansion gesture; it must not fake system
+  toggles or request privileged permissions.
+- **Stage Manager / floating window manager** (reference screenshot): belongs to the OS/window
+  manager. Do not add overlay services or Accessibility access to imitate it; any future guidance
+  may only point to real HarmonyOS multi-window/split-screen features verified on-device.
+- Lock screen, notification shade, recents, or system Settings replacement.
+- Built-in network weather/news/remote feeds; any `INTERNET` permission; analytics/ads/telemetry.
+- Apple proprietary assets, SF Pro, Apple icons/wallpapers, or copied iOS screenshots as shipped
+  assets; fake toggles that do not change real system state; Usage Access permission.
+- Always-on overlays, foreground/background services, polling loops, live blur, live wallpaper, or
+  animation when the launcher is not visible.
+
+## Milestone definition of done for the next release candidate
+
+- `./tools/format.sh` and `./tools/check.sh` pass; no new permission or dependency appears in the
+  manifest/build files.
+- Two-widget lifecycle and rotation are verified on the MatePad Mini.
+- The three-trial performance/battery comparison is recorded with real raw numbers in
+  `docs/performance/`, and any missed budget is documented rather than claimed as met.
+- Portrait and landscape behavior for every UI change is verified; Huawei Home rollback remains
+  one tap away.
+- `docs/UPSTREAM.md`, `docs/INSTALL-HARMONYOS.md`, `docs/ASSET-LICENSES.md`, `docs/PERMISSIONS.md`,
+  `docs/device/HARMONYOS-43-BASELINE.md`, and performance docs are updated to match the shipped
+  build.

@@ -4,6 +4,18 @@ Updated 2026-12-25. **No acceptance benchmark has been completed yet.** This fil
 records only verified facts and outstanding work; nothing below should be read as a claim that the
 performance budgets in the project instructions have been met.
 
+## Current condition
+
+- Latest installed build: debug APK from commit `b612c18` (versionName `0.37.1`), 3.5 MB, on the
+  MatePad Mini with MiniPad as default HOME.
+- Features currently active: MiniPad Glass static surfaces (Lagoon backdrop drawn once, no live blur
+  or wallpaper animation), compact bottom glass dock with search pill, two-pane Settings, and
+  iPadOS-style horizontal drawer/Now gesture pulls. The pull uses translation/alpha only; no
+  continuous animation runs when home is hidden.
+- Default `blur` is off. No new permission, `INTERNET`, service, polling loop, dependency, or
+  database was added.
+- These facts reduce risk but **do not replace measurement**.
+
 ## What has been verified
 
 | Check | Result | Evidence |
@@ -28,7 +40,8 @@ battery about 32% and charging, night mode on, portrait). Caches and app list we
 - The existing [`stock-baseline.md`](stock-baseline.md) is a single-session Phase 0 snapshot taken
   at 4% battery, 90 Hz, portrait, without reboot. The protocol requires at least three trials per
   configuration after a reboot, with matched brightness, refresh-rate setting, wallpaper/app set,
-  widgets, and test sequence.
+  widgets, and test sequence. That comparison run is the first performance next target in
+  [`../ROADMAP.md`](../ROADMAP.md) and remains pending.
 - MiniPad has not yet been measured through that same three-trial protocol for:
   - settled idle PSS (and two-widget PSS),
   - CPU at idle and through scripted interactions,
@@ -45,5 +58,20 @@ battery about 32% and charging, night mode on, portrait). Caches and app list we
    `docs/performance/`.
 4. Measure PSS, CPU, frame timing, HOME startup latency, and long-duration battery drain, separating
    launcher-process memory from system-wide memory.
-5. Fix any regressions before marking the release candidate done, and update this file with the
+5. Measure with two lightweight widgets hosted by the native launcher path, including rotation and
+   provider update, and record Settings incremental PSS.
+6. Fix any regressions before marking the release candidate done, and update this file with the
    real numbers and limitations.
+
+## Next measurement targets (see `docs/ROADMAP.md`)
+
+| Target | Goal | Status |
+|---|---|---|
+| Release APK size | <= 3 MB where feasible | Not built/measured (debug 3.5 MB) |
+| Settled idle launcher PSS | <= 30 MB | Pending controlled run |
+| Two-widget launcher PSS | <= 45 MB | Pending widget setup + controlled run |
+| Settings screen incremental PSS | <= 25 MB | Pending controlled run |
+| Frame timing / jank | No repeatable regression vs Huawei Home on drawer open/scroll, folder open, rotation | Pending scripted comparison |
+| HOME startup | Measure cold and warm start | Pending |
+| Battery drain | Controlled longer run, no material regression; no unexplained idle CPU/wakeups | Pending |
+| Widget lifecycle | Two widgets rotate/resize/update/restart cleanly | Pending device verification |

@@ -26,8 +26,9 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 ## Local modifications (MiniPad)
 
 - Replaced root `AGENTS.md` with MiniPad project instructions (upstream copy kept at `docs/UPSTREAM-AGENTS.md`).
-- Added project docs: `docs/UPSTREAM.md`, `docs/ASSET-LICENSES.md`, `docs/INSTALL-HARMONYOS.md`,
-  `docs/device/HARMONYOS-43-BASELINE.md`, and `docs/performance/{stock-baseline,minipad-results}.md`.
+- Added project docs: `docs/UPSTREAM.md`, `docs/ROADMAP.md`, `docs/ASSET-LICENSES.md`,
+  `docs/INSTALL-HARMONYOS.md`, `docs/device/HARMONYOS-43-BASELINE.md`, and
+  `docs/performance/{stock-baseline,minipad-results}.md`.
 - Branding strings (`app_name` becomes MiniPad) and a new `minipad` accent choice.
 - MiniPad Glass defaults in `model/Looks.kt` (synced in `docs/schema/vulcan-backup-2.json` and
   tests): `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`,
@@ -54,3 +55,14 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   (new original `gear` symbol in `icons/Symbols.kt`); the general settings symbol is unchanged.
 - No third-party dependencies, Gradle/SDK changes, network permissions, background services, or
   proprietary Apple assets were added.
+
+## Current condition and next targets
+
+As of commit `b612c18` (2026-12-25): the debug build is installed on the MatePad Mini and MiniPad is
+the default HOME, with MiniPad Glass defaults, Lagoon backdrop, two-pane Settings, and the
+iPadOS-style horizontal drawer/Now gestures described above. Huawei Home remains installed for
+rollback. No performance acceptance claim has been made yet.
+
+Current verified facts, pending checks, and the prioritized next targets (widget verification,
+performance/battery protocol, iPadOS-inspired polish within native constraints, and explicitly
+out-of-scope Control Center/Stage Manager) are tracked in [`docs/ROADMAP.md`](ROADMAP.md).

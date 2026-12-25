@@ -1,3 +1,9 @@
+> **MiniPad fork:** This repository adapts Vulcan Launcher into MiniPad, a tablet-first,
+> iPadOS-inspired launcher for the Huawei MatePad Mini (HarmonyOS 4.3). See
+> [`docs/ROADMAP.md`](docs/ROADMAP.md) for the current verified condition and next targets, and
+> [`docs/INSTALL-HARMONYOS.md`](docs/INSTALL-HARMONYOS.md) for install/rollback. The upstream Vulcan
+> README follows below and describes the base project.
+
 <div align="center">
 
 <img src="docs/icon.svg" width="112" height="112" alt="Vulcan sunset logo">

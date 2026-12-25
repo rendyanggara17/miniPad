@@ -4,7 +4,7 @@ Read the [privacy policy](privacy.html), also available offline in Settings → 
 
 Vulcan has no internet permission, so it can't send anything anywhere. There are no ads, analytics or crash reports. Anyone can check the permission list of the APK.
 
-**MiniPad note:** the MiniPad visual changes, launcher-drawn backdrop, and two-pane settings add no permissions. The built APK's manifest lists only the existing permissions below and no `INTERNET` (verified with `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk`).
+**MiniPad note:** the MiniPad visual changes, launcher-drawn backdrop, two-pane settings, iPadOS-style horizontal drawer/Now gestures, and the offline "Frequently used" card add **no permissions**. "Usage info" is computed from the launcher's own local launch counts, not Android Usage Access (`PACKAGE_USAGE_STATS` is not requested). The built APK's manifest lists only the existing permissions below and no `INTERNET` (verified with `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk`). Future roadmap work in [`ROADMAP.md`](ROADMAP.md) (widgets, App Library-style drawer grouping, Settings polish, dock surfaces) must keep these rules: any new permission needs a written justification and an update to this table, and optional permissions stay off until the user enables the feature.
 
 Most permissions below stay **off until you turn on the feature that needs them**, and Vulcan says why when it asks.
 

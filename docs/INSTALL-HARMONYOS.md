@@ -61,6 +61,9 @@ $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions app/build/outputs/apk/de
 - Optional features such as notification dots, contacts search, calendar on Now, location-based
   night mode, accessibility gestures, or `WRITE_SECURE_SETTINGS` remain off unless granted by the
   user as described in `docs/PERMISSIONS.md`.
+- The iPadOS-style horizontal drawer/Now gestures, MiniPad Glass surfaces, and the local
+  **Frequently used** card add no permissions. "Usage info" uses the launcher's own local launch
+  counts; it does not request Usage Access (`PACKAGE_USAGE_STATS`).
 
 ## 5. Verified behavior and known limitations
 
@@ -85,7 +88,17 @@ Not yet fully verified, and therefore not claimed:
   See [`docs/performance/minipad-results.md`](performance/minipad-results.md) for current status.
 - Long-duration stability or battery drain.
 
-## 6. Rollback to Huawei Home
+## 6. Next targets
+
+The prioritized roadmap is in [`docs/ROADMAP.md`](ROADMAP.md). Immediate next targets are the
+two-widget verification and controlled performance/battery comparison, followed by native-only
+iPadOS-inspired polish (widget/glass cards, App Library-style drawer grouping, Settings sidebar,
+dock/folder surfaces, Now card presentation). Control Center replacement, Stage Manager/window
+management, online weather/news, and Apple proprietary assets are explicitly out of scope. Any
+future feature must keep the no-network/no-new-permission rules and update `docs/PERMISSIONS.md` and
+`docs/ASSET-LICENSES.md` if anything changes.
+
+## 7. Rollback to Huawei Home
 
 1. Open the **Default home app** picker (`adb shell am start -a android.settings.HOME_SETTINGS`).
 2. Select **Huawei Home**. Press HOME to confirm the stock launcher is back.

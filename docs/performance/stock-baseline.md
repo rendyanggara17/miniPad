@@ -69,6 +69,16 @@ Cumulative stats since the launcher's stats window began (not a controlled inter
 - Full comparison protocol requires reboot before each run, three trials per configuration, identical
   wallpaper/apps/widgets/brightness/sequence, and separate cold/warm HOME startup plus battery drain.
 
+## Current status and next target
+
+As of 2026-12-25, MiniPad has been installed and verified as default HOME on the MatePad Mini, but
+the controlled three-trial comparison against this stock snapshot has **not** been run yet and no
+performance budget is claimed as met. The next target is to repeat this baseline under the
+controlled protocol with matched conditions for Huawei Home and MiniPad, recording settled idle PSS,
+two-widget PSS, Settings incremental PSS, CPU, frame timing, cold/warm HOME startup, and battery drain
+under `docs/performance/`. See [`minipad-results.md`](minipad-results.md) and
+[`../ROADMAP.md`](../ROADMAP.md) for the full outstanding checklist.
+
 ## Limitations
 
 - Battery was 4 % (charging); performance and power figures are provisional.
