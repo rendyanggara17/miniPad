@@ -64,6 +64,10 @@ $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions app/build/outputs/apk/de
 - The iPadOS-style horizontal drawer/Now gestures, MiniPad Glass surfaces, and the local
   **Frequently used** card add no permissions. "Usage info" uses the launcher's own local launch
   counts; it does not request Usage Access (`PACKAGE_USAGE_STATS`).
+- Owner decision (2026-12-25): needed permissions are allowed in principle for future features
+  (including Usage Access or network-backed cards), but the shipped build above adds none. Any
+  future permission must be documented in [`docs/PERMISSIONS.md`](PERMISSIONS.md) with its
+  justification and kept off until the user opts in where applicable.
 
 ## 5. Verified behavior and known limitations
 
@@ -94,9 +98,12 @@ The prioritized roadmap is in [`docs/ROADMAP.md`](ROADMAP.md). Immediate next ta
 two-widget verification and controlled performance/battery comparison, followed by native-only
 iPadOS-inspired polish (widget/glass cards, App Library-style drawer grouping, Settings sidebar,
 dock/folder surfaces, Now card presentation). Control Center replacement, Stage Manager/window
-management, online weather/news, and Apple proprietary assets are explicitly out of scope. Any
-future feature must keep the no-network/no-new-permission rules and update `docs/PERMISSIONS.md` and
-`docs/ASSET-LICENSES.md` if anything changes.
+management, and Apple proprietary assets are explicitly out of scope. Online weather/news and
+richer usage info are not in the default build; if added later they must be opt-in, documented with
+their permission/data-source/privacy needs, and must not break the offline default. Any future
+feature uses a new permission or network access only for a concrete documented need, records it in
+`docs/PERMISSIONS.md`, keeps it opt-in where applicable, and updates `docs/ASSET-LICENSES.md` if
+anything changes.
 
 ## 7. Rollback to Huawei Home
 

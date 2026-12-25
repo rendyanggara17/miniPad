@@ -4,7 +4,20 @@ Read the [privacy policy](privacy.html), also available offline in Settings → 
 
 Vulcan has no internet permission, so it can't send anything anywhere. There are no ads, analytics or crash reports. Anyone can check the permission list of the APK.
 
-**MiniPad note:** the MiniPad visual changes, launcher-drawn backdrop, two-pane settings, iPadOS-style horizontal drawer/Now gestures, and the offline "Frequently used" card add **no permissions**. "Usage info" is computed from the launcher's own local launch counts, not Android Usage Access (`PACKAGE_USAGE_STATS` is not requested). The built APK's manifest lists only the existing permissions below and no `INTERNET` (verified with `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk`). Future roadmap work in [`ROADMAP.md`](ROADMAP.md) (widgets, App Library-style drawer grouping, Settings polish, dock surfaces) must keep these rules: any new permission needs a written justification and an update to this table, and optional permissions stay off until the user enables the feature.
+**MiniPad note:** the shipped MiniPad build currently adds **no permissions**. The MiniPad visual
+changes, launcher-drawn backdrop, two-pane settings, iPadOS-style horizontal drawer/Now gestures,
+and the offline "Frequently used" card use only existing permissions. "Usage info" is computed from
+the launcher's own local launch counts, not Android Usage Access (`PACKAGE_USAGE_STATS` is not
+requested in the current build). The built APK's manifest lists only the existing permissions below
+and no `INTERNET` (verified with `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk`).
+
+**Owner decision (2026-12-25):** the project owner allowed needed permissions in principle,
+including Usage Access and network access for future features (for example richer usage info or an
+online weather card). This does not add permissions to the current build. Every new permission or
+network feature must still have a concrete feature need, a written justification, a user-facing
+explanation, an opt-in that keeps it off until the user enables it where applicable, and an update
+to this table before release. Privacy rules still forbid analytics, ads, telemetry, and personal-data
+collection. Future roadmap items are tracked in [`ROADMAP.md`](ROADMAP.md).
 
 Most permissions below stay **off until you turn on the feature that needs them**, and Vulcan says why when it asks.
 

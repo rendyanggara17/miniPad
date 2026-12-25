@@ -20,7 +20,7 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 | Drawer | Opens from the right edge on swipe left; search pill tap opens drawer with focused search field |
 | Now page | Offline date/clock, Media card, **Frequently used** card using existing local launch counts (no Usage Access permission), plus existing local calendar/contacts cards when the user opts in |
 | Settings | MiniPad Settings two-pane layout at >=600 dp (sidebar + grouped cards + search + rotation state retention), single-pane below 600 dp; tested narrow layout at `wm size 700x1600` then reset |
-| Privacy / resources | No `INTERNET`, no new permissions, no AndroidX/Compose/WebView/third-party runtime libraries, no background service or polling, no live blur or animated wallpaper |
+| Privacy / resources | Current build: no `INTERNET`, no new permissions, no AndroidX/Compose/WebView/third-party runtime libraries, no background service or polling, no live blur or animated wallpaper. **Owner decision 2026-12-25:** needed permissions are allowed in principle for future features, but each still needs justification, user-facing explanation, opt-in where applicable, and `docs/PERMISSIONS.md` update; the shipped build stays unchanged until then |
 | Performance acceptance | **Not yet achieved/measured.** Only a preliminary post-install PSS snapshot exists (85,816 kB, not comparable to settled idle). Full three-trial protocol still outstanding |
 
 ### Verified vs pending on the tablet
@@ -51,8 +51,10 @@ interaksi**, bukan file yang disalin, di-commit, atau dibundel ke APK. Pemetaann
 ## Next targets (in priority order)
 
 The iPadOS reference screenshots were used as **direction only**; no Apple artwork, code, fonts, or
-assets may be copied. All items below reuse the existing native Android/Vulcan architecture and must
-not add permissions, network access, services, live blur, or runtime dependencies.
+assets may be copied. All items below reuse the existing native Android/Vulcan architecture. Any
+permission or network use requires a concrete documented feature need, user-facing explanation,
+opt-in where applicable, and `docs/PERMISSIONS.md` update; services, live blur, or runtime
+dependencies without documented need remain out of scope.
 
 ### P1 — Acceptance gates before more visual work
 
@@ -71,9 +73,10 @@ not add permissions, network access, services, live blur, or runtime dependencie
 
 1. **Home widgets / glass cards (from the clock-weather-stack and sparse-widget references):**
    use the existing native `AppWidgetHost` and existing Now cards for a clean clock/date/calendar
-   card treatment and tidy tablet spacing. A built-in weather feed is **not** planned because it
-   needs network access; a weather card is possible only when the user already has a local/native
-   widget provider. Keep the two-widget performance test as the cap.
+   card treatment and tidy tablet spacing. A weather card is possible only when the user already
+   has a local/native widget provider, **or** later as an opt-in online card after a concrete data
+   source, privacy note, `INTERNET` justification, and docs update are approved (owner allowed
+   permissions in principle on 2026-12-25). Keep the two-widget performance test as the cap.
 2. **App Library-style drawer (from the categorized grid reference):** refine the existing drawer
    tabs/folders/frequent row and spacing toward clearer grouped browsing and faster search, without a
    separate app, database, or new permission. Preserve the horizontal swipe-in and current grid/list
@@ -84,9 +87,11 @@ not add permissions, network access, services, live blur, or runtime dependencie
 4. **Dock and folder glass polish (from the iPadOS 26 glass dock reference):** refine the static
    rounded/translucent dock, search pill, and folder surfaces with original drawing; no live blur
    and no continuous animation when home is hidden.
-5. **Now / Frequently used presentation:** keep it offline using local launch counts and existing
-   cards; no `PACKAGE_USAGE_STATS` / Usage Access permission. Improve card typography/spacing only if
-   frame and memory measurements stay within budget.
+5. **Now / Frequently used / usage info presentation:** keep the current offline local launch
+   counts by default; Usage Access (`PACKAGE_USAGE_STATS`) is now allowed in principle for a future
+   opt-in richer usage/Screen Time-style card, after a concrete design, permission explanation, and
+   `docs/PERMISSIONS.md` update. Improve card typography/spacing only if frame and memory
+   measurements stay within budget.
 
 ### Out of scope (do not implement)
 
@@ -97,16 +102,18 @@ not add permissions, network access, services, live blur, or runtime dependencie
   manager. Do not add overlay services or Accessibility access to imitate it; any future guidance
   may only point to real HarmonyOS multi-window/split-screen features verified on-device.
 - Lock screen, notification shade, recents, or system Settings replacement.
-- Built-in network weather/news/remote feeds; any `INTERNET` permission; analytics/ads/telemetry.
+- Online weather/news/remote feeds by default; any such feature must be opt-in, documented with
+  its data source/privacy note, and must not break the offline default. Analytics, ads, telemetry,
+  and personal-data collection remain forbidden.
 - Apple proprietary assets, SF Pro, Apple icons/wallpapers, or copied iOS screenshots as shipped
-  assets; fake toggles that do not change real system state; Usage Access permission.
+  assets; fake toggles that do not change real system state.
 - Always-on overlays, foreground/background services, polling loops, live blur, live wallpaper, or
   animation when the launcher is not visible.
 
 ## Milestone definition of done for the next release candidate
 
-- `./tools/format.sh` and `./tools/check.sh` pass; no new permission or dependency appears in the
-  manifest/build files.
+- `./tools/format.sh` and `./tools/check.sh` pass; no unjustified/undocumented permission or new
+  dependency appears in the manifest/build files.
 - Two-widget lifecycle and rotation are verified on the MatePad Mini.
 - The three-trial performance/battery comparison is recorded with real raw numbers in
   `docs/performance/`, and any missed budget is documented rather than claimed as met.

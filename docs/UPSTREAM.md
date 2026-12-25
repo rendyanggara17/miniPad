@@ -61,7 +61,8 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 As of commit `b612c18` (2026-12-25): the debug build is installed on the MatePad Mini and MiniPad is
 the default HOME, with MiniPad Glass defaults, Lagoon backdrop, two-pane Settings, and the
 iPadOS-style horizontal drawer/Now gestures described above. Huawei Home remains installed for
-rollback. No performance acceptance claim has been made yet.
+rollback. No performance acceptance claim has been made yet. The project owner allowed needed
+permissions in principle for future features (2026-12-25), but the current build adds none.
 
 Current verified facts, pending checks, and the prioritized next targets (widget verification,
 performance/battery protocol, iPadOS-inspired polish within native constraints, and explicitly

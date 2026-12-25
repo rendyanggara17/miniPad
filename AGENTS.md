@@ -64,7 +64,9 @@ Do not sacrifice responsiveness or reliability for blur, parallax, elaborate ani
 - Preserve the upstream Vulcan architecture unless a measured, documented reason justifies a change.
 - Prefer platform Android APIs and existing upstream patterns.
 - Do not introduce Jetpack Compose, AndroidX, third-party runtime libraries, WebView, networking, analytics, ads, crash-reporting SDKs, or remote configuration without first documenting the need and obtaining explicit project-owner approval.
-- Keep the launcher offline-first. Do not add `android.permission.INTERNET`.
+- Keep the launcher offline-first. Add `android.permission.INTERNET` only for a concrete feature with a
+  documented need and user-facing explanation; the project owner allowed permissions in principle on
+  2026-12-25, but the current default build stays offline unless such a feature is added and documented.
 - No database unless a feature demonstrably requires one. Prefer existing persistence mechanisms.
 - No foreground service, background service, polling loop, or scheduled worker for cosmetic features.
 - Use native Android `AppWidgetHost`/`AppWidgetManager` support already present in the upstream project; do not build a parallel widget engine.
@@ -198,9 +200,12 @@ If a visual feature causes a measurable regression, simplify or remove it.
 
 ## 9. Permissions and privacy
 
-- Preserve upstream permission minimization.
-- Never add `INTERNET`, contacts, location, notification listener, accessibility, or storage permissions for convenience.
-- Any new permission requires a written justification, user-facing explanation, and update to `docs/PERMISSIONS.md`.
+- Preserve upstream permission minimization. Do not request permissions without a concrete feature
+  that needs them. The project owner allowed permissions in principle on 2026-12-25 (including
+  Usage Access and network access), but every added permission still requires a written
+  justification, user-facing explanation, and update to `docs/PERMISSIONS.md`.
+- Never add contacts, location, notification listener, accessibility, or storage permissions for
+  convenience; request them only when the user opts into the feature that needs them.
 - Optional permissions must be off until the user explicitly enables the feature.
 - Do not collect, transmit, or log personal data.
 - Do not add analytics, telemetry, ads, crash reporting, or remote assets.
