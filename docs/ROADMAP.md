@@ -138,9 +138,11 @@ dependencies without documented need remain out of scope.
    sheen and glass rim when `m3.glass` follows the system folder colours; folder popup windows already
    use `frost()`; the drawers MiniPad Glass search bar now uses the same glass capsule as homes pill,
    and Now page cards (`Now.kt` `card()`) use the glass card face (custom `now` background keeps opaque
-   cards, custom search bar colours untouched). No live blur/animation added; Samsung `semBlur` path
-   unchanged. Emulator-verified on the 1600×2560 AVD: screenshot pixel sampling and crops in light and
-   dark for the dock, search pill, drawer search bar, drawer smart-folder tiles and Now cards
+   cards, custom search bar colours untouched). The Now page clock/date header now sits in the same
+   glass card face when MiniPad Glass follows the theme (custom `now` backgrounds keep the plain
+   header). No live blur/animation added; Samsung `semBlur` path unchanged. Emulator-verified on the
+   1600×2560 AVD: screenshot pixel sampling and crops in light and dark for the dock, search pill,
+   drawer search bar, drawer smart-folder tiles and Now cards including the glass clock card
    (gradient fill, sheen and rim), plus UI-hierarchy checks that dock icons and folder tiles keep their
    bounds; physical tablet verification pending.
 5. **Now / Frequently used / usage info presentation:** keep the current offline local launch
@@ -148,6 +150,11 @@ dependencies without documented need remain out of scope.
    opt-in richer usage/Screen Time-style card, after a concrete design, permission explanation, and
    `docs/PERMISSIONS.md` update. Improve card typography/spacing only if frame and memory
    measurements stay within budget.
+   **Progress (2026-12-26):** the Now page clock/date header is now a MiniPad Glass card matching the
+   other cards, and **Frequently used** apps show scaled labels under their icons so they stay
+   recognizable; emulator-verified in light and dark at 1600×2560 with the clock text still exposed to
+   accessibility and all five frequent app labels visible. Full `./tools/check.sh` (with
+   `ANDROID_SERIAL=emulator-5554`) passes.
 
 ### Out of scope (do not implement)
 

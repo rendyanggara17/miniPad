@@ -294,11 +294,13 @@ private fun MainActivity.buildNow(): NowPanel {
     fun ask(permission: String, why: String) =
         action(why) { requestPermissions(arrayOf(permission), MainActivity.REQ_PERMISSION) }
 
-    if (looks.on("nowClock"))
-        list.addView(
+    if (looks.on("nowClock")) {
+        // MiniPad Glass follows the theme: the clock/date sits in the same glass card as the other Now cards.
+        val glassClock = m3.glass && looks.colors(darkPanels)["now"] == null
+        val clock =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(pad / 2, pad, 0, pad * 3 / 2)
+                if (!glassClock) setPadding(pad / 2, pad, 0, pad * 3 / 2)
                 addView(
                     TextClock(context).apply {
                         format12Hour = "h:mm"
@@ -317,8 +319,10 @@ private fun MainActivity.buildNow(): NowPanel {
                         setTextColor(m3.onSurfaceVariant)
                     },
                 )
-            },
-        )
+            }
+        if (glassClock) list.addView(card(null, clock).apply { setPadding(pad, pad * 3 / 4, pad, pad * 3 / 4) })
+        else list.addView(clock)
+    }
 
     // As Nova's "show when media is playing": a card with nothing to show stays away, so the page keeps only what's
     // live.
@@ -625,7 +629,10 @@ private fun MainActivity.buildNow(): NowPanel {
         return card(
             getString(R.string.now_frequent),
             LinearLayout(this).apply {
-                val st = style("").let { IconStyle(it.sizePx * 3 / 4, false, it.labelSize, m3.onSurface, false, false) }
+                val st =
+                    style("").let {
+                        IconStyle(it.sizePx * 3 / 4, true, it.labelSize * 3 / 4, m3.onSurface, false, false)
+                    }
                 top.forEach { app ->
                     addView(
                         IconView(
@@ -640,7 +647,7 @@ private fun MainActivity.buildNow(): NowPanel {
                                 setOnClickListener { v -> launch(app, v) }
                                 onHold { whenTouchEnds { up -> if (up) menuAtFinger(appMenu(app)) } }
                             },
-                        LinearLayout.LayoutParams(0, (st.sizePx + 16 * dp).toInt(), 1f),
+                        LinearLayout.LayoutParams(0, (st.sizePx + 40 * dp).toInt(), 1f),
                     )
                 }
             },

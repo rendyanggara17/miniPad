@@ -118,6 +118,9 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   same sheen and rim when `m3.glass` has system folder colours. Unit-tested in `GlassSurfaceTest`;
   emulator-verified via pixel sampling and screenshot crops in light and dark (dock, search pill,
   drawer smart-folder tiles).
+- MiniPad Glass Now page clock/date header is now a glass card like the other Now cards, and the
+  Frequently used card shows scaled app labels under its icons; custom `now` backgrounds keep the
+  plain clock header. Emulator-verified in light and dark at 1600×2560.
 - MiniPad Glass drawer search bar and Now cards now use the shared glass capsule/card face:
   `Drawer.kt` uses `GlassCapsuleDrawable` for the drawer search bar (custom `searchColor` untouched) and
   `Now.kt` `card()` uses it for Now page cards when `m3.glass` has no custom `now` background, so
