@@ -58,8 +58,8 @@ enum class Reload {
     REBUILD,
 }
 
-/** Read at build time: the swipe-up drawer pull and the swipe-right Now page pull are wired only when chosen. */
-private val GESTURES_BUILT = setOf("g_swipeUp", "g_swipeRight")
+/** Read at build time: the edge pulls (right for Now, left for the drawer) are wired only when chosen. */
+private val GESTURES_BUILT = setOf("g_swipeUp", "g_swipeLeft", "g_swipeRight")
 
 /**
  * Stored value [v] of this setting as a number: its default when unset or not a number, and held within the setting's

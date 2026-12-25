@@ -53,6 +53,18 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
     var settlingOpen = false
         private set
 
+    /**
+     * Slide horizontally from/off the right edge instead of vertically from the bottom: the MiniPad iPadOS-style App
+     * Library pull (swipe left past the last home page). Cleared for the usual vertical opens and drag-to-close.
+     */
+    var fromRight = false
+        private set
+
+    /** Sets the slide axis before [settle] or [openNow]: true slides from the right edge, false slides up as usual. */
+    fun slideFromRight(on: Boolean) {
+        fromRight = on
+    }
+
     /** A finger is moving the drawer (home's swipe up, or its own pull down). */
     var held = false
         private set
@@ -78,6 +90,7 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
         if (!held) {
             held = true
             stop()
+            fromRight = false
             // As Launcher3, the keyboard goes as the drag down starts, not once the drawer is gone (#73).
             d.hideKeyboard()
         }
@@ -112,7 +125,13 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
             }
         val apps = if (slide) span(progress, 0.25f, 0.6f) else 1f
         for (i in 0 until d.root.childCount) d.root.getChildAt(i).alpha = apps
-        d.root.translationY = if (slide) (1 - progress) * travel() else 0f
+        if (slide && fromRight) {
+            d.root.translationX = (1 - progress) * maxOf(1, a.root.width)
+            d.root.translationY = 0f
+        } else {
+            d.root.translationX = 0f
+            d.root.translationY = if (slide) (1 - progress) * travel() else 0f
+        }
         val scale = if (entrance == "zoom") 0.92f + 0.08f * progress else 1f
         d.root.scaleX = scale
         d.root.scaleY = scale
@@ -200,6 +219,7 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
         d.root.visibility = View.GONE
         d.root.semBlur(0, 0, 0f)
         // A drag in progress still routes events to a GONE view by its bounds, so move it off-screen too.
+        d.root.translationX = 0f
         d.root.translationY = d.root.height.toFloat()
         progress = 0f
         held = false
@@ -221,6 +241,7 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
             d.prepare()
         }
         stop()
+        fromRight = false
         held = !end
         // On release too: the last MOVE can lag well behind where the finger lifted when input comes in sparse.
         setProgress(pullBase + up / travel())
@@ -235,6 +256,34 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
                 d.root.tick()
             } else if (armed && progress < 0.3f) armed = false
         }
+        return true
+    }
+
+    /**
+     * Swipe left past the last home page, while the finger is still down: [px] pulled from the right edge, [vx] raw
+     * horizontal velocity (negative while swiping left). Mirrors [pull], sliding the whole drawer from the right edge
+     * like an iPadOS page instead of from the bottom. Returns false for a pull that starts rightward.
+     */
+    fun pullHorizontal(px: Float, vx: Float, end: Boolean): Boolean {
+        if (!end && !d.visible && px <= 0f) return false
+        if (!d.visible || !held) {
+            pullBase = if (d.visible) progress else 0f
+            d.prepare()
+        }
+        stop()
+        fromRight = true
+        held = !end
+        setProgress(pullBase + px / maxOf(1, a.root.width).toFloat())
+        if (end) {
+            val speed = -vx // leftward positive, matching pull()'s upward-positive convention
+            val open = drawerOpens(progress, speed, 1000 * a.dp, 0.3f)
+            if (open && !armed) d.root.tick()
+            armed = false
+            settle(open, speed)
+        } else if (!armed && progress >= 0.3f) {
+            armed = true
+            d.root.tick()
+        } else if (armed && progress < 0.3f) armed = false
         return true
     }
 

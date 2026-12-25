@@ -123,8 +123,16 @@ class Workspace(context: Context) : ViewGroup(context) {
      * "swipeRight").
      */
     var onEdgePull: ((px: Float, vx: Float, end: Boolean) -> Boolean)? = null
+    /**
+     * Optional live swipe left past the last page: called with px pulled so far while the finger moves, then once more
+     * with [end] and the release velocity (px/s). Returning true takes the gesture over (no edge stretch, no
+     * "swipeLeft").
+     */
+    var onLeftEdgePull: ((px: Float, vx: Float, end: Boolean) -> Boolean)? = null
     private var edgePulling = false
     private var edgePx = 0f
+    private var edgePullingRight = false
+    private var rightEdgePx = 0f
     var effect = "simple"
     var infinite = false
 
@@ -471,6 +479,10 @@ class Workspace(context: Context) : ViewGroup(context) {
                     snapTo(0)
                     onEdgePull?.invoke(if (up) edgePx else 0f, if (up) vx else 0f, true)
                 }
+                mode == HORIZONTAL && edgePullingRight -> {
+                    snapTo(last)
+                    onLeftEdgePull?.invoke(if (up) rightEdgePx else 0f, if (up) vx else 0f, true)
+                }
                 mode == HORIZONTAL && up && current == 0 && dx > slop * 6 && !infinite && scrollX <= 0 -> {
                     snapTo(0)
                     onGesture("swipeRight")
@@ -492,6 +504,9 @@ class Workspace(context: Context) : ViewGroup(context) {
         velocity = null
         mode = NONE
         edgePulling = false
+        edgePullingRight = false
+        edgePx = 0f
+        rightEdgePx = 0f
         if (pulledLeft != 0f || pulledRight != 0f) {
             edgeLeft.onRelease()
             edgeRight.onRelease()
@@ -556,6 +571,7 @@ class Workspace(context: Context) : ViewGroup(context) {
             val x = (startScroll - (pointer.x - downX)).toInt()
             val inside = x.coerceIn(0, max)
             edgePx = maxOf(0, -x).toFloat()
+            rightEdgePx = maxOf(0, x - max).toFloat()
             if (
                 !infinite &&
                     onPageTap == null &&
@@ -564,6 +580,14 @@ class Workspace(context: Context) : ViewGroup(context) {
             ) {
                 edgePulling = true
                 scrollTo(0, 0)
+            } else if (
+                !infinite &&
+                    onPageTap == null &&
+                    (edgePullingRight || rightEdgePx > 0) &&
+                    onLeftEdgePull?.invoke(rightEdgePx, 0f, false) == true
+            ) {
+                edgePullingRight = true
+                scrollTo(max, 0)
             } else
                 when {
                     wraps -> scrollTo(x.coerceIn(-width, max + width), 0)

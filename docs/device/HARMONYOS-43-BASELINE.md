@@ -85,8 +85,11 @@ Home or SystemUI.
   `dev.vulcanlauncher/.MainActivity` with `isDefault=true`. Huawei Home remains installed.
 - Verified manually on device: portrait and landscape (`user_rotation` 0/1), light and dark system
   (`cmd uimode night no/yes`), home with MiniPad Glass backdrop, compact bottom dock and search pill,
-  drawer open via swipe up in both orientations, launcher Settings two-pane and rotation state
-  restore.
+  horizontal swipe left opening the drawer from the right edge (including partial-pull spring-back),
+  swipe right opening the Now page with the locally counted "Frequently used" card, and swipe up no
+  longer opening the drawer; launcher Settings two-pane and rotation state restore.
+- App drawer and Now page gestures were checked in portrait and landscape after installing the build
+  containing the iPadOS-style gesture defaults.
 - Narrow Settings layout tested with temporary `wm size 700x1600`, then reset with `wm size reset`
   back to 1600x2560.
 - The APK manifest has no `INTERNET` permission (verified with `aapt2 dump permissions`).

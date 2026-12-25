@@ -69,7 +69,10 @@ Verified on the tablet:
 - Installation, launch as default HOME, portrait/landscape rotation, light and dark system themes.
 - MiniPad Glass home with original launcher-drawn Lagoon backdrop (no system wallpaper change),
   squircle icons, centred compact bottom dock with embedded search pill in portrait and landscape.
-- App drawer opens by swiping up from home; drawer columns adapt between portrait and landscape.
+- App drawer opens iPadOS-style by pulling left past the last home page (the drawer slides in from the right
+  edge; a short pull springs back), with swiping up from home no longer opening it by default.
+- Swiping right from the first home page pulls in the Now page with offline cards including the locally
+  counted "Frequently used" usage row (no usage-access permission requested).
 - Launcher Settings: two-pane layout on wide/tablet widths, single-pane flow on narrow width
   (required width check below 600 dp), search, back navigation, and rotation state retention.
 - Switching to another theme restores the system wallpaper and upstream dock behavior.

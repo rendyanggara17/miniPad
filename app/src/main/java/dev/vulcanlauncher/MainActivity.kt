@@ -297,6 +297,15 @@ class MainActivity : VulcanActivity() {
         return d
     }
 
+    /**
+     * Swipe left past home's last page: the drawer follows the finger in from the right edge, like an iPadOS App
+     * Library page. Returns true so the workspace leaves this edge gesture entirely to the drawer.
+     */
+    private fun pullDrawerFromRight(px: Float, vx: Float, end: Boolean): Boolean {
+        drawer.pullFromRight(px, vx, end)
+        return true
+    }
+
     /** What is open over home: the folder window, desktop previews, resize frame or Now page, and a menu. */
     val overlays = OverlayHost(this)
     val overlay
@@ -759,8 +768,10 @@ class MainActivity : VulcanActivity() {
         ) // faded as the drawer opens: no full-screen offscreen buffer (see Drawer.root)
         _drawer = null
         lastDrawerInsets = null
-        // Likewise swipe right on the first page pulls the Now page in under the finger.
+        // Likewise swipe right on the first page pulls the Now page in under the finger, and swipe left past the last
+        // page pulls the app drawer in from the right edge (iPadOS-style App Library).
         if (looks.str("g_swipeRight") == "now") workspace.onEdgePull = ::pullNow
+        if (looks.str("g_swipeLeft") == "drawer") workspace.onLeftEdgePull = ::pullDrawerFromRight
         drag.dropBar = dropBar()
         root = homeRoot()
         setContentView(root)

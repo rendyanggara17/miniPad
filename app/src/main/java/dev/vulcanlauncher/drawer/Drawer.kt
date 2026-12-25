@@ -1249,9 +1249,13 @@ class Drawer(private val a: MainActivity) {
 
     fun pull(up: Float, vy: Float, end: Boolean) = motion.pull(up, vy, end)
 
-    fun show(keyboard: Boolean) {
+    /** The App Library-style pull from the right edge (swipe left past home's last page). */
+    fun pullFromRight(px: Float, vx: Float, end: Boolean) = motion.pullHorizontal(px, vx, end)
+
+    fun show(keyboard: Boolean, fromRight: Boolean = false) {
         prepare()
         keyboardOnOpen = keyboard
+        motion.slideFromRight(fromRight)
         motion.settle(open = true)
     }
 
@@ -1266,6 +1270,7 @@ class Drawer(private val a: MainActivity) {
             refresh()
         }
         keyboardOnOpen = false
+        motion.slideFromRight(false)
         motion.settle(open = true)
     }
 

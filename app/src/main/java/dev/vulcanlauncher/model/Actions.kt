@@ -185,11 +185,14 @@ val GESTURE_NAMES =
     )
 val GESTURE_DEFAULTS =
     listOf(
-        "drawer",
+        // MiniPad Glass: iPadOS-style horizontal navigation. Swipe right on the first page opens the Now page
+        // (usage info), swipe left on the last page opens the app drawer (App Library-like), and nothing opens by
+        // swiping up from the home screen. Both remain configurable in Settings -> Gestures.
+        "none",
         "notifications",
         "none",
         "quicksettings",
-        "none",
+        "drawer",
         "now",
         "none",
         "none",

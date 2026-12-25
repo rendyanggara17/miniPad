@@ -728,7 +728,7 @@
           "title": "Add icons of new apps to home screen"
         },
         "g_swipeUp": {
-          "default": "drawer",
+          "default": "none",
           "x-names": {
             "voice": "Voice search",
             "settings": "Launcher settings",
@@ -2374,7 +2374,7 @@
           ]
         },
         "g_swipeLeft": {
-          "default": "none",
+          "default": "drawer",
           "x-names": {
             "voice": "Voice search",
             "settings": "Launcher settings",

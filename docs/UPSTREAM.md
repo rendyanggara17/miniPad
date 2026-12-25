@@ -44,6 +44,12 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 - Landscape tablet dock stays as a centred compact bottom dock for MiniPad Glass
   (`MainActivity.sideDock`, `home/HomeChrome.kt`) instead of upstream's right-edge side dock; the
   dock includes the search pill and shows four slots by default.
+- Gesture defaults now follow iPadOS-style horizontal navigation: `g_swipeUp=none`, `g_swipeLeft=drawer`,
+  `g_swipeRight=now` in `model/Actions.kt`; users can still remap them in Settings -> Gestures.
+- Swipe left past the last home page performs a live horizontal pull of the app drawer from the right
+  edge (`Workspace.onLeftEdgePull`, `MainActivity.pullDrawerFromRight`, `DrawerMotion.pullHorizontal`),
+  and the drawer slides horizontally instead of vertically for that gesture. Swipe right on the first
+  page keeps the existing live Now-page pull.
 - MiniPad Glass settings shortcut uses a neutral rounded-square gear tile labelled "Settings"
   (new original `gear` symbol in `icons/Symbols.kt`); the general settings symbol is unchanged.
 - No third-party dependencies, Gradle/SDK changes, network permissions, background services, or

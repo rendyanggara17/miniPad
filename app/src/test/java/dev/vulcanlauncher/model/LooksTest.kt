@@ -188,6 +188,15 @@ class LooksTest {
     }
 
     @Test
+    fun ipadStyleGestureDefaults() {
+        // MiniPad Glass opens the drawer by swiping left past the last page and the Now page by swiping right
+        // from the first; nothing opens by swiping up from home.
+        assertEquals("none", choiceOf("g_swipeUp")!!.default)
+        assertEquals("drawer", choiceOf("g_swipeLeft")!!.default)
+        assertEquals("now", choiceOf("g_swipeRight")!!.default)
+    }
+
+    @Test
     fun gridNumbersStayWithinTheirSetting() {
         fun c(key: String) = choiceOf(key)!!
         assertEquals(9, c("pages").intOf("100000"))
@@ -213,7 +222,7 @@ class LooksTest {
     fun onlyUseTimeSettingsSkipTheRebuild() {
         val live = LOOKS.filter { it.reload == Reload.LIVE }.map { it.key }.toSet()
         assertEquals(
-            GESTURE_KEYS.toSet() - setOf("g_swipeUp", "g_swipeRight") +
+            GESTURE_KEYS.toSet() - setOf("g_swipeUp", "g_swipeLeft", "g_swipeRight") +
                 setOf("homeButton", "homeFirst", "longMenu", "haptics"),
             live,
         )
