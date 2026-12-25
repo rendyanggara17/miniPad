@@ -1004,7 +1004,17 @@ private val LEGACY_CARD_DATA_KEYS = setOf("cards", "cardParams", "cardState")
 
 /** data keys whose stored string value is JSON (not plain user text like allTabName). */
 private val JSON_DATA_KEYS =
-    setOf("hidden", "favourites", "groups", "custom", "launches", "unsuggested", "drawerOrder", "nowCustom")
+    setOf(
+        "hidden",
+        "favourites",
+        "groups",
+        "custom",
+        "launches",
+        "unsuggested",
+        "drawerOrder",
+        "nowCustom",
+        "minipadLibraryKnown",
+    )
 
 /** data keys read with getBoolean, which throws on text: on every start, for a hand-edited "hideWorkTab": "on". */
 val DATA_FLAGS =

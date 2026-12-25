@@ -880,7 +880,14 @@ internal fun SettingsActivity.renderWideNav() {
         renderWideNav()
         renderWideDetail(page, 0, null)
     }
-    fun row(pageKey: String, iconName: String, label: CharSequence, selected: Boolean, onClick: () -> Unit) {
+    fun row(
+        pageKey: String,
+        iconName: String,
+        label: CharSequence,
+        selected: Boolean,
+        trailing: String? = null,
+        onClick: () -> Unit,
+    ): View {
         val ink = if (selected) m3.onSecondaryContainer else m3.onSurface
         val bg =
             if (selected)
@@ -890,63 +897,106 @@ internal fun SettingsActivity.renderWideNav() {
                     ink,
                 )
             else pressable(null, 12 * dp, ink)
-        nav.addView(
-            LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = (48 * dp).toInt()
-                setPaddingRelative((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
-                background = bg
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = (48 * dp).toInt()
+            setPaddingRelative((10 * dp).toInt(), 0, (10 * dp).toInt(), 0)
+            background = bg
+            addView(
+                ImageView(context).apply {
+                    setImageDrawable(settingsBadge(iconName, settingsColor(pageKey), 29f))
+                    scaleType = ImageView.ScaleType.CENTER
+                },
+                LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply {
+                    marginEnd = (12 * dp).toInt()
+                },
+            )
+            addView(
+                text(label, 16f, ink, medium = selected).apply {
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                },
+                LinearLayout.LayoutParams(0, -2, 1f),
+            )
+            if (trailing != null)
                 addView(
                     ImageView(context).apply {
-                        setImageDrawable(settingsBadge(iconName, settingsColor(pageKey), 29f))
-                        scaleType = ImageView.ScaleType.CENTER
+                        setImageDrawable(symbol(trailing, m3.onSurfaceVariant, 16f))
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     },
-                    LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply {
-                        marginEnd = (12 * dp).toInt()
+                    LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
+                        marginStart = (8 * dp).toInt()
                     },
                 )
-                addView(
-                    text(label, 16f, ink, medium = selected).apply {
-                        maxLines = 1
-                        ellipsize = android.text.TextUtils.TruncateAt.END
-                    },
-                    LinearLayout.LayoutParams(0, -2, 1f),
-                )
-                setOnClickListener { onClick() }
+            setOnClickListener { onClick() }
+        }
+    }
+    // iPadOS-style grouped sidebar cards: a raised rounded card per section, rows divided by hairlines.
+    fun groupSection(title: Int, rows: List<View>) {
+        section(title)
+        nav.addView(
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = rounded(m3.raised, 16 * dp, m3.outlineVariant, dp / 2)
+                clipToOutline = true
+                rows.forEachIndexed { i, r ->
+                    if (i > 0)
+                        addView(
+                            View(context).apply { setBackgroundColor(m3.outlineVariant) },
+                            LinearLayout.LayoutParams(-1, maxOf(1, (dp / 2).roundToInt())).apply {
+                                marginStart = (52 * dp).toInt()
+                                marginEnd = (12 * dp).toInt()
+                            },
+                        )
+                    addView(r)
+                }
             },
             LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins((12 * dp).toInt(), (2 * dp).toInt(), (12 * dp).toInt(), (2 * dp).toInt())
+                setMargins((10 * dp).toInt(), 0, (10 * dp).toInt(), (6 * dp).toInt())
             },
         )
     }
-    section(R.string.panel_launcher)
-    val categories = listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES)
-    for (name in categories) {
-        val info = CATEGORY_INFO.getValue(name)
-        row(name, info.first, getString(GROUP_TITLES.getValue(name)), wideCategory == name) { select(name) }
-    }
-    section(R.string.settings)
-    row(BACKUP, "archive", getString(R.string.backup_restore), wideCategory == BACKUP) { select(BACKUP) }
-    row(PERMISSIONS, "shield", getString(R.string.permissions), wideCategory == PERMISSIONS) { select(PERMISSIONS) }
-    row(CONTRIBUTORS_PAGE, "person", getString(R.string.contributors), wideCategory == CONTRIBUTORS_PAGE) {
-        select(CONTRIBUTORS_PAGE)
-    }
-    row("language", "globe", getString(R.string.language), false) { pickLanguage() }
-    row("defaultHome", "home", getString(R.string.default_home), false) {
-        runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
-            .onFailure { toast(R.string.no_app_handles) }
-    }
-    row("restart", "refresh", getString(R.string.restart), false) { restartHome() }
-    row("about", "info", getString(R.string.about), false) {
-        dialog()
-            .setTitle(R.string.app_name)
-            .setIcon(R.mipmap.ic_launcher)
-            .setMessage(R.string.about_text)
-            .setNeutralButton(R.string.privacy_policy) { _, _ -> showPrivacyPolicy() }
-            .setPositiveButton(R.string.ok, null)
-            .show()
-    }
+    groupSection(
+        R.string.panel_launcher,
+        listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES).map { name ->
+            val info = CATEGORY_INFO.getValue(name)
+            row(name, info.first, getString(GROUP_TITLES.getValue(name)), wideCategory == name) { select(name) }
+        },
+    )
+    groupSection(
+        R.string.settings,
+        listOf(
+            row(BACKUP, "archive", getString(R.string.backup_restore), wideCategory == BACKUP) { select(BACKUP) },
+            row(PERMISSIONS, "shield", getString(R.string.permissions), wideCategory == PERMISSIONS) {
+                select(PERMISSIONS)
+            },
+            row(CONTRIBUTORS_PAGE, "person", getString(R.string.contributors), wideCategory == CONTRIBUTORS_PAGE) {
+                select(CONTRIBUTORS_PAGE)
+            },
+            row("language", "globe", getString(R.string.language), false) { pickLanguage() },
+            row("restart", "refresh", getString(R.string.restart), false) { restartHome() },
+            row("about", "info", getString(R.string.about), false) {
+                dialog()
+                    .setTitle(R.string.app_name)
+                    .setIcon(R.mipmap.ic_launcher)
+                    .setMessage(R.string.about_text)
+                    .setNeutralButton(R.string.privacy_policy) { _, _ -> showPrivacyPolicy() }
+                    .setPositiveButton(R.string.ok, null)
+                    .show()
+            },
+        ),
+    )
+    // Real Android system settings links sit in their own group, marked with a link glyph.
+    groupSection(
+        R.string.system_settings,
+        listOf(
+            row("defaultHome", "home", getString(R.string.default_home), false, trailing = "link") {
+                runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
+                    .onFailure { toast(R.string.no_app_handles) }
+            },
+        ),
+    )
     nav.setPadding(0, 0, 0, pad)
     (nav.parent as? ScrollView)?.scrollTo(0, scrollY)
 }

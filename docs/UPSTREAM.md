@@ -93,12 +93,22 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 - MiniPad Glass drawers with no user folders or custom tabs get **App Library-style smart folders** once:
   `model/Groups.kt` now hosts the shared `VulcanActivity.smartCategories()` (moved from
   `settings/GroupEditor.kt`) and `canAutoCreateLibrary()`, and `MainActivity.loadItems` runs
-  `smartGroups(..., keepInDrawer = false)` behind the `minipadLibrary` looks flag. Folder tiles appear in
-  the existing paged glass drawer and open in the existing glass folder popup; existing arranged drawers
-  are left unchanged. Emulator-verified (Photos & Images, Social & Communication, Tools).
+  `smartGroups(..., keepInDrawer = false)` behind the `minipadLibrary` looks flag (`on`, or `kept` when
+  the drawer already had folders/tabs). Folder tiles appear in the existing paged glass drawer and open in
+  the existing glass folder popup; existing arranged drawers are left unchanged. Emulator-verified
+  (Photos & Images, Social & Communication, Tools). After the first pass, data key `minipadLibraryKnown`
+  (JSON array, added to `JSON_DATA_KEYS`) tracks seen app keys and `smartGroupsForNewApps()` files only
+  newly installed apps into existing smart folders: removed apps stay out and deleted/unmatched folders
+  are never created. Emulator-verified by simulated install/removal scenarios; unit test
+  `miniPadLibraryFilesOnlyNewAppsIntoExistingFolders`.
 - `Drawer.kt` / `DrawerCells.kt` lock the drawer row height while the embedded dock slot is hidden, fixing
   the `drawercells` on-device failure; `DrawerCellsCheck` uses a 3×4 grid on sparse emulators so its scroll
   assertion no longer depends on inflated cells.
+- Two-pane Settings sidebar (`SettingsUi.kt` `renderWideNav()`) groups rows into raised rounded cards per
+  section (Launcher, Settings, System) with hairline dividers, icon badges, a selected-row fill, and a
+  trailing link glyph on real system settings links; the system link card keeps Default home app visibly
+  separate from launcher preferences. Emulator-verified at 1600×2560 in portrait; light/dark and narrow
+  layout checks still pending.
 - MiniPad Glass popup menus and folder popup windows now draw static translucent glass faces
   (`home/Depth.kt` `staticGlassTint`/`frost`, `home/HomeMenus.kt` menu card and arrow fill) with a
   hairline edge and soft shadow instead of the appliance housing; folder opacity scales the static

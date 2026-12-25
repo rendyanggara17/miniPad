@@ -110,10 +110,21 @@ dependencies without documented need remain out of scope.
    **Progress (2026-12-25):** smart category folders are now created automatically once for MiniPad Glass
    when the drawer has no user folders or custom tabs, reusing the existing smart-folder engine
    (`model/Groups.kt` `smartCategories()`, moved out of `GroupEditor.kt`) and folder tiles / glass
-   folder popup. Remaining: further spacing/tabs/frequent-row polish and new-app handling.
+   folder popup. New-app handling: after the first pass, `minipadLibraryKnown` (data, JSON array)
+   remembers seen app keys and `smartGroupsForNewApps()` files only newly installed apps into
+   existing smart folders — removed apps stay out, deleted/unmatched folders are never recreated.
+   Installs that already had folders/tabs get `minipadLibrary=kept` and are untouched.
+   Emulator-verified: simulated new Settings app re-filed into Tools; Clock removed from Tools stayed
+   out; new Calendar with no existing Productivity folder stayed loose and created no folder.
+   Remaining: further spacing/tabs/frequent-row polish.
 3. **Settings sidebar polish (from the Settings sidebar reference):** keep the verified two-pane
    layout, refine sidebar grouping/search and grouped-card contrast in light/dark themes, and keep
    launcher preferences visibly separate from real system settings links.
+   **Progress (2026-12-25):** `renderWideNav()` now draws each section as a raised rounded card
+   (Launcher / Settings / System) with hairline row dividers, icon badges and a selected-row fill;
+   real system links (Default home app) sit in their own System card with a trailing link glyph.
+   Emulator-verified at 1600x2560 that all rows fit the sidebar, selection updates the detail pane,
+   and the existing wide search/scroll behavior is unchanged.
 4. **Dock and folder glass polish (from the iPadOS 26 glass dock reference):** refine the static
    rounded/translucent dock, search pill, and folder surfaces with original drawing; no live blur
    and no continuous animation when home is hidden. Static glass for MiniPad Glass popup menus and

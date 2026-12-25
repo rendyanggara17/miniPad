@@ -671,6 +671,30 @@ fun canAutoCreateLibrary(groups: List<Group>): Boolean = groups.none {
     it.type == GroupType.FOLDER || it.type == GroupType.TAB
 }
 
+/** data key: app keys already seen by MiniPad's automatic App Library, so only newly installed apps are filed. */
+const val MINIPAD_LIBRARY_KNOWN = "minipadLibraryKnown"
+
+/**
+ * Files only newly installed apps ([installed] minus [known]) into existing smart folders named in [byName]: an app the
+ * user took out of a folder stays out, and no folder is created behind their back. Returns the groups, folders made
+ * (always 0), apps added and the updated known set.
+ */
+fun smartGroupsForNewApps(
+    groups: List<Group>,
+    byName: Map<String, List<String>>,
+    known: Set<String>,
+    installed: Set<String>,
+): Pair<Triple<List<Group>, Int, Int>, Set<String>> {
+    val fresh = installed - known
+    val folderNames = groups.filter { it.type == GroupType.FOLDER }.map { it.name }.toSet()
+    val freshByName =
+        byName
+            .filterKeys { it in folderNames }
+            .mapValues { (_, keys) -> keys.filter { it in fresh } }
+            .filterValues { it.isNotEmpty() }
+    return smartGroups(groups, freshByName, keepInDrawer = false) to (known + installed)
+}
+
 /** Each app category's folder name and its apps' keys (see [smartCategory]), A to Z. */
 fun VulcanActivity.smartCategories(): Map<String, List<String>> {
     // Apps whose intent filters say what they are, for those that declare no category.

@@ -98,6 +98,7 @@ import dev.vulcanlauncher.model.DockBg
 import dev.vulcanlauncher.model.Item
 import dev.vulcanlauncher.model.LOOKS
 import dev.vulcanlauncher.model.Looks
+import dev.vulcanlauncher.model.MINIPAD_LIBRARY_KNOWN
 import dev.vulcanlauncher.model.NightMode
 import dev.vulcanlauncher.model.PageLayout
 import dev.vulcanlauncher.model.Store
@@ -123,6 +124,7 @@ import dev.vulcanlauncher.model.savesNow
 import dev.vulcanlauncher.model.searchUrl
 import dev.vulcanlauncher.model.smartCategories
 import dev.vulcanlauncher.model.smartGroups
+import dev.vulcanlauncher.model.smartGroupsForNewApps
 import dev.vulcanlauncher.settings.saveGroups
 import dev.vulcanlauncher.ui.WallpaperView
 import dev.vulcanlauncher.ui.blend
@@ -1047,12 +1049,29 @@ class MainActivity : VulcanActivity() {
         // Existing MiniPad Glass installs with no drawer folders or custom tabs get App Library-style smart folders
         // once, from the same category rules as Settings -> Suggest folders. Apps inside a smart folder leave the
         // loose drawer list (keepInDrawer = false); a user who already arranged groups keeps them untouched.
-        if (m3.glass && looks.raw("minipadLibrary") != "on" && repo.apps.isNotEmpty()) {
-            looks["minipadLibrary"] = "on"
+        if (m3.glass && looks.raw("minipadLibrary") == null && repo.apps.isNotEmpty()) {
             val groups = store.groups()
             if (canAutoCreateLibrary(groups)) {
+                looks["minipadLibrary"] = "on"
                 val (out, made, added) = smartGroups(groups, smartCategories(), keepInDrawer = false)
                 if (made > 0 || added > 0) saveGroups(out)
+                store.putStrings(MINIPAD_LIBRARY_KNOWN, repo.apps.keys)
+            } else looks["minipadLibrary"] = "kept" // the user's own folders/tabs stay theirs
+        }
+        // App Library new-app handling: after the first pass, only apps not yet seen are filed into existing smart
+        // folders; a removed app stays out and a deleted folder is never recreated.
+        if (m3.glass && looks.raw("minipadLibrary") == "on" && repo.apps.isNotEmpty()) {
+            val installed = repo.apps.keys
+            if (!store.data.contains(MINIPAD_LIBRARY_KNOWN)) {
+                store.putStrings(MINIPAD_LIBRARY_KNOWN, installed)
+            } else {
+                val known = store.strings(MINIPAD_LIBRARY_KNOWN)
+                if (!installed.all { it in known }) {
+                    val (out, _, added) =
+                        smartGroupsForNewApps(store.groups(), smartCategories(), known, installed).first
+                    if (added > 0) saveGroups(out)
+                    store.putStrings(MINIPAD_LIBRARY_KNOWN, known + installed)
+                }
             }
         }
         editLayout(redraw = false, automatic = true) { next }

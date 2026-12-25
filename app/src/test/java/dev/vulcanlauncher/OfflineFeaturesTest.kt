@@ -28,6 +28,7 @@ import dev.vulcanlauncher.model.removeApps
 import dev.vulcanlauncher.model.searchUrl
 import dev.vulcanlauncher.model.smartCategory
 import dev.vulcanlauncher.model.smartGroups
+import dev.vulcanlauncher.model.smartGroupsForNewApps
 import dev.vulcanlauncher.model.sunTimes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -428,6 +429,36 @@ class OfflineFeaturesTest {
         assertTrue(canAutoCreateLibrary(emptyList()))
         assertFalse(canAutoCreateLibrary(listOf(Group("Games", GroupType.FOLDER, listOf("a", "b")))))
         assertFalse(canAutoCreateLibrary(listOf(Group("Work", GroupType.TAB, listOf("c")))))
+    }
+
+    @Test
+    fun miniPadLibraryFilesOnlyNewAppsIntoExistingFolders() {
+        val groups =
+            listOf(
+                Group("Social", GroupType.FOLDER, listOf("old"), keepInDrawer = false),
+                Group("Tools", GroupType.FOLDER, listOf("kept"), keepInDrawer = false),
+            )
+        val byName =
+            mapOf(
+                "Social" to listOf("old", "removed", "newSocial"),
+                "Tools" to listOf("kept", "newTool"),
+                "Finance" to listOf("newBank1", "newBank2"),
+            )
+        val known = setOf("old", "removed", "kept")
+        val installed = setOf("old", "removed", "kept", "newSocial", "newTool", "newBank1", "newBank2", "loose")
+        val (result, seen) = smartGroupsForNewApps(groups, byName, known, installed)
+        val (out, made, added) = result
+        assertEquals(listOf("old", "newSocial"), out.first { it.name == "Social" }.apps)
+        assertEquals(listOf("kept", "newTool"), out.first { it.name == "Tools" }.apps)
+        // A removed app stays out, a category without an existing folder is not created, and the known set grows.
+        assertTrue(out.none { it.name == "Finance" })
+        assertEquals(0, made)
+        assertEquals(2, added)
+        assertEquals(installed, seen)
+        // With no newly installed app nothing changes.
+        val (same, _) = smartGroupsForNewApps(out, byName, seen, installed)
+        assertEquals(out, same.first)
+        assertEquals(0, same.third)
     }
 
     @Test
