@@ -9,7 +9,7 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 | Area | State |
 |---|---|
 | Upstream base | Vulcan Launcher snapshot `64b8fb6` (MIT), imported at commit `f4b9ddd` |
-| Local commits | `fa8a454` device/stock baseline · `7fe415a` MiniPad Glass visual system + tablet settings · `3058245` docs · `b612c18` iPadOS-style horizontal swipes · `30aff13` MiniPad Glass drawer turns apps as horizontal pages · `43bdd42` home dock shown inside the app drawer · `39fe4ca` compact home search pill above dock + Huawei Home rollback shortcut |
+| Local commits | `fa8a454` device/stock baseline · `7fe415a` MiniPad Glass visual system + tablet settings · `3058245` docs · `b612c18` iPadOS-style horizontal swipes · `30aff13` MiniPad Glass drawer turns apps as horizontal pages · `43bdd42` home dock shown inside the app drawer · `39fe4ca` compact home search pill above dock + Huawei Home rollback shortcut · `8455deb` MiniPad Glass clock card + static glass menus/folders |
 | Build gate | `./tools/format.sh` and `./tools/check.sh` pass (formatting, unit tests, debug + androidTest builds) |
 | Device build | Latest installed APK is from `39fe4ca` (debug **3.5 MB**, versionName `0.37.1`) on the MatePad Mini; installed over the prior debug build and relaunched as HOME |
 | Default HOME | MiniPad (`dev.vulcanlauncher/.MainActivity`) is the default HOME; Huawei Home remains installed and enabled, and the home **Huawei Home** shortcut tile opens the system Default home app picker for rollback |
