@@ -86,6 +86,15 @@ dependencies without documented need remain out of scope.
 
 1. Verify native widget hosting with **two lightweight widgets** across rotation, resize, provider
    update, launcher restart, and Home re-entry; confirm no lifecycle leaks or orphaned widget views.
+   **Progress (2026-12-26, emulator only):** added DeskClock **Analog clock (2×2)** and **Digital
+   clock (3×2)** to the Now page through Add a card → Widget; both `AppWidgetHostView`s rendered and
+   were reported in `dumpsys appwidget` for MiniPad. Rotated portrait→landscape→portrait (rotation
+   recreates the launcher back on home; reopening Now shows both widgets), restarted the launcher and
+   re-entered HOME then Now with both widgets intact, and long-press → Resize shrank the Analog card
+   from `[85,1201][1515,1605]` to `[85,1201][1515,1372]` while the Digital card moved up cleanly.
+   Removed both through the card menu; afterward no `AppWidgetHostView` or bound IDs remained. Full
+   provider-update/reconfigure lifecycle, leak/PSS measurement, and the physical MatePad Mini run
+   remain pending.
 2. Run the controlled comparison against Huawei Home under the protocol in
    [`performance/minipad-results.md`](performance/minipad-results.md): reboot before runs, three trials
    per configuration, matched brightness/refresh/wallpaper/apps, and record raw output.
