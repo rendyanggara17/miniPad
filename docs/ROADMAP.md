@@ -15,7 +15,8 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 | Default HOME | MiniPad (`dev.vulcanlauncher/.MainActivity`) is the default HOME; Huawei Home remains installed and enabled, and the home **Huawei Home** shortcut tile opens the system Default home app picker for rollback |
 | Device state at update | 1600x2560 physical size (no `wm size` override), portrait `user_rotation=0`, night mode on, battery ~41% charging |
 | Visual defaults | MiniPad Glass: `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`, `drawerRows=6`, `dockCols=4`, `dockBg=glass`, `drawerStyle=glass`, `searchBar=dockAbove`, `orientation=auto`; original static **Lagoon** backdrop drawn by the launcher (system wallpaper untouched) |
-| Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock capsule with a separate small, centred search pill above it in portrait and landscape; fresh layouts and existing installs include the **Huawei Home** default-picker shortcut tile |
+| Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock capsule with a separate small, centred search pill above it in portrait and landscape; fresh layouts and existing installs include the **Huawei Home** default-picker shortcut tile; fresh MiniPad Glass layouts open with a static translucent **2×2 clock card** at top left (existing MiniPad Glass installs get it once via the `minipadClock` one-time migration unless they already have a clock) with big time, full date, optional status line, and long-press Resize / Date only / Remove |
+| Glass surfaces | MiniPad Glass popup menus and folder popup windows use static translucent glass faces (cool white light / deep navy dark) with a hairline edge and soft shadow via `staticGlassTint`/`frost`, respecting folder opacity; no live blur, new dependency, or background work |
 | Gestures | iPadOS-style defaults: `g_swipeUp=none`, `g_swipeLeft=drawer`, `g_swipeRight=now`; swipe left past the last page pulls the drawer in from the right edge live (short pull springs back); swipe right on the first page pulls the Now page; all remappable in Settings → Gestures |
 | Drawer | Opens from the right edge on swipe left; **MiniPad Glass turns apps as horizontal pages** (sideways swipe, page dots, no vertical scroll; `DrawerStyle.GLASS.paged`); search pill tap opens drawer with focused search field and vertical results list. The single home dock moves into a drawer slot above the drawer search bar (home placeholder prevents reflow; home's duplicate search pill hides there; dock hides during keyboard/search) and restores on close/rotation — **verified on device in portrait and landscape**; dock drag/reorder and multi-page dock paging inside the drawer remain untested |
 | Now page | Offline date/clock, Media card, **Frequently used** card using existing local launch counts (no Usage Access permission), plus existing local calendar/contacts cards when the user opts in |
@@ -39,6 +40,18 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
   two-widget hosting lifecycle/rotation/resize; split-screen/multi-window; hardware keyboard; stylus;
   system gesture navigation; release APK size; and the full performance, frame-timing, startup,
   memory, and battery comparison against Huawei Home.
+- **Verified on emulator only (Android 14 / API 34 AVD at 1600×2560 @ 380 dpi):** MiniPad Glass
+  2×2 clock card in portrait and landscape, light and dark, fresh-layout placement, long-press menu
+  (Resize / Date only / Remove), style toggle back to big clock, and resizing down to one row; static
+  glass popup menus and folder popup windows in portrait and landscape, light and dark (hairline
+  edge, soft shadow, readable text, with the menu arrow matching the panel); the physical MatePad
+  Mini verification is still pending.
+- **Emulator device-check finding (2026-12-25, pre-existing dock-in-drawer behavior, not the clock
+  card):** `ANDROID_SERIAL=emulator-5554 ./tools/check.sh` passes `gestures`, `pages`, `homestate`,
+  `touch`, and `importer`, but `drawercells` fails on the housing/glass/grid/pages styles because
+  the drawer cell height changes while the embedded dock hides during search (e.g. 255 → 296 px,
+  back to 255 when the query clears); list style and grid with search bar off pass. Re-check on the
+  physical tablet and fix separately if it reproduces there.
 
 ## Referensi inspirasi iPadOS (arah, bukan aset)
 
@@ -93,7 +106,9 @@ dependencies without documented need remain out of scope.
    launcher preferences visibly separate from real system settings links.
 4. **Dock and folder glass polish (from the iPadOS 26 glass dock reference):** refine the static
    rounded/translucent dock, search pill, and folder surfaces with original drawing; no live blur
-   and no continuous animation when home is hidden.
+   and no continuous animation when home is hidden. Static glass for MiniPad Glass popup menus and
+   folder popup windows is now in place and emulator-verified; continue polishing the dock capsule,
+   search pill, and folder tiles/remaining surfaces when measurements allow.
 5. **Now / Frequently used / usage info presentation:** keep the current offline local launch
    counts by default; Usage Access (`PACKAGE_USAGE_STATS`) is now allowed in principle for a future
    opt-in richer usage/Screen Time-style card, after a concrete design, permission explanation, and
@@ -116,6 +131,17 @@ dependencies without documented need remain out of scope.
   assets; fake toggles that do not change real system state.
 - Always-on overlays, foreground/background services, polling loops, live blur, live wallpaper, or
   animation when the launcher is not visible.
+
+### On hold — future owner requests (recorded, not implemented)
+
+- **Screen mirroring view and clipboard sharing (scrcpy/Lynsi-style)** — requested by the owner on
+  2026-12-25 for later ("tapi nanti"). Not started: no code, dependency, permission, or network
+  change was made for it. When planned, write a concrete design first and review it against
+  `AGENTS.md`: prefer existing Android screen-capture/casting and clipboard APIs where HarmonyOS 4.3
+  supports them; if a desktop/host companion or network connection is required, document the exact
+  permission justification, privacy/consent behavior (visible user action, clipboard copy/paste
+  confirmation, no silent background capture, no polling service), and update `docs/PERMISSIONS.md`
+  before release. The default build stays offline until then.
 
 ## Milestone definition of done for the next release candidate
 

@@ -51,7 +51,7 @@
     <string name="set_glanceStyle">Klokstijl</string>
     <string name="glanceStyle_clock">Grote klok en datum</string>
     <string name="glanceStyle_date">Alleen datum</string>
-    <string name="glanceStyle_theme">Groot met het Appliance-thema, datum alleen met de rest</string>
+    <string name="glanceStyle_theme">Groot met Appliance en MiniPad Glass, datum alleen met de rest</string>
     <string name="clock">Klok</string>
     
     <string name="set_lockLayout">Indeling vergrendelen</string>

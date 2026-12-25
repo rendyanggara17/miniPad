@@ -61,6 +61,7 @@ internal fun <T> pickDefaultActivity(
 fun MainActivity.defaultLayout(): MutableList<Item> {
     val me = repo.serial(Process.myUserHandle())
     val ownApps = repo.apps.values.filter { it.serial == me }
+    val glass = m3.glass
     fun role(category: String) = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category)
     fun apps(vararg intents: Intent) =
         intents
@@ -97,19 +98,28 @@ fun MainActivity.defaultLayout(): MutableList<Item> {
         apps(role(Intent.CATEGORY_APP_EMAIL), role(Intent.CATEGORY_APP_GALLERY)).filter { a ->
             dock.none { it.key == a.key }
         }
+    // MiniPad Glass opens with the clock card as a 2×2 widget at top left, home apps and Settings beside it, and the
+    // Huawei Home shortcut under the apps: an iPadOS-like tablet arrangement instead of keeping everything at the
+    // bottom.
+    val clock = if (glass) listOf(Item(0, 0, 0, 2 * sub, 2 * sub, action = "clock")) else emptyList()
+    val homeY = if (glass) 0 else (looks.rows - 1) * sub
+    val homeX = if (glass) 2 else 0
+    val actionX = if (glass) 2 * sub else 0
+    val actionY = if (glass) sub else 0
     return (dock.mapIndexed { i, a -> Item(DOCK, i, 0, pkg = a.pkg, cls = a.cls, user = a.serial) } +
+            clock +
             home.mapIndexed { i, a ->
-                Item(0, i * sub, (looks.rows - 1) * sub, sub, sub, pkg = a.pkg, cls = a.cls, user = a.serial)
+                Item(0, (homeX + i) * sub, homeY, sub, sub, pkg = a.pkg, cls = a.cls, user = a.serial)
             } +
             Item(
                 0,
-                0,
-                0,
+                actionX,
+                actionY,
                 sub,
                 sub,
                 action = "homesettings",
                 label = getString(R.string.huawei_home_shortcut),
             ) +
-            Item(0, (looks.cols - 1) * sub, 0, sub, sub, action = "settings"))
+            Item(0, (looks.cols - 1) * sub, actionY, sub, sub, action = "settings"))
         .toMutableList()
 }

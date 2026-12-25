@@ -44,7 +44,7 @@
     <string name="set_glanceStyle">Style d’horloge</string>
     <string name="glanceStyle_clock">Grande horloge et date</string>
     <string name="glanceStyle_date">Date seule</string>
-    <string name="glanceStyle_theme">Grande avec le thème Appliance, date seule avec les autres</string>
+    <string name="glanceStyle_theme">Grand avec Appliance et MiniPad Glass, date seule avec les autres</string>
     <string name="clock">Horloge</string>
 
     <string name="set_lockLayout">Verrouiller la disposition</string>

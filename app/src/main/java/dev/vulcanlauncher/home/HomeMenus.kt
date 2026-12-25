@@ -202,7 +202,7 @@ class HomeMenus(private val a: MainActivity) {
                         }
                     }
                 if (!locked && item.isClock) {
-                    val big = a.views[item]?.tag == true
+                    val big = a.views[item]?.let { it.tag == true || it.tag == CLOCK_CARD_TAG } == true
                     tile("clock", a.getString(if (big) R.string.glanceStyle_date else R.string.glanceStyle_clock)) {
                         a.looks["glanceStyle"] = if (big) "date" else "clock"
                         a.rebuild()
@@ -368,8 +368,13 @@ class HomeMenus(private val a: MainActivity) {
         // As Nova: an arrow joins the menu to its anchor, in the menu's own glass (or housing) with its hairline edge.
         // Its base overlaps the panel by the edge's width, covering the edge there so the two read as one shape.
         // ponytail: on Samsung's blur the arrow is the glass tint without the blur behind it; close, not identical.
-        val glass = a.viewBlur
-        val fill = if (glass) a.frostTint() else a.m3.raised
+        val glass = a.viewBlur || a.m3.glass
+        val fill =
+            when {
+                a.viewBlur -> a.frostTint()
+                a.m3.glass -> a.staticGlassTint()
+                else -> a.m3.raised
+            }
         // The seam covers the glass's hairline, or the housing's 1 dp rim (housingFace).
         val aw = (20 * a.dp).toInt()
         val ah = (10 * a.dp).toInt()

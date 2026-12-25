@@ -52,7 +52,7 @@
     <string name="set_glanceStyle">Estilo do relógio</string>
     <string name="glanceStyle_clock">Relógio grande e data</string>
     <string name="glanceStyle_date">Apenas data</string>
-    <string name="glanceStyle_theme">Grande com o tema Appliance, apenas data com outros</string>
+    <string name="glanceStyle_theme">Grande com Appliance e MiniPad Glass, apenas data com outros</string>
     <string name="clock">Relógio</string>
     
     <string name="set_lockLayout">Bloquear layout</string>

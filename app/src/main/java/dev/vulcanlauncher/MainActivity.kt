@@ -990,6 +990,23 @@ class MainActivity : VulcanActivity() {
                     }
             }
         }
+        // Existing MiniPad Glass installs get the glass clock card once, in the first free 2×2 spot. A user who
+        // removes it later doesn't get it back; fresh MiniPad Glass layouts already include it.
+        if (m3.glass && looks.raw("minipadClock") != "on") {
+            looks["minipadClock"] = "on"
+            if (next.items.none { it.isClock }) {
+                firstFreeSpot(
+                        next.items.filter { !isDock(it.page) },
+                        next.pages,
+                        looks.cols * sub,
+                        looks.rows * sub,
+                        2 * sub,
+                        2 * sub,
+                        0,
+                    )
+                    ?.let { next = next.copy(items = next.items + it.copy(action = "clock")) }
+            }
+        }
         editLayout(redraw = false, automatic = true) { next }
         if (loadedRevision < rev) loadedRevision = rev
     }

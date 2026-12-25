@@ -44,7 +44,7 @@
     <string name="set_glanceStyle">时钟样式</string>
     <string name="glanceStyle_clock">大时钟和日期</string>
     <string name="glanceStyle_date">仅日期</string>
-    <string name="glanceStyle_theme">Appliance 主题显示大时钟，其他主题仅显示日期</string>
+    <string name="glanceStyle_theme">Appliance 和 MiniPad Glass 主题显示大时钟，其他主题仅显示日期</string>
     <string name="clock">时钟</string>
 
     <string name="set_lockLayout">锁定布局</string>

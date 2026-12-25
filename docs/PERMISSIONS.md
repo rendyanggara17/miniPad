@@ -17,7 +17,10 @@ online weather card). This does not add permissions to the current build. Every 
 network feature must still have a concrete feature need, a written justification, a user-facing
 explanation, an opt-in that keeps it off until the user enables it where applicable, and an update
 to this table before release. Privacy rules still forbid analytics, ads, telemetry, and personal-data
-collection. Future roadmap items are tracked in [`ROADMAP.md`](ROADMAP.md).
+collection. Future roadmap items are tracked in [`ROADMAP.md`](ROADMAP.md), including the owner's
+deferred 2026-12-25 request for screen-mirroring view and clipboard sharing (not implemented; it
+will need its own permissions/privacy justification if pursued, for example screen capture links or
+network/clipboard handling).
 
 Most permissions below stay **off until you turn on the feature that needs them**, and Vulcan says why when it asks.
 

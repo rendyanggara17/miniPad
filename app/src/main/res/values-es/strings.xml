@@ -44,7 +44,7 @@
     <string name="set_glanceStyle">Estilo del reloj</string>
     <string name="glanceStyle_clock">Reloj grande y fecha</string>
     <string name="glanceStyle_date">Solo la fecha</string>
-    <string name="glanceStyle_theme">Grande con el tema Appliance; solo la fecha con los demás</string>
+    <string name="glanceStyle_theme">Grande con Appliance y MiniPad Glass; solo la fecha con los demás</string>
     <string name="clock">Reloj</string>
 
     <string name="set_lockLayout">Bloquear diseño</string>

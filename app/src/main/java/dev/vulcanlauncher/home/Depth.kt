@@ -229,10 +229,41 @@ fun MainActivity.frostTint() = (if (m3.dark) 0xB32C2C30 else 0xC7FFFFFF).toInt()
 fun MainActivity.frostEdge() = (if (m3.dark) 0x24FFFFFF else 0x1A000000).toInt()
 
 /**
+ * Static glass fill for MiniPad Glass panels and menus when no real blur is available: a dense cool-white (light) or
+ * deep navy (dark) translucent tint so text stays readable over the drawn Lagoon backdrop, scaled by background opacity
+ * [alphaPercent] (0..100). Pure so it can be unit tested.
+ */
+internal fun staticGlassTint(dark: Boolean, alphaPercent: Int = 100): Int {
+    val base = if (dark) 0xCC1B232F.toInt() else 0xD1FFFFFF.toInt()
+    val alpha = ((base ushr 24) and 0xFF) * alphaPercent.coerceIn(0, 100) / 100
+    return (base and 0xFFFFFF) or (alpha shl 24)
+}
+
+fun MainActivity.staticGlassTint(alphaPercent: Int = 100) = staticGlassTint(m3.dark, alphaPercent)
+
+/**
  * Frosted glass for a card or menu where a single view can blur what's behind it (Samsung): the glass tint, a hairline
- * edge and the blur. Elsewhere the housing, as with Blur off: a light tint over sharp icons reads as a smudge.
+ * edge and the blur. Elsewhere MiniPad Glass keeps a static translucent glass face with a hairline edge and soft
+ * shadow, without blur; other themes use the housing.
  */
 fun MainActivity.frost(v: View, radius: Float, alphaPercent: Int = 100) {
+    if (!viewBlur && m3.glass) {
+        v.background = rounded(staticGlassTint(alphaPercent), radius, frostEdge(), dp / 2)
+        v.elevation = 8 * dp
+        v.outlineProvider =
+            object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, o: android.graphics.Outline) {
+                    o.setRoundRect(
+                        0,
+                        0,
+                        view.width,
+                        view.height,
+                        minOf(radius, view.height / 2f),
+                    )
+                }
+            }
+        return
+    }
     // See-through (folder Background opacity): a flat face and hairline, no shadow to show through it.
     if (!viewBlur && alphaPercent < 100) {
         v.background = rounded(m3.raised.withAlpha(alphaPercent), radius, frostEdge(), dp / 2)

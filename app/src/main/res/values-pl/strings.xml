@@ -51,7 +51,7 @@
     <string name="set_glanceStyle">Styl zegara</string>
     <string name="glanceStyle_clock">Duży zegar i data</string>
     <string name="glanceStyle_date">Tylko data</string>
-    <string name="glanceStyle_theme">Duży w motywie Aparatura, w pozostałych tylko data</string>
+    <string name="glanceStyle_theme">Duży w motywach Aparatura i MiniPad Glass, w pozostałych tylko data</string>
     <string name="clock">Zegar</string>
 
     <string name="set_lockLayout">Zablokuj układ</string>

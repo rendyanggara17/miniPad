@@ -4,6 +4,9 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Intent
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.provider.CalendarContract
@@ -20,32 +23,67 @@ import java.util.Date
 
 // The clock: a home item showing the time, date and one line of status (the glance).
 
+/** Tag on the MiniPad Glass clock card: its hold menu treats it as a big clock, without Appliance's " · " status. */
+internal const val CLOCK_CARD_TAG = "clockCard"
+
 /**
- * The clock item's view. Appliance: a large light clock over a printed legend (date · status); otherwise the date over
- * a status line ("glanceStyle" picks either). The big clock grows with the item, like a clock widget. The date or clock
- * opens the calendar or clock; the status line is filled by [Glance.update]. A long-press anywhere on it is the item's
- * own (move, resize, remove).
+ * Whether the clock item shows its big face: the explicit style, or the theme's default (Appliance and MiniPad Glass;
+ * other themes show the date only until "Big clock and date" is picked).
+ */
+internal fun clockIsBig(style: String, glass: Boolean, housing: Boolean): Boolean =
+    when (style) {
+        "clock" -> true
+        "date" -> false
+        else -> housing || glass
+    }
+
+/**
+ * The clock item's view. Appliance: a large light clock over a printed legend (date · status); MiniPad Glass: the same
+ * big clock and date in a static translucent card, with the status on its own line; otherwise the date over a status
+ * line ("glanceStyle" picks either). The big clock grows with the item, like a clock widget. The date or clock opens
+ * the calendar or clock; the status line is filled by [Glance.update]. A long-press anywhere on it is the item's own
+ * (move, resize, remove).
  */
 fun MainActivity.clockView() =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        gravity = Gravity.BOTTOM
-        val big =
-            when (looks.str("glanceStyle")) {
-                "clock" -> true
-                "date" -> false
-                else -> m3.housing
-            }
-        tag = big
+        val big = clockIsBig(looks.str("glanceStyle"), m3.glass, m3.housing)
+        val card = m3.glass && big
+        gravity = if (card) Gravity.TOP else Gravity.BOTTOM
+        tag = if (card) CLOCK_CARD_TAG else big
         val box = this
         // A part held is the box held: the box buzzes as Haptic feedback says, so the part doesn't as well.
         fun View.holdsBox() {
             isHapticFeedbackEnabled = false
             setOnLongClickListener { box.performLongClick() }
         }
-        setPadding((16 * dp).toInt(), (4 * dp).toInt(), (16 * dp).toInt(), (4 * dp).toInt())
-        val color = looks.color("labelColor")
-        fun TextView.look() = apply { if (looks.on("labelShadow")) setShadowLayer(4 * dp, 0f, dp, 0x66000000) }
+        if (card) {
+            val inset = (8 * dp).toInt()
+            val radius = 28 * dp
+            val fill =
+                GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        if (m3.dark) intArrayOf(0xC71B232F.toInt(), 0xB5151B24.toInt())
+                        else intArrayOf(0xD9FFFFFF.toInt(), 0xC7F4F7FB.toInt()),
+                    )
+                    .apply {
+                        cornerRadius = radius
+                        setStroke(maxOf(1, (dp / 2).toInt()), if (m3.dark) 0x2EFFFFFF else 0x1FFFFFFF)
+                    }
+            background = InsetDrawable(fill, inset, inset, inset, inset)
+            clipToPadding = false
+            setPadding(
+                inset + (22 * dp).toInt(),
+                inset + (14 * dp).toInt(),
+                inset + (22 * dp).toInt(),
+                inset + (14 * dp).toInt(),
+            )
+        } else setPadding((16 * dp).toInt(), (4 * dp).toInt(), (16 * dp).toInt(), (4 * dp).toInt())
+        val color = if (card) m3.onSurface else looks.color("labelColor")
+        val secondary = if (card) m3.onSurfaceVariant else color
+        fun TextView.look() = apply {
+            if (!card && looks.on("labelShadow")) setShadowLayer(4 * dp, 0f, dp, 0x66000000)
+        }
         val calendar = {
             runCatching {
                 startActivity(
@@ -58,15 +96,16 @@ fun MainActivity.clockView() =
         if (big) {
             addView(
                 TextClock(context).apply {
+                    background = null
                     format12Hour = "h:mm"
                     format24Hour = "HH:mm"
                     setAutoSizeTextTypeUniformWithConfiguration(20, 200, 2, android.util.TypedValue.COMPLEX_UNIT_SP)
-                    gravity = Gravity.START or Gravity.BOTTOM
+                    gravity = if (card) Gravity.START or Gravity.TOP else Gravity.START or Gravity.BOTTOM
                     maxLines = 1
-                    letterSpacing = -0.02f
+                    letterSpacing = if (card) -0.03f else -0.02f
                     includeFontPadding = false
                     setTextColor(color)
-                    typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
+                    typeface = Typeface.create(if (card) "sans-serif" else "sans-serif-light", Typeface.NORMAL)
                     look()
                     setOnClickListener {
                         runCatching {
@@ -86,12 +125,15 @@ fun MainActivity.clockView() =
         legend.addView(
             TextClock(context).apply {
                 if (big) {
-                    format12Hour = datePattern("EEEdMMM")
+                    format12Hour = datePattern(if (card) "EEEEdMMMM" else "EEEdMMM")
                     format24Hour = format12Hour
-                    textSize = 13f
-                    letterSpacing = 0.12f
-                    isAllCaps = true
-                    setPadding(0, (6 * dp).toInt(), 0, 0)
+                    textSize = if (card) 16f else 13f
+                    if (card) setPadding(0, (2 * dp).toInt(), 0, 0)
+                    else {
+                        letterSpacing = 0.12f
+                        isAllCaps = true
+                        setPadding(0, (6 * dp).toInt(), 0, 0)
+                    }
                 } else {
                     format12Hour = datePattern("EEEEdMMMM")
                     format24Hour = format12Hour
@@ -99,7 +141,7 @@ fun MainActivity.clockView() =
                 }
                 maxLines = 1
                 setTextColor(color)
-                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 look()
                 setOnClickListener { calendar() }
                 holdsBox()
@@ -108,17 +150,20 @@ fun MainActivity.clockView() =
         )
         if (big) addView(legend, LinearLayout.LayoutParams(-2, -2))
         else addView(legend.getChildAt(0).also { legend.removeAllViews() })
-        (if (big) legend else this).addView(
+        (if (big && !card) legend else this).addView(
             TextView(context).apply {
                 tag = "status"
                 textSize = if (big) 13f else 15f
-                if (big) {
+                if (big && !card) {
                     letterSpacing = 0.12f
                     isAllCaps = true
-                    typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     setPadding(0, (6 * dp).toInt(), 0, 0)
+                } else if (card) {
+                    typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                    setPadding(0, (2 * dp).toInt(), 0, 0)
                 } else setPadding(0, (2 * dp).toInt(), 0, 0)
-                setTextColor(if (big) color else color and 0xFFFFFF or 0xD9000000.toInt())
+                setTextColor(if (card) secondary else if (big) color else color and 0xFFFFFF or 0xD9000000.toInt())
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 look()

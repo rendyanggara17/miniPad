@@ -76,6 +76,23 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   and once to existing layouts via the `minipadHuaweiShortcut` looks flag, without a new permission or
   privileged command. Verified on the tablet that the picker lists Huawei Home, Kids Corner, and
   MiniPad and that Back leaves MiniPad as default HOME.
+- MiniPad Glass home opens with a static translucent **2×2 clock/date card** at top left
+  (`home/Glance.kt` `clockView`, `clockIsBig`, `CLOCK_CARD_TAG`, `home/DefaultLayout.kt`): original
+  rounded glass-style fill and hairline drawn locally, no blur or live wallpaper; fresh layouts
+  include it, existing MiniPad Glass installs get it once via the `minipadClock` looks flag, and
+  removing it does not bring it back. Long-press Resize / Date only / Remove and the clock-style
+  toggle keep working, and the status line shows without Appliance's " · " prefix. Verified on the
+  Android 14 emulator in portrait/landscape and light/dark; physical MatePad Mini verification is
+  still pending.
+- MiniPad Glass popup menus and folder popup windows now draw static translucent glass faces
+  (`home/Depth.kt` `staticGlassTint`/`frost`, `home/HomeMenus.kt` menu card and arrow fill) with a
+  hairline edge and soft shadow instead of the appliance housing; folder opacity scales the static
+  tint. No live blur, no new dependency or permission. Unit test added in `home/GlassSurfaceTest.kt`;
+  verified on the Android 14 emulator in portrait and landscape, light and dark; physical MatePad
+  Mini verification is still pending.
+- Owner requested on 2026-12-25, for later, screen-mirroring view and clipboard sharing in the
+  spirit of scrcpy/Lynsi. It is recorded as deferred in `docs/ROADMAP.md` and not implemented yet;
+  no code, dependency, permission, or network change was added.
 - No third-party dependencies, Gradle/SDK changes, network permissions, background services, or
   proprietary Apple assets were added.
 
