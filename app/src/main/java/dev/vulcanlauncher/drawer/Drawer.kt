@@ -2010,11 +2010,13 @@ class Drawer(private val a: MainActivity) {
         frequentRow.visibility = if (keys.isEmpty()) View.GONE else View.VISIBLE
         if (keys.isEmpty()) return
         val side = ((if (bottomBar) 12 else 8) * a.dp).toInt()
+        // Paged drawers lay their pages edge to edge; drop the row's side inset so its slots line up with the grid.
+        val appSide = if (style.paged) 0 else side
         frequentRow.addView(
             LinearLayout(a).apply {
                 // Shortcuts alone still get their chips: a fresh install, or every app set to Don't suggest.
                 if (apps.isEmpty()) visibility = View.GONE
-                setPaddingRelative(side, (8 * a.dp).toInt(), side, (8 * a.dp).toInt())
+                setPaddingRelative(appSide, (8 * a.dp).toInt(), appSide, (8 * a.dp).toInt())
                 clipToPadding = false // a top badge pokes into the padding
                 // Empty slots keep each icon in its grid column.
                 for (i in 0 until gridCols) addView(

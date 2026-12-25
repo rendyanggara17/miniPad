@@ -118,6 +118,9 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   same sheen and rim when `m3.glass` has system folder colours. Unit-tested in `GlassSurfaceTest`;
   emulator-verified via pixel sampling and screenshot crops in light and dark (dock, search pill,
   drawer smart-folder tiles).
+- MiniPad Glass paged drawer **Frequently used** row now aligns its icon columns to the app pages
+  below (no side inset in `buildFrequent` for paged drawers; shortcut chips keep their padding).
+  Emulator-verified at 1600×2560.
 - MiniPad Glass drawer tab strip draws a static glass capsule track behind a single row of tabs
   (`DrawerTabs` in `drawer/Drawer.kt`, reusing `GlassCapsuleDrawable`; hidden in underline mode and
   skipped for multi-row wrapped strips) so the selected tab pill reads as glass like the dock and

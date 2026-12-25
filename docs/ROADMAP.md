@@ -121,9 +121,12 @@ dependencies without documented need remain out of scope.
    underline mode and skipped when wrapped tabs span multiple rows), so the selected tab pill sits
    inside the same milky-glass material as the dock and search bar. Emulator-verified in light and
    dark at 1600×2560 with three tabs (All apps / Work / Play): track fill, sheen and rim render around
-   the chips, tapping Work moves the selected pill, and tab hit bounds are unchanged. Full
-   `./tools/check.sh` (with `ANDROID_SERIAL=emulator-5554`) passes. Remaining: further
-   spacing/frequent-row polish.
+   the chips, tapping Work moves the selected pill, and tab hit bounds are unchanged. The
+   **Frequently used** row now drops its side inset in paged (MiniPad Glass) drawers so its icon slots
+   line up exactly with the app pages below (verified at `[0,204][320,399]` … `[1280,204][1600,399]`
+   matching the 320 px page columns); shortcut chips keep their side padding. Full
+   `./tools/check.sh` (with `ANDROID_SERIAL=emulator-5554`; `pages` passed on rerun after its known
+   hover-timing flake) passes. Remaining: further spacing polish.
 3. **Settings sidebar polish (from the Settings sidebar reference):** keep the verified two-pane
    layout, refine sidebar grouping/search and grouped-card contrast in light/dark themes, and keep
    launcher preferences visibly separate from real system settings links.
