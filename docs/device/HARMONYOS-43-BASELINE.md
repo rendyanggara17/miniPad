@@ -128,3 +128,27 @@ Home or SystemUI.
   overlapping pages or blocking paging), hides while search/keyboard is active, dock taps/menus/
   drags and horizontal dock pages work inside the drawer, closing or rotating restores it on home,
   and both Huawei Home rollback and the prior features remain unaffected.
+
+
+## Device re-check and visual verification (2026-12-25, commit `39fe4ca`)
+
+- `adb devices -l` showed the tablet authorized again; installs used only the tested device, without
+  touching Huawei Home or SystemUI packages.
+- `./tools/format.sh` and `./tools/check.sh` passed; debug APK (`versionName 0.37.1`, 3.5 MB) from
+  `39fe4ca` was installed with `adb install -r` after the same package-installer CONTINUE and
+  AppGallery local risk-check prompts. `lastUpdateTime` confirmed the update.
+- MiniPad remained default HOME (`dev.vulcanlauncher/.MainActivity`, `isDefault=true`). Device was
+  back at physical 1600x2560, portrait `user_rotation=0`, night mode on, battery about 41% charging
+  after tests.
+- Verified manually in portrait and landscape: compact centred search pill above the separate glass
+  dock capsule; tapping the pill opened the drawer with "Search apps" focused; search/keyboard hid
+  the drawer dock; closing the keyboard/drawer restored home; horizontal swipe left past the last
+  page opened the drawer, whose dock appeared above the drawer search bar with the home search pill
+  hidden; tapping a dock icon in the drawer launched Contacts; rotation restored the dock to home.
+- Verified the **Huawei Home** shortcut tile: tapping it opened
+  `com.android.permissioncontroller/.role.ui.DefaultAppActivity` titled "Default home app" listing
+  **Huawei Home**, **Kids Corner**, and **MiniPad** (MiniPad selected). Back returned to MiniPad
+  without changing the default HOME.
+- Still pending on device: dock drag/reorder and multi-page paging inside the embedded drawer dock,
+  two-widget lifecycle/rotation/resize, split-screen/multi-window, hardware keyboard, stylus, system
+  gesture navigation, and the controlled three-trial performance/memory/frame/battery comparison.

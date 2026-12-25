@@ -9,15 +9,15 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 | Area | State |
 |---|---|
 | Upstream base | Vulcan Launcher snapshot `64b8fb6` (MIT), imported at commit `f4b9ddd` |
-| Local commits | `fa8a454` device/stock baseline · `7fe415a` MiniPad Glass visual system + tablet settings · `3058245` docs · `b612c18` iPadOS-style horizontal swipes · `30aff13` MiniPad Glass drawer turns apps as horizontal pages · `43bdd42` home dock shown inside the app drawer (pending device verification) |
+| Local commits | `fa8a454` device/stock baseline · `7fe415a` MiniPad Glass visual system + tablet settings · `3058245` docs · `b612c18` iPadOS-style horizontal swipes · `30aff13` MiniPad Glass drawer turns apps as horizontal pages · `43bdd42` home dock shown inside the app drawer · `39fe4ca` compact home search pill above dock + Huawei Home rollback shortcut |
 | Build gate | `./tools/format.sh` and `./tools/check.sh` pass (formatting, unit tests, debug + androidTest builds) |
-| Device build | Latest installed APK is from `30aff13` (debug **3.5 MB**, versionName `0.37.1`). Commit `43bdd42` builds and passes unit/androidTest builds but was not installed at this update because ADB reported the tablet unauthorized |
-| Default HOME | MiniPad (`dev.vulcanlauncher/.MainActivity`) is the default HOME; Huawei Home remains installed and enabled for one-tap rollback |
-| Device state at update | 1600x2560 physical size (no `wm size` override), portrait `user_rotation=0`, night mode on, battery ~35% charging |
-| Visual defaults | MiniPad Glass: `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`, `drawerRows=6`, `dockCols=4`, `dockBg=glass`, `drawerStyle=glass`, `orientation=auto`; original static **Lagoon** backdrop drawn by the launcher (system wallpaper untouched) |
-| Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock with embedded search pill in portrait and landscape |
+| Device build | Latest installed APK is from `39fe4ca` (debug **3.5 MB**, versionName `0.37.1`) on the MatePad Mini; installed over the prior debug build and relaunched as HOME |
+| Default HOME | MiniPad (`dev.vulcanlauncher/.MainActivity`) is the default HOME; Huawei Home remains installed and enabled, and the home **Huawei Home** shortcut tile opens the system Default home app picker for rollback |
+| Device state at update | 1600x2560 physical size (no `wm size` override), portrait `user_rotation=0`, night mode on, battery ~41% charging |
+| Visual defaults | MiniPad Glass: `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`, `drawerRows=6`, `dockCols=4`, `dockBg=glass`, `drawerStyle=glass`, `searchBar=dockAbove`, `orientation=auto`; original static **Lagoon** backdrop drawn by the launcher (system wallpaper untouched) |
+| Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock capsule with a separate small, centred search pill above it in portrait and landscape; fresh layouts and existing installs include the **Huawei Home** default-picker shortcut tile |
 | Gestures | iPadOS-style defaults: `g_swipeUp=none`, `g_swipeLeft=drawer`, `g_swipeRight=now`; swipe left past the last page pulls the drawer in from the right edge live (short pull springs back); swipe right on the first page pulls the Now page; all remappable in Settings → Gestures |
-| Drawer | Opens from the right edge on swipe left; **MiniPad Glass turns apps as horizontal pages** (sideways swipe, page dots, no vertical scroll; `DrawerStyle.GLASS.paged`); search pill tap opens drawer with focused search field and vertical results list. Commit `43bdd42` moves the single home dock into a drawer slot above the drawer search bar (home placeholder prevents reflow; home's duplicate search pill hides there; dock hides during keyboard/search) and restores it on close — **on-device verification pending** |
+| Drawer | Opens from the right edge on swipe left; **MiniPad Glass turns apps as horizontal pages** (sideways swipe, page dots, no vertical scroll; `DrawerStyle.GLASS.paged`); search pill tap opens drawer with focused search field and vertical results list. The single home dock moves into a drawer slot above the drawer search bar (home placeholder prevents reflow; home's duplicate search pill hides there; dock hides during keyboard/search) and restores on close/rotation — **verified on device in portrait and landscape**; dock drag/reorder and multi-page dock paging inside the drawer remain untested |
 | Now page | Offline date/clock, Media card, **Frequently used** card using existing local launch counts (no Usage Access permission), plus existing local calendar/contacts cards when the user opts in |
 | Settings | MiniPad Settings two-pane layout at >=600 dp (sidebar + grouped cards + search + rotation state retention), single-pane below 600 dp; tested narrow layout at `wm size 700x1600` then reset |
 | Privacy / resources | Current build: no `INTERNET`, no new permissions, no AndroidX/Compose/WebView/third-party runtime libraries, no background service or polling, no live blur or animated wallpaper. **Owner decision 2026-12-25:** needed permissions are allowed in principle for future features, but each still needs justification, user-facing explanation, opt-in where applicable, and `docs/PERMISSIONS.md` update; the shipped build stays unchanged until then |
@@ -26,14 +26,19 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 ### Verified vs pending on the tablet
 
 - **Verified manually:** install/launch as default HOME, portrait + landscape, light + dark system theme,
-  MiniPad Glass home/dock/search pill, horizontal swipe left/right and short-pull spring-back, swipe up
-  no-op, drawer and Now page in both orientations, MiniPad Glass drawer horizontal paging and page
-  indicator in portrait and landscape (vertical swipes do not scroll the drawer), search results,
-  Now Frequently used card, Settings two-pane/narrow flow and rotation retention, Huawei Home still
-  present for rollback, no `INTERNET` in manifest.
-- **Pending verification:** dock-in-drawer from commit `43bdd42` (not yet installed; ADB unauthorized at update) in portrait/landscape, drawer open/close, search/keyboard, dock taps/drag/page swipe and rotation restore; two-widget hosting lifecycle/rotation/resize, split-screen/multi-window,
-  hardware keyboard, stylus, system gesture navigation, release APK size, and the full performance,
-  frame-timing, startup, memory, and battery comparison against Huawei Home.
+  MiniPad Glass home with compact search pill above the separate dock capsule, horizontal swipe
+  left/right and short-pull spring-back, swipe up no-op, drawer and Now page in both orientations,
+  MiniPad Glass drawer horizontal paging and page indicator in portrait and landscape (vertical
+  swipes do not scroll the drawer), search pill tap focusing "Search apps", search results, Now
+  Frequently used card, Settings two-pane/narrow flow and rotation retention, dock reused inside the
+  drawer above its search bar in portrait and landscape (home search hidden, dock hidden during
+  search/keyboard, dock icon tap launches an app, restored on close/rotation), **Huawei Home**
+  shortcut opening the system Default home app picker with Back returning to MiniPad unchanged,
+  Huawei Home still present for rollback, no `INTERNET` in manifest.
+- **Pending verification:** dock drag/reorder and multi-page dock paging inside the drawer;
+  two-widget hosting lifecycle/rotation/resize; split-screen/multi-window; hardware keyboard; stylus;
+  system gesture navigation; release APK size; and the full performance, frame-timing, startup,
+  memory, and battery comparison against Huawei Home.
 
 ## Referensi inspirasi iPadOS (arah, bukan aset)
 

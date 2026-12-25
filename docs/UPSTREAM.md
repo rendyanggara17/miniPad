@@ -33,7 +33,7 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 - MiniPad Glass defaults in `model/Looks.kt` (synced in `docs/schema/vulcan-backup-2.json` and
   tests): `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`,
   `drawerRows=6`, `dockCols=4`, `iconShadow=on`, `dockBg=glass`, `dockShadow=on`,
-  `drawerStyle=glass`, `orientation=auto`.
+  `drawerStyle=glass`, `searchBar=dockAbove`, `orientation=auto`.
 - Original static launcher-drawn "Lagoon" backdrop (`ui/Wallpapers.kt`) shown behind MiniPad Glass
   home; it does not read or change the system wallpaper, and other themes restore the system
   wallpaper unchanged.
@@ -44,7 +44,12 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   search, child-page back navigation, and state retention across rotation.
 - Landscape tablet dock stays as a centred compact bottom dock for MiniPad Glass
   (`MainActivity.sideDock`, `home/HomeChrome.kt`) instead of upstream's right-edge side dock; the
-  dock includes the search pill and shows four slots by default.
+  dock shows four slots by default and keeps its own glass capsule.
+- MiniPad Glass draws the home search as a separate compact centred glass pill above the dock
+  capsule (`home/SearchBar.kt` `compactSearchBar()`, `MainActivity.buildDock()`): same tap/search
+  and long-press menu behavior, sized at up to 184 dp wide, with the dock background applied to a
+  separate rail; a hosted search widget keeps the dock rail width. Default `searchBar` changed to
+  `dockAbove` (schema synced).
 - Gesture defaults now follow iPadOS-style horizontal navigation: `g_swipeUp=none`, `g_swipeLeft=drawer`,
   `g_swipeRight=now` in `model/Actions.kt`; users can still remap them in Settings -> Gestures.
 - Swipe left past the last home page performs a live horizontal pull of the app drawer from the right
@@ -62,21 +67,28 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   search bar, leaves a same-height hidden placeholder in home's layout so pages do not reflow, hides
   home's search pill stacked in the dock box (the drawer has its own search bar), and hides the
   drawer dock while the keyboard is up or a search is active. Closing/teardown restores the dock and
-  search pill to home. Side docks and a disabled dock are unchanged. Device verification of this
-  drawer dock is pending (ADB was unauthorized at doc update).
+  search pill to home. Side docks and a disabled dock are unchanged. Verified on the tablet in
+  portrait and landscape (placement, hide during search/keyboard, dock icon tap, restore on close and
+  rotation).
+- Home includes a **Huawei Home** shortcut item (`action="homesettings"`, house icon) that opens the
+  system Default home app picker via the existing `MainActivity.homeSettingsIntents()`
+  (`android.settings.HOME_SETTINGS`). It is added to fresh default layouts (`home/DefaultLayout.kt`)
+  and once to existing layouts via the `minipadHuaweiShortcut` looks flag, without a new permission or
+  privileged command. Verified on the tablet that the picker lists Huawei Home, Kids Corner, and
+  MiniPad and that Back leaves MiniPad as default HOME.
 - No third-party dependencies, Gradle/SDK changes, network permissions, background services, or
   proprietary Apple assets were added.
 
 ## Current condition and next targets
 
-As of commit `43bdd42` (2026-12-25): `./tools/format.sh` and `./tools/check.sh` pass (formatting,
-unit tests, debug and androidTest builds). The latest installed build is still `30aff13` on the
-MatePad Mini where MiniPad is the default HOME, with MiniPad Glass defaults, Lagoon backdrop,
+As of commit `39fe4ca` (2026-12-25): `./tools/format.sh` and `./tools/check.sh` pass (formatting,
+unit tests, debug and androidTest builds). The latest installed build on the MatePad Mini is the
+debug APK from `39fe4ca`, with MiniPad as the default HOME and the MiniPad Glass compact search pill
+above the dock, dock reused inside the drawer, Huawei Home rollback shortcut, Lagoon backdrop,
 two-pane Settings, iPadOS-style horizontal drawer/Now gestures, and horizontal glass-drawer pages
-described above. Commit `43bdd42` adds the drawer dock but is not yet installed/device-verified
-because ADB reported the tablet unauthorized at doc update. Huawei Home remains installed for
-rollback. No performance acceptance claim has been made yet. The project owner allowed needed
-permissions in principle for future features (2026-12-25), but the current build adds none.
+described above. Huawei Home remains installed and enabled for rollback. No performance acceptance
+claim has been made yet. The project owner allowed needed permissions in principle for future
+features (2026-12-25), but the current build adds none.
 
 Current verified facts, pending checks, and the prioritized next targets (widget verification,
 performance/battery protocol, iPadOS-inspired polish within native constraints, and explicitly

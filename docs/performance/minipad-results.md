@@ -6,18 +6,18 @@ performance budgets in the project instructions have been met.
 
 ## Current condition
 
-- Latest installed build: debug APK from commit `30aff13` (versionName `0.37.1`), 3.5 MB, on the
+- Latest installed build: debug APK from commit `39fe4ca` (versionName `0.37.1`), 3.5 MB, on the
   MatePad Mini with MiniPad as default HOME.
 - Features currently active: MiniPad Glass static surfaces (Lagoon backdrop drawn once, no live blur
-  or wallpaper animation), compact bottom glass dock with search pill, two-pane Settings,
-  iPadOS-style horizontal drawer/Now gesture pulls, and horizontal app pages inside the glass
-  drawer (using the existing paged-drawer path). The pull uses translation/alpha only; no
-  continuous animation runs when home is hidden.
-- Commit `43bdd42` adds the same single home dock inside the drawer (reparented above the drawer
-  search bar, hidden during keyboard/search) and passes unit/androidTest builds, but it is **not yet
-  installed or measured on device** (ADB reported unauthorized at update). It adds no new
-  permission, dependency, service or continuous animation; verify/measure its memory/jank impact
-  with the controlled protocol before any acceptance claim.
+  or wallpaper animation), compact bottom glass dock with a separate compact search pill above it,
+  two-pane Settings, iPadOS-style horizontal drawer/Now gesture pulls, horizontal app pages inside
+  the glass drawer (using the existing paged-drawer path), the same single home dock reused inside
+  the drawer, and a Huawei Home default-picker shortcut tile. The pull uses translation/alpha only;
+  no continuous animation runs when home is hidden.
+- Commits `43bdd42` (drawer dock) and `39fe4ca` (compact search pill + Huawei Home shortcut) are
+  installed and visually/interaction smoke-checked on device, but their memory/jank/battery impact
+  is **not yet measured** through the controlled protocol. They add no new permission, dependency,
+  service, or continuous animation; measure before any acceptance claim.
 - Default `blur` is off. No new permission, `INTERNET`, service, polling loop, dependency, or
   database was added.
 - These facts reduce risk but **do not replace measurement**.
@@ -29,7 +29,7 @@ performance budgets in the project instructions have been met.
 | Offline / no network permission | Verified | `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk` lists no `INTERNET` |
 | No always-on foreground service added | Verified in manifest | Manifest declares only upstream opt-in `NotificationListenerService` and `AccessibilityService` components; neither runs unless enabled by the user |
 | Debug APK size | `3.5 MB` debug build | `app-debug.apk` after `./tools/check.sh`; release APK not built yet |
-| Visual/interaction smoke test on device | Portrait/landscape, light/dark home, drawer, two-pane and narrow Settings checked manually | ADB screenshots during implementation |
+| Visual/interaction smoke test on device | Portrait/landscape home with compact search pill above dock, drawer dock, Huawei Home picker shortcut, light/dark home, drawer, two-pane and narrow Settings checked manually | ADB screenshots during implementation |
 
 ## Preliminary single-session process snapshot (not an acceptance result)
 

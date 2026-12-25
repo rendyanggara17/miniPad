@@ -49,6 +49,9 @@ $ANDROID_HOME/build-tools/36.0.0/aapt2 dump permissions app/build/outputs/apk/de
   `adb shell am start -a android.settings.HOME_SETTINGS` (resolves to the permission controller's
   role picker), or navigate through HarmonyOS Settings to the home-app selector.
 - Huawei Home, Kids Corner, and MiniPad appear as choices on the tested tablet.
+- The MiniPad home screen also has a **Huawei Home** shortcut tile. It opens the same system
+  **Default home app** picker; it does not switch launchers silently or use privileged commands.
+  The shortcut is included on fresh MiniPad layouts and added once to existing layouts.
 - Never disable, uninstall, or modify Huawei Home or Huawei SystemUI. They must stay enabled so
   rollback is always one tap away.
 
@@ -75,11 +78,19 @@ Verified on the tablet:
 
 - Installation, launch as default HOME, portrait/landscape rotation, light and dark system themes.
 - MiniPad Glass home with original launcher-drawn Lagoon backdrop (no system wallpaper change),
-  squircle icons, centred compact bottom dock with embedded search pill in portrait and landscape.
+  squircle icons, and a centred compact glass dock capsule with a separate, small, centred search
+  pill above it in portrait and landscape. Tapping the compact search pill opens the drawer with the
+  "Search apps" field focused.
 - App drawer opens iPadOS-style by pulling left past the last home page (the drawer slides in from the right
   edge; a short pull springs back), with swiping up from home no longer opening it by default. Inside the
   MiniPad Glass drawer, apps are arranged as horizontal pages (swipe sideways, page dots; vertical swipes
   do not scroll the drawer), with the search pill still showing vertical search results.
+- The single home dock is reused inside the drawer above its search bar (commit `43bdd42`): verified
+  installed on the tablet in portrait and landscape, with the home search pill hidden there, the dock
+  hidden while the keyboard/search is active, dock icon taps launching apps, and the dock restored on
+  drawer close and rotation.
+- The home **Huawei Home** shortcut tile opens the system **Default home app** picker in portrait and
+  landscape; Back returns to MiniPad without changing the current default HOME.
 - Swiping right from the first home page pulls in the Now page with offline cards including the locally
   counted "Frequently used" usage row (no usage-access permission requested).
 - Launcher Settings: two-pane layout on wide/tablet widths, single-pane flow on narrow width
@@ -88,11 +99,8 @@ Verified on the tablet:
 
 Not yet fully verified, and therefore not claimed:
 
-- Dock inside the app drawer (commit `43bdd42`, built and unit/androidTest-build checked): expected
-  to show the same home dock above the drawer search bar, hide while the keyboard/search is active,
-  and return home on close. It was not yet installed on the tablet at doc update because ADB
-  reported the device unauthorized; verify portrait/landscape, open/close, dock interactions,
-  search/keyboard and rotation before treating it as verified.
+- Dock drag/reorder and multi-page dock paging while the dock is embedded in the drawer; long-press
+  menus on the embedded drawer dock.
 - Two-widget hosting lifecycle and rotation behavior under MiniPad.
 - Split-screen/multi-window, hardware keyboard, stylus, and system gesture navigation checks.
 - Full three-trial performance, memory, frame-timing, and battery comparison against Huawei Home.
@@ -114,7 +122,9 @@ anything changes.
 
 ## 7. Rollback to Huawei Home
 
-1. Open the **Default home app** picker (`adb shell am start -a android.settings.HOME_SETTINGS`).
+1. On MiniPad, tap the **Huawei Home** shortcut tile on the home screen (or open MiniPad Settings ->
+   **Default home app**, or run `adb shell am start -a android.settings.HOME_SETTINGS`). This opens
+   the system **Default home app** picker.
 2. Select **Huawei Home**. Press HOME to confirm the stock launcher is back.
 3. Optionally uninstall MiniPad (`adb uninstall dev.vulcanlauncher`) after switching back. Do not
    uninstall or disable Huawei Home, SystemUI, or other system packages.
