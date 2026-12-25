@@ -363,13 +363,13 @@ val LOOKS =
                 },
         ),
         onOff(HOME, "labels", R.string.set_labels, true),
-        Choice(HOME, "labelSize", R.string.set_labelSize, "12", range(8, 24), shown = range(8, 24).map { "$it sp" }),
+        Choice(HOME, "labelSize", R.string.set_labelSize, "13", range(8, 24), shown = range(8, 24).map { "$it sp" }),
         color(HOME, "labelColor", R.string.set_labelColor, "#FFFFFF"),
         Choice(
             HOME,
             "labelFont",
             R.string.set_labelFont,
-            "system",
+            "sans-serif-medium",
             listOf(
                 "system",
                 "sans-serif",
@@ -528,12 +528,14 @@ val LOOKS =
             HOME,
             "orientation",
             R.string.set_orientation,
-            "portrait",
+            "auto",
             listOf("portrait", "auto", "landscape"),
             listOf(R.string.orientation_portrait, R.string.orientation_auto, R.string.orientation_landscape),
         ),
         onOff(DOCK_GROUP, "dock", R.string.set_dock, true),
-        Choice(DOCK_GROUP, "dockCols", R.string.set_dockCols, "5", range(2, 9)),
+        // MiniPad: four dock columns is the balanced default on a tablet with four dock apps; the downstream
+        // PRE_NOVA_DEFAULTS migration no longer needs to rewrite an old value to this one.
+        Choice(DOCK_GROUP, "dockCols", R.string.set_dockCols, "4", range(2, 9)),
         Choice(DOCK_GROUP, "dockPages", R.string.set_dockPages, "1", range(1, 5)),
         sizes(DOCK_GROUP, "dockIconSize", R.string.set_dockIconSize, "home", home = true),
         // Off, the home screen's label size ("on", the old switch's value) or the dock's own (Nova's dock label size).
@@ -560,7 +562,7 @@ val LOOKS =
             DOCK_GROUP,
             "dockBg",
             R.string.set_dockBg,
-            "none",
+            "glass",
             listOf("housing", "glass", "none", "rect", "rounded", "card"),
             listOf(
                 R.string.dockBg_housing,
@@ -575,7 +577,7 @@ val LOOKS =
         percent(DOCK_GROUP, "dockAlpha", R.string.set_dockAlpha, "50"),
         onOff(DOCK_GROUP, "dockBehindNav", R.string.set_dockBehindNav, true),
         onOff(DOCK_GROUP, "swipeIndicator", R.string.set_swipeIndicator, false),
-        onOff(DOCK_GROUP, "dockShadow", R.string.set_dockShadow, false),
+        onOff(DOCK_GROUP, "dockShadow", R.string.set_dockShadow, true),
         onOff(DOCK_GROUP, "dockOverlay", R.string.set_dockOverlay, false, R.string.set_dockOverlay_info),
         onOff(DOCK_GROUP, "dockInfinite", R.string.set_dockInfinite, false, R.string.set_dockInfinite_info),
         // Nova's Remember position (off: "first") and Automatically close ("close").
@@ -591,7 +593,7 @@ val LOOKS =
             DRAWER,
             "drawerStyle",
             R.string.set_drawerStyle,
-            "grid",
+            "glass",
             listOf("housing", "glass", "grid", "list", "pages"),
             listOf(
                 R.string.drawerStyle_housing,
@@ -615,7 +617,7 @@ val LOOKS =
                 R.string.searchBar_bottom,
             ),
         ),
-        Choice(DRAWER, "drawerCols", R.string.set_drawerCols, "4", range(3, 12)),
+        Choice(DRAWER, "drawerCols", R.string.set_drawerCols, "5", range(3, 12)),
         // As Nova: rows size the cells in every grid style, not just pages.
         Choice(DRAWER, "drawerRows", R.string.set_drawerRows, "6", range(3, 12)),
         // As Nova's landscape drawer grid (T2-TL-01).
@@ -791,7 +793,7 @@ val LOOKS =
             listOf(R.string.folderGrid_auto),
             shown = listOf("") + range(1, 6),
         ),
-        Choice(LOOK, "shape", R.string.set_shape, "system", SHAPES, SHAPE_NAMES),
+        Choice(LOOK, "shape", R.string.set_shape, "squircle", SHAPES, SHAPE_NAMES),
         Choice(
             LOOK,
             "reshape",
@@ -803,7 +805,7 @@ val LOOKS =
         onOff(LOOK, "autogen", R.string.set_autogen, true),
         onOff(LOOK, "normalize", R.string.set_normalize, false),
         onOff(LOOK, "themedIcons", R.string.set_themedIcons, false, R.string.set_themedIcons_info),
-        onOff(LOOK, "iconShadow", R.string.set_iconShadow, false),
+        onOff(LOOK, "iconShadow", R.string.set_iconShadow, true),
         // Nova's Icon style › Android 7.1 icons: an app's older bitmap, where it ships one (icons/OlderIcons.kt).
         onOff(LOOK, "legacyIcons", R.string.set_legacyIcons, false, R.string.set_legacyIcons_info),
         // Off; the held icon's picture sways in its shape (Nova's adaptive-icon animation, home/SwayShadow.kt); every
@@ -837,11 +839,12 @@ val LOOKS =
             LOOK,
             "accent",
             R.string.set_accent,
-            "appliance",
-            listOf("appliance", "system", "wallpaper", "amoled") + COLOR_VALUES,
+            "minipad",
+            listOf("minipad", "appliance", "system", "wallpaper", "amoled") + COLOR_VALUES,
             // Android 12+ has system colours of its own, which may not follow the wallpaper; before, they are the
             // wallpaper's.
             listOf(
+                R.string.accent_minipad,
                 R.string.accent_appliance,
                 if (android.os.Build.VERSION.SDK_INT >= 31) R.string.theme_system else R.string.color_system,
                 R.string.theme_wallpaper,
@@ -1110,7 +1113,6 @@ val PRE_NOVA_DEFAULTS =
         "pages" to "3",
         "searchBar" to "off",
         "glance" to "on",
-        "dockCols" to "4",
         "drawerStyle" to "housing",
     )
 

@@ -214,6 +214,16 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 circle(14.5f, 17f, 2.5f)
                 line(17f, 17f, 20f, 17f)
             }
+            "gear" -> {
+                circle(12f, 12f, 6.2f)
+                for (i in 0 until 8) {
+                    val a = i * kotlin.math.PI / 4.0
+                    val dx = cos(a).toFloat()
+                    val dy = sin(a).toFloat()
+                    line(12f + dx * 6.2f, 12f + dy * 6.2f, 12f + dx * 9.4f, 12f + dy * 9.4f)
+                }
+                dot(12f, 12f, 1.9f)
+            }
             "edit" -> {
                 poly(4f, 20f, 5f, 15.5f, 15f, 5.5f, 18.5f, 9f, 8.5f, 19f, close = true)
                 line(13f, 7.5f, 16.5f, 11f)

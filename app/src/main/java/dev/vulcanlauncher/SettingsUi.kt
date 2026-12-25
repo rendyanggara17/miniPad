@@ -2,6 +2,12 @@ package dev.vulcanlauncher
 
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.provider.Settings
 import android.text.Editable
@@ -121,11 +127,14 @@ import dev.vulcanlauncher.settings.tabsPage
 import dev.vulcanlauncher.ui.PANEL_RADIUS
 import dev.vulcanlauncher.ui.PANEL_REST
 import dev.vulcanlauncher.ui.Toggle
+import dev.vulcanlauncher.ui.blend
 import dev.vulcanlauncher.ui.housing
 import dev.vulcanlauncher.ui.iconButton
 import dev.vulcanlauncher.ui.legend
 import dev.vulcanlauncher.ui.listItem
+import dev.vulcanlauncher.ui.pressable
 import dev.vulcanlauncher.ui.readAsSwitch
+import dev.vulcanlauncher.ui.rounded
 import dev.vulcanlauncher.ui.symbol
 import dev.vulcanlauncher.ui.text
 import dev.vulcanlauncher.ui.tonalButton
@@ -136,7 +145,7 @@ import org.json.JSONObject
 // value opens a dialog; a change only marks home stale, and home is built again once, when it shows
 // (MainActivity.onStart).
 
-private val CATEGORY_INFO =
+internal val CATEGORY_INFO =
     mapOf(
         HOME to ("home" to R.string.cat_home),
         DRAWER to ("apps" to R.string.cat_drawer),
@@ -153,7 +162,7 @@ const val BACKUP = "Backup"
 const val PERMISSIONS = "Permissions"
 
 /** Colors sits under Look & feel and Dock under Home screen, as in Nova; Tabs and Folders under App drawer. */
-private val PARENT =
+internal val PARENT =
     mapOf(
         COLORS to LOOK,
         ICON_PACK_PAGE to LOOK,
@@ -204,6 +213,15 @@ class SettingsActivity : VulcanActivity() {
     var page: String? = null
     var panel: View? = null
     var scroll: ScrollView? = null
+    /** Two-pane settings (wide windows): the category highlighted in the sidebar and the search query. */
+    internal var wideCategory = HOME
+    internal var wideQuery = ""
+    /** The two-pane shell, its sidebar nav list, detail pane and search field, kept while the page changes. */
+    internal var wideShell: View? = null
+    internal var wideNav: LinearLayout? = null
+    internal var wideDetail: android.widget.FrameLayout? = null
+    internal var wideSearch: EditText? = null
+    internal var wideUpdatingText = false
     /** Holds the page panels, inside the system bars. */
     lateinit var pages: android.widget.FrameLayout
     private var leavingForChild = false
@@ -228,6 +246,10 @@ class SettingsActivity : VulcanActivity() {
         root = android.widget.FrameLayout(this).apply { addView(pages) }
         setContentView(root)
         bars()
+        if (state != null) {
+            wideCategory = state.getString("wideCategory", HOME)
+            wideQuery = state.getString("wideQuery").orEmpty()
+        }
         showPage(
             state?.getString("page") ?: intent.getStringExtra("page").orEmpty(),
             state?.getInt("scroll") ?: 0,
@@ -321,6 +343,8 @@ class SettingsActivity : VulcanActivity() {
             out.putString("page", it)
             out.putInt("scroll", scroll?.scrollY ?: 0)
         }
+        out.putString("wideCategory", wideCategory)
+        out.putString("wideQuery", wideQuery)
         pendingBackup?.let { (name, file) ->
             out.putString("openedName", name)
             out.putString("openedFile", file)
@@ -417,6 +441,10 @@ class SettingsActivity : VulcanActivity() {
 
 /** [focus]: a setting's key (from a search); the page opens with that row centred and briefly highlighted. */
 fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean = false, focus: String? = null) {
+    if (isTwoPane()) {
+        showWidePage(page, scroll, restoring, focus)
+        return
+    }
     // Page to page, the old page stays until the new one covers it.
     val old = panel
     val backward = old != null && !restoring && depth(page) < depth(this.page!!)
@@ -615,6 +643,505 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     }
 }
 
+// ---- Two-pane (iPadOS-style) settings for wide windows ----
+
+/** A white glyph on a coloured rounded square, as in iPadOS Settings. */
+private class SettingsBadgeDrawable(
+    private val glyph: Drawable,
+    color: Int,
+    private val size: Int,
+) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+    private val rect = android.graphics.RectF()
+
+    override fun getIntrinsicWidth() = size
+
+    override fun getIntrinsicHeight() = size
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val s = minOf(b.width(), b.height()).toFloat()
+        val l = b.left + (b.width() - s) / 2f
+        val t = b.top + (b.height() - s) / 2f
+        rect.set(l, t, l + s, t + s)
+        canvas.drawRoundRect(rect, s * 0.27f, s * 0.27f, paint)
+        val g = s * 0.57f
+        val gl = l + (s - g) / 2f
+        val gt = t + (s - g) / 2f
+        glyph.setBounds(gl.roundToInt(), gt.roundToInt(), (gl + g).roundToInt(), (gt + g).roundToInt())
+        glyph.draw(canvas)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+        glyph.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        paint.colorFilter = colorFilter
+        glyph.colorFilter = colorFilter
+    }
+
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
+/** The iPadOS-style settings badge for [name]: a white glyph on a coloured rounded square. */
+internal fun VulcanActivity.settingsBadge(name: String, color: Int, sizeDp: Float = 30f): Drawable =
+    SettingsBadgeDrawable(symbol(name, Color.WHITE, sizeDp * 0.56f), color, (sizeDp * dp).roundToInt())
+
+/** iPadOS-inspired colours for settings categories and launcher rows. */
+internal fun settingsColor(key: String): Int =
+    when (key) {
+        HOME -> 0xFF0A7AFF.toInt()
+        DRAWER -> 0xFF4A5AD8.toInt()
+        FOLDERS -> 0xFFD96B10.toInt()
+        LOOK -> 0xFFC9397B.toInt()
+        SEARCH_GROUP,
+        DOCK_GROUP,
+        "dock" -> 0xFF0B8C9C.toInt()
+        GESTURES -> 0xFF2E8B4E.toInt()
+        NOW -> 0xFFB07A0C.toInt()
+        BADGES -> 0xFFD23B32.toInt()
+        BACKUP -> 0xFF5C6B8A.toInt()
+        PERMISSIONS -> 0xFF0F8A74.toInt()
+        CONTRIBUTORS_PAGE -> 0xFF8E44AD.toInt()
+        "language" -> 0xFF4A5AD8.toInt()
+        "restart" -> 0xFF2E8B4E.toInt()
+        else -> 0xFF6B7280.toInt()
+    }
+
+/** At or above this window width, Settings shows the category sidebar and the selected page side by side. */
+internal const val TWO_PANE_MIN_WIDTH = 600
+
+/** Whether the current window is wide enough for the two-pane settings layout. */
+internal fun SettingsActivity.isTwoPane() = resources.configuration.screenWidthDp >= TWO_PANE_MIN_WIDTH
+
+/** The top-level category a settings page belongs to (a child page's parent, or the page itself). */
+internal fun rootCategory(page: String): String {
+    var p = page
+    while (true) {
+        val parent = PARENT[p] ?: return p
+        p = parent
+    }
+}
+
+/** The heading shown at the top of a settings page. */
+internal fun SettingsActivity.pageTitle(page: String): String =
+    when (page) {
+        "" -> getString(R.string.settings)
+        COLORS -> getString(R.string.custom_colors)
+        ICON_PACK_PAGE -> getString(R.string.set_iconPack)
+        BACKUP -> getString(R.string.backup_restore)
+        PERMISSIONS -> getString(R.string.permissions)
+        CONTRIBUTORS_PAGE -> getString(R.string.contributors)
+        else -> getString(GROUP_TITLES[page] ?: 0)
+    }
+
+/** Settings matching [q] by title, summary or category name, for the search results page. */
+internal fun SettingsActivity.settingsSearchHits(q: String): List<Choice> {
+    val iconPack = Choice(LOOK, "iconPack", R.string.set_iconPack, "", listOf(""))
+    val words = q.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    return (listOf(iconPack) + LOOKS + PAGE_CHOICES).filter { c ->
+        c.group in GROUP_TITLES &&
+            shows(c) &&
+            run {
+                val haystack =
+                    listOf(c.title, c.info, GROUP_TITLES.getValue(c.group))
+                        .filter { it != 0 }
+                        .joinToString(" ") { getString(it) }
+                words.all { w -> haystack.contains(w, ignoreCase = true) }
+            }
+    }
+}
+
+/** Wide Settings entry point called from [showPage]. */
+fun SettingsActivity.showWidePage(page: String, scroll: Int = 0, restoring: Boolean = false, focus: String? = null) {
+    val detailPage =
+        when {
+            page.isNotEmpty() -> page
+            wideCategory.isNotEmpty() -> wideCategory
+            else -> HOME
+        }
+    wideCategory = if (page == "") rootCategory(detailPage) else rootCategory(page)
+    this.page = detailPage
+    // Rebuild the shell so recolours and refreshes show in both panes.
+    val old = wideShell
+    if (old != null) pages.removeView(old)
+    val sideW = (if (resources.configuration.screenWidthDp >= 900) 300 else 232) * dp
+    val side =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(m3.surfaceContainer, 0f)
+            addView(
+                text(getString(R.string.settings), 28f, m3.onSurface, medium = true).apply {
+                    setPaddingRelative((20 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
+                },
+                LinearLayout.LayoutParams(-1, -2),
+            )
+        }
+    val search =
+        EditText(this).apply {
+            tag = "wideSettingsSearch"
+            hint = getString(R.string.settings_search)
+            setSingleLine()
+            textSize = 15f
+            setTextColor(m3.onSurface)
+            setHintTextColor(m3.onSurfaceVariant)
+            minHeight = (40 * dp).toInt()
+            setPaddingRelative((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+            compoundDrawablePadding = (8 * dp).toInt()
+            setCompoundDrawablesRelative(
+                symbol("search", m3.onSurfaceVariant, 18f).apply { setBounds(0, 0, intrinsicWidth, intrinsicHeight) },
+                null,
+                null,
+                null,
+            )
+            background =
+                rounded(
+                    if (m3.housing) m3.well else blend(m3.surface, m3.onSurface, 0.06f),
+                    12 * dp,
+                )
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            if (wideQuery.isNotEmpty()) setText(wideQuery)
+            addTextChangedListener(
+                object : TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+
+                    override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+
+                    override fun afterTextChanged(s: Editable?) {
+                        if (wideUpdatingText) return
+                        wideQuery = s.toString()
+                        if (wideQuery.isBlank()) renderWideDetail(wideCategory, 0, null)
+                        else renderWideSearch(wideQuery)
+                    }
+                },
+            )
+        }
+    wideSearch = search
+    side.addView(
+        search,
+        LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (8 * dp).toInt())
+        },
+    )
+    val nav = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    wideNav = nav
+    side.addView(
+        ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            addView(nav, android.widget.FrameLayout.LayoutParams(-1, -2))
+        },
+        LinearLayout.LayoutParams(-1, 0, 1f),
+    )
+    val detail =
+        android.widget.FrameLayout(this).apply {
+            setBackgroundColor(m3.surface)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        }
+    wideDetail = detail
+    val shell =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = rounded(m3.surface, 0f)
+            addView(side, LinearLayout.LayoutParams(sideW.roundToInt(), -1))
+            addView(
+                View(context).apply { setBackgroundColor(m3.outlineVariant) },
+                LinearLayout.LayoutParams(maxOf(1, dp.roundToInt()), -1),
+            )
+            addView(detail, LinearLayout.LayoutParams(0, -1, 1f))
+        }
+    wideShell = shell
+    pages.addView(shell, android.widget.FrameLayout.LayoutParams(-1, -1))
+    renderWideNav()
+    if (wideQuery.isNotEmpty()) renderWideSearch(wideQuery) else renderWideDetail(detailPage, scroll, focus)
+}
+
+/** Fills the sidebar with the category list and launcher actions, highlighting [wideCategory]. */
+internal fun SettingsActivity.renderWideNav() {
+    val nav = wideNav ?: return
+    val scrollY = (nav.parent as? ScrollView)?.scrollY ?: 0
+    nav.removeAllViews()
+    val pad = (8 * dp).toInt()
+    fun section(title: Int?) {
+        if (title == null) return
+        nav.addView(
+            legend(getString(title), 11f, m3.onSurfaceVariant).apply {
+                setPaddingRelative((28 * dp).toInt(), (14 * dp).toInt(), (16 * dp).toInt(), (6 * dp).toInt())
+            },
+        )
+    }
+    fun select(page: String) {
+        wideUpdatingText = true
+        wideSearch?.setText("")
+        wideUpdatingText = false
+        wideQuery = ""
+        wideCategory = rootCategory(page)
+        renderWideNav()
+        renderWideDetail(page, 0, null)
+    }
+    fun row(pageKey: String, iconName: String, label: CharSequence, selected: Boolean, onClick: () -> Unit) {
+        val ink = if (selected) m3.onSecondaryContainer else m3.onSurface
+        val bg =
+            if (selected)
+                pressable(
+                    if (m3.housing) rounded(m3.well, 12 * dp) else rounded(m3.secondaryContainer, 12 * dp),
+                    12 * dp,
+                    ink,
+                )
+            else pressable(null, 12 * dp, ink)
+        nav.addView(
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = (48 * dp).toInt()
+                setPaddingRelative((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+                background = bg
+                addView(
+                    ImageView(context).apply {
+                        setImageDrawable(settingsBadge(iconName, settingsColor(pageKey), 29f))
+                        scaleType = ImageView.ScaleType.CENTER
+                    },
+                    LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply {
+                        marginEnd = (12 * dp).toInt()
+                    },
+                )
+                addView(
+                    text(label, 16f, ink, medium = selected).apply {
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    },
+                    LinearLayout.LayoutParams(0, -2, 1f),
+                )
+                setOnClickListener { onClick() }
+            },
+            LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins((12 * dp).toInt(), (2 * dp).toInt(), (12 * dp).toInt(), (2 * dp).toInt())
+            },
+        )
+    }
+    section(R.string.panel_launcher)
+    val categories = listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES)
+    for (name in categories) {
+        val info = CATEGORY_INFO.getValue(name)
+        row(name, info.first, getString(GROUP_TITLES.getValue(name)), wideCategory == name) { select(name) }
+    }
+    section(R.string.settings)
+    row(BACKUP, "archive", getString(R.string.backup_restore), wideCategory == BACKUP) { select(BACKUP) }
+    row(PERMISSIONS, "shield", getString(R.string.permissions), wideCategory == PERMISSIONS) { select(PERMISSIONS) }
+    row(CONTRIBUTORS_PAGE, "person", getString(R.string.contributors), wideCategory == CONTRIBUTORS_PAGE) {
+        select(CONTRIBUTORS_PAGE)
+    }
+    row("language", "globe", getString(R.string.language), false) { pickLanguage() }
+    row("defaultHome", "home", getString(R.string.default_home), false) {
+        runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
+            .onFailure { toast(R.string.no_app_handles) }
+    }
+    row("restart", "refresh", getString(R.string.restart), false) { restartHome() }
+    row("about", "info", getString(R.string.about), false) {
+        dialog()
+            .setTitle(R.string.app_name)
+            .setIcon(R.mipmap.ic_launcher)
+            .setMessage(R.string.about_text)
+            .setNeutralButton(R.string.privacy_policy) { _, _ -> showPrivacyPolicy() }
+            .setPositiveButton(R.string.ok, null)
+            .show()
+    }
+    nav.setPadding(0, 0, 0, pad)
+    (nav.parent as? ScrollView)?.scrollTo(0, scrollY)
+}
+
+/** Builds [page] into the detail pane, replacing any previous detail or search results. */
+internal fun SettingsActivity.renderWideDetail(page: String, scroll: Int = 0, focus: String? = null) {
+    val detail = wideDetail ?: return
+    this.page = page
+    val back = Runnable {
+        if (wideQuery.isNotEmpty()) {
+            clearWideSearch()
+            renderWideDetail(page, 0, null)
+        } else {
+            val parent = PARENT[page]
+            if (parent != null) {
+                wideCategory = rootCategory(parent)
+                renderWideNav()
+                renderWideDetail(parent, 0, null)
+            } else finish()
+        }
+    }
+    detail.removeAllViews()
+    val column =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(wideHeader(pageTitle(page), depth(page) == 2, back), LinearLayout.LayoutParams(-1, -2))
+        }
+    detail.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1))
+    val list =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, (24 * dp).toInt())
+        }
+    when (page) {
+        BADGES -> badgesPage(list)
+        NOW -> nowPage(list)
+        COLORS -> colorsPage(list, restoring = false)
+        ICON_PACK_PAGE -> iconPackPage(list)
+        BACKUP -> backupPage(list)
+        PERMISSIONS -> permissionsPage(list)
+        TABS_GROUP -> tabsPage(list)
+        DRAWER_FOLDERS -> foldersPage(list)
+        CONTRIBUTORS_PAGE -> contributorsPage(list)
+        else -> settingsCategory(if (page.isEmpty()) HOME else page, list)
+    }
+    val maxW = (760 * dp).roundToInt()
+    val container =
+        object : android.widget.FrameLayout(this) {
+                override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                    val mode = MeasureSpec.getMode(widthMeasureSpec)
+                    val w = MeasureSpec.getSize(widthMeasureSpec)
+                    val clamped =
+                        if (mode != MeasureSpec.UNSPECIFIED && w > maxW) MeasureSpec.makeMeasureSpec(maxW, mode)
+                        else widthMeasureSpec
+                    super.onMeasure(clamped, heightMeasureSpec)
+                }
+            }
+            .apply { addView(list, android.widget.FrameLayout.LayoutParams(-1, -2)) }
+    val scrollView =
+        ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            addView(container, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
+        }
+    column.addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
+    detail.tag = back
+    panel = detail
+    this.scroll = scrollView
+    if (scroll > 0 || focus != null)
+        scrollView.viewTreeObserver.addOnPreDrawListener(
+            object : android.view.ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    scrollView.viewTreeObserver.removeOnPreDrawListener(this)
+                    val target = focus?.let { FOCUS_TARGET[it] ?: it }
+                    val row = target?.let { list.findViewWithTag<View>(it) }
+                    if (row == null) scrollView.scrollTo(0, scroll)
+                    else {
+                        val r = android.graphics.Rect().also(row::getDrawingRect)
+                        list.offsetDescendantRectToMyCoords(row, r)
+                        scrollView.scrollTo(0, r.centerY() - scrollView.height / 2)
+                        row.background?.setHotspot(row.width / 2f, row.height / 2f)
+                        row.isPressed = true
+                        row.postDelayed({ row.isPressed = false }, 700)
+                    }
+                    return true
+                }
+            },
+        )
+}
+
+/** The detail pane's fixed heading: an optional back button and the large page title. */
+private fun SettingsActivity.wideHeader(title: String, hasBack: Boolean, back: Runnable): View =
+    LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = (64 * dp).toInt()
+        setPaddingRelative(
+            (if (hasBack) 4 else 20) * dp.toInt(),
+            (12 * dp).toInt(),
+            (20 * dp).toInt(),
+            (4 * dp).toInt(),
+        )
+        if (hasBack)
+            addView(
+                iconButton("back", getString(R.string.back), m3.onSurface) {
+                    hideWideKeyboard()
+                    back.run()
+                },
+            )
+        addView(
+            text(title, 28f, m3.onSurface, medium = true).apply {
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            },
+            LinearLayout.LayoutParams(0, -2, 1f).apply {
+                if (hasBack) marginStart = (4 * dp).toInt()
+            },
+        )
+    }
+
+/** Shows the settings matching [q] in the detail pane, leaving the sidebar field focused. */
+internal fun SettingsActivity.renderWideSearch(q: String) {
+    val detail = wideDetail ?: return
+    detail.removeAllViews()
+    val hide = Runnable {
+        clearWideSearch()
+        renderWideDetail(wideCategory, 0, null)
+    }
+    detail.tag = hide
+    val column =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(wideHeader(getString(R.string.sec_results), true, hide), LinearLayout.LayoutParams(-1, -2))
+        }
+    detail.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1))
+    val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val hits = settingsSearchHits(q)
+    if (hits.isEmpty()) {
+        list.addView(
+            text(getString(R.string.settings_no_match), 15f, m3.onSurfaceVariant).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, (40 * dp).toInt(), 0, 0)
+            },
+        )
+    } else {
+        panel(
+            list,
+            null,
+            hits.map { c ->
+                listItem(null, getString(c.title), getString(GROUP_TITLES.getValue(c.group))) { v ->
+                    hideWideKeyboard()
+                    hide.run()
+                    val page = c.group
+                    wideCategory = rootCategory(page)
+                    renderWideNav()
+                    renderWideDetail(page, 0, focus = c.key)
+                }
+            },
+        )
+    }
+    val maxW = (760 * dp).roundToInt()
+    val container =
+        object : android.widget.FrameLayout(this) {
+                override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                    val mode = MeasureSpec.getMode(widthMeasureSpec)
+                    val w = MeasureSpec.getSize(widthMeasureSpec)
+                    val clamped =
+                        if (mode != MeasureSpec.UNSPECIFIED && w > maxW) MeasureSpec.makeMeasureSpec(maxW, mode)
+                        else widthMeasureSpec
+                    super.onMeasure(clamped, heightMeasureSpec)
+                }
+            }
+            .apply { addView(list, android.widget.FrameLayout.LayoutParams(-1, -2)) }
+    val scrollView =
+        ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            addView(container, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
+        }
+    column.addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
+    panel = detail
+    scroll = scrollView
+}
+
+private fun SettingsActivity.clearWideSearch() {
+    wideUpdatingText = true
+    wideSearch?.setText("")
+    wideUpdatingText = false
+    wideQuery = ""
+}
+
+private fun SettingsActivity.hideWideKeyboard() {
+    val field = wideSearch ?: return
+    getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        .hideSoftInputFromWindow(field.windowToken, 0)
+}
+
 /** Builds the settings home into [page]; returns the search: given a query, its matches replace the page. */
 private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit {
     val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -626,20 +1153,7 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
         results.removeAllViews()
         list.visibility = if (q.isBlank()) View.VISIBLE else View.GONE
         if (q.isNotBlank()) {
-            val iconPack = Choice(LOOK, "iconPack", R.string.set_iconPack, "", listOf(""))
-            val words = q.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-            val hits =
-                (listOf(iconPack) + LOOKS + PAGE_CHOICES).filter { c ->
-                    c.group in GROUP_TITLES &&
-                        shows(c) &&
-                        run {
-                            val haystack =
-                                listOf(c.title, c.info, GROUP_TITLES.getValue(c.group))
-                                    .filter { it != 0 }
-                                    .joinToString(" ") { getString(it) }
-                            words.all { w -> haystack.contains(w, ignoreCase = true) }
-                        }
-                }
+            val hits = settingsSearchHits(q)
             if (hits.isEmpty())
                 results.addView(
                     text(getString(R.string.settings_no_match), 15f, m3.onSurfaceVariant).apply {
@@ -664,10 +1178,10 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
     fun category(name: String) =
         CATEGORY_INFO.getValue(name).let { (icon, info) ->
             listItem(
-                symbol(icon, m3.onPrimaryContainer),
+                settingsBadge(icon, settingsColor(name)),
                 getString(GROUP_TITLES.getValue(name)),
                 getString(info),
-                tonalIcon = true,
+                badge = true,
             ) {
                 showPage(name)
             }
@@ -682,54 +1196,64 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
         getString(R.string.panel_launcher),
         listOf(
             listItem(
-                symbol("globe", m3.onPrimaryContainer),
+                settingsBadge("globe", settingsColor("language")),
                 getString(R.string.language),
                 L10n.currentLanguageTag(this)?.let(L10n::nativeLanguageName) ?: getString(R.string.language_system),
-                tonalIcon = true,
+                badge = true,
             ) {
                 pickLanguage()
             },
             listItem(
-                symbol("archive", m3.onPrimaryContainer),
+                settingsBadge("archive", settingsColor(BACKUP)),
                 getString(R.string.backup_restore),
                 getString(R.string.backup_restore_info),
-                tonalIcon = true,
+                badge = true,
             ) {
                 showPage(BACKUP)
             },
             listItem(
-                symbol("shield", m3.onPrimaryContainer),
+                settingsBadge("shield", settingsColor(PERMISSIONS)),
                 getString(R.string.permissions),
                 getString(R.string.permissions_info),
-                tonalIcon = true,
+                badge = true,
             ) {
                 showPage(PERMISSIONS)
             },
             listItem(
-                symbol("home", m3.onPrimaryContainer),
+                settingsBadge("home", settingsColor("defaultHome")),
                 getString(R.string.default_home),
                 getString(
                     if (runCatching { home.launcherApps.hasShortcutHostPermission() }.getOrDefault(false))
                         R.string.default_home_is
                     else R.string.default_home_info,
                 ),
-                tonalIcon = true,
+                badge = true,
             ) {
                 runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
                     .onFailure { toast(R.string.no_app_handles) }
             },
-            listItem(symbol("refresh", m3.onPrimaryContainer), getString(R.string.restart), null, tonalIcon = true) {
+            listItem(
+                settingsBadge("refresh", settingsColor("restart")),
+                getString(R.string.restart),
+                null,
+                badge = true,
+            ) {
                 restartHome()
             },
             listItem(
-                symbol("person", m3.onPrimaryContainer),
+                settingsBadge("person", settingsColor(CONTRIBUTORS_PAGE)),
                 getString(R.string.contributors),
                 getString(R.string.contrib_info),
-                tonalIcon = true,
+                badge = true,
             ) {
                 showPage(CONTRIBUTORS_PAGE)
             },
-            listItem(symbol("info", m3.onPrimaryContainer), getString(R.string.about), null, tonalIcon = true) {
+            listItem(
+                settingsBadge("info", settingsColor("about")),
+                getString(R.string.about),
+                null,
+                badge = true,
+            ) {
                 dialog()
                     .setTitle(R.string.app_name)
                     .setIcon(R.mipmap.ic_launcher)
@@ -743,7 +1267,7 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
     return search
 }
 
-private fun SettingsActivity.pickLanguage() {
+internal fun SettingsActivity.pickLanguage() {
     val tags = L10n.availableLanguages(resources)
     val current = L10n.currentLanguageTag(this)
     val selected = if (current == null) 0 else (L10n.matchLanguageIndex(current, tags) + 1).coerceAtLeast(0)
@@ -848,9 +1372,9 @@ private fun SettingsActivity.nameplate() =
     }
 
 /** Android 17 ignores `icon_blacklist`'s `clock` token, so Hide the status bar clock is hidden on API 37+. */
-private fun SettingsActivity.shows(c: Choice) = c.key != "hideClock" || android.os.Build.VERSION.SDK_INT < 37
+internal fun SettingsActivity.shows(c: Choice) = c.key != "hideClock" || android.os.Build.VERSION.SDK_INT < 37
 
-private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout) {
+internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout) {
     val choices = LOOKS.filter { it.group == group && shows(it) }
     fun pickNamed(c: Choice) {
         val names = c.values.indices.map { choiceName(c, it) }
@@ -928,10 +1452,10 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
             "orientation" -> homeOrientationRow()
             "@dock" ->
                 listItem(
-                    symbol("dock", m3.onPrimaryContainer),
+                    settingsBadge("dock", settingsColor(DOCK_GROUP)),
                     getString(R.string.group_dock),
                     getString(R.string.cat_dock),
-                    tonalIcon = true,
+                    badge = true,
                 ) {
                     showPage(DOCK_GROUP)
                 }
@@ -965,10 +1489,10 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
             "homeFirst" -> homeFirstRow()
             "@hidden" ->
                 listItem(
-                    symbol("hide", m3.onPrimaryContainer),
+                    settingsBadge("hide", settingsColor("hidden")),
                     getString(R.string.hidden_apps),
                     getString(R.string.hidden_apps_info),
-                    tonalIcon = true,
+                    badge = true,
                 ) {
                     hideAppsMenu()
                 }
@@ -1001,6 +1525,7 @@ internal fun SettingsActivity.swatch(c: Choice): View? {
                                 c.key in listOf("dockColor", "searchColor") -> m3.surface
                                 else -> m3.primary
                             }
+                        "minipad" -> m3.primary
                         "appliance" -> m3.signal
                         "wallpaper" -> m3.primary
                         "amoled" -> 0xFF000000.toInt()

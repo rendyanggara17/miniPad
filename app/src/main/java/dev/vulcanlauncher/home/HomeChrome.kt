@@ -210,7 +210,7 @@ class HomeChrome(private val a: MainActivity) {
         val dockTop =
             dockCoverTop(
                 a.looks.on("dockOverlay"),
-                a.landscape,
+                a.sideDock,
                 a.dockBox.visibility == View.VISIBLE,
                 laidOut,
                 a.dockBox.top,
@@ -316,7 +316,7 @@ class HomeChrome(private val a: MainActivity) {
 
         a.depth.set(state.depth, blur = state.depthBlur)
         updateDockCover()
-        if (becameVisible && a.looks.on("dockOverlay") && !a.landscape && !a.dockBox.isLaidOut) {
+        if (becameVisible && a.looks.on("dockOverlay") && !a.sideDock && !a.dockBox.isLaidOut) {
             a.afterLayout(a.dockBox) { updateDockCover() }
         }
         a.syncBar()

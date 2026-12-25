@@ -72,6 +72,8 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
     val color = themed("searchColor", palette.surface)
     val alpha = Color.alpha(color)
     val translucent = !system && alpha < 255
+    // MiniPad Glass: the system search bar is a see-through capsule with a hairline edge, not an opaque slab.
+    val glassPill = palette.glass && system
     val light = isLight(color)
     val ink = if (system) palette.onSurface else searchInk(color, Color.WHITE)
     val ink2 = if (system) palette.onSurfaceVariant else ink and 0xFFFFFF or 0xB3000000.toInt()
@@ -84,7 +86,16 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
     val key = 40 * dp
     return LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        if (translucent) {
+        if (glassPill) {
+            background =
+                rounded(
+                    if (palette.dark) 0x99141A22.toInt() else 0xB8FFFFFF.toInt(),
+                    radius,
+                    if (palette.dark) 0x2EFFFFFF else 0x1F0A0A12,
+                    dp / 2,
+                )
+            elevation = 0f
+        } else if (translucent) {
             background = rounded(color, radius, if (alpha < 40) 0x33FFFFFF else 0, dp)
             elevation = 0f
         } else {
@@ -114,6 +125,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
         )
         val wellColor =
             when {
+                glassPill -> if (palette.dark) 0x24FFFFFF else 0x14000000
                 system -> palette.well
                 translucent -> (ink and 0xFFFFFF) or ((maxOf(alpha / 6, 28)) shl 24)
                 else -> blend(color, Color.BLACK, if (light) 0.07f else 0.3f)

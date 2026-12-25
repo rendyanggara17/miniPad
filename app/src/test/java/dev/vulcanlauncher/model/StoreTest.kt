@@ -345,7 +345,7 @@ class StoreTest {
         val (files, rejected) = readableBackupFiles(org.json.JSONObject(doc.toString()), { _, _ -> null })
         assertEquals(items, itemsFromJson(files["layout"]!!["items"]!!))
         assertEquals("5", files["looks"]!!["cols"])
-        assertEquals("5", files["looks"]!!["dockCols"]) // every setting is written out, defaults too
+        assertEquals("4", files["looks"]!!["dockCols"]) // every setting is written out, defaults too
         assertEquals("on", files["looks"]!!["defaults0362Dock"])
         assertEquals("#101828", files["looks"]!!["c_surface"]) // custom colours travel with the settings
         assertEquals("[]", files["data"]!!["hidden"])

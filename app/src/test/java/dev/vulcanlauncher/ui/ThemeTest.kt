@@ -58,6 +58,11 @@ class ThemeTest {
             check(seedPalette(seed, dark), "seed ${Integer.toHexString(seed)} dark=$dark", dark)
         }
         for (dark in listOf(false, true)) {
+            val p = minipadPalette(dark)
+            check(p, "minipad dark=$dark", dark)
+            assertTrue("minipad is glass", p.glass)
+        }
+        for (dark in listOf(false, true)) {
             val p = appliancePalette(dark)
             check(p, "appliance dark=$dark", dark)
             // The signal as a glyph or dot on the housing and in a well: 3:1, the WCAG minimum for graphics.
@@ -81,6 +86,7 @@ class ThemeTest {
         for (dark in listOf(false, true)) for (p in
             listOf(
                 appliancePalette(dark),
+                minipadPalette(dark),
                 seedPalette(0xFF1E88E5.toInt(), dark),
                 amoledPalette(seedPalette(0xFF1E88E5.toInt(), dark)),
             )) assertEquals("preset dark=$dark", null, p.lowContrast())

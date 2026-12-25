@@ -93,6 +93,8 @@ class Palette(
     n2: (Int) -> Int,
     val housing: Boolean = false,
     val ov: Map<String, Int> = emptyMap(),
+    /** The MiniPad Glass look: cool blue-seeded surfaces drawn as translucent glass where the palette allows. */
+    val glass: Boolean = false,
 ) {
     val ramps = listOf(a1, a2, n1, n2)
 
@@ -111,7 +113,8 @@ class Palette(
     val secondaryContainer = r(a2, 90, 30, 0xFFD1CEC7, 0xFF3E3E3A)
     val onSecondaryContainer = r(a2, 10, 90, 0xFF2A2A28, 0xFFE9E7E2)
     val onSurface = ov["onSurface"] ?: r(n1, 10, 90, 0xFF2A2A28, 0xFFE9E7E2)
-    val surface = ov["surface"] ?: r(n1, 98, 6, 0xFFE9E7E2, 0xFF2A2A28)
+    // MiniPad Glass uses iPadOS-style grouped surfaces in light mode: a soft cool-grey background with white cards.
+    val surface = ov["surface"] ?: r(n1, if (glass) 96 else 98, 6, 0xFFE9E7E2, 0xFF2A2A28)
 
     /** A container tone; under a custom background, that background stepped toward the text by [f]. */
     private fun step(f: Float, tone: Int) = ov["surface"]?.let { blend(it, onSurface, f) } ?: tone
@@ -120,7 +123,7 @@ class Palette(
     val surfaceHigh = step(0.08f, r(n1, 92, 17, 0xFFD8D5CE, 0xFF383834))
     val surfaceHighest = step(0.11f, r(n1, 90, 22, 0xFFD1CEC7, 0xFF3E3E3A))
     /** A raised key or card on the housing: menus and folder windows. */
-    val raised = ov["raised"] ?: r(n1, 97, 22, 0xFFF3F2EE, 0xFF363632)
+    val raised = ov["raised"] ?: r(n1, if (glass) 100 else 97, 22, 0xFFF3F2EE, 0xFF363632)
     /** A recessed well (search slot, dock channel): always darker than the housing around it. */
     val well = ov["well"] ?: r(n1, 90, 4, 0xFFDEDBD5, 0xFF222220)
     val onSurfaceVariant = ov["onSurfaceVariant"] ?: r(n2, 30, 80, 0xFF595752, 0xFFA9A69F)
@@ -215,7 +218,8 @@ fun surfaceColors(
 }
 
 /** This palette with [more] of the user's colours laid over it. */
-fun Palette.with(more: Map<String, Int>) = Palette(dark, ramps[0], ramps[1], ramps[2], ramps[3], housing, ov + more)
+fun Palette.with(more: Map<String, Int>) =
+    Palette(dark, ramps[0], ramps[1], ramps[2], ramps[3], housing, ov + more, glass)
 
 fun Palette.role(key: String) =
     when (key) {
@@ -261,7 +265,13 @@ fun appliancePalette(dark: Boolean, ov: Map<String, Int> = emptyMap()) =
         )
     }
 
-fun seedPalette(seed: Int, dark: Boolean, ov: Map<String, Int> = emptyMap()) =
+/** MiniPad Glass accent: a clear azure blue. */
+const val MINIPAD_BLUE = 0xFF0A7AFF.toInt()
+
+/** The MiniPad Glass look: cool neutral surfaces from blue, cool white cards and an azure accent. */
+fun minipadPalette(dark: Boolean, ov: Map<String, Int> = emptyMap()) = seedPalette(MINIPAD_BLUE, dark, ov, glass = true)
+
+private fun seedPalette(seed: Int, dark: Boolean, ov: Map<String, Int>, glass: Boolean) =
     Palette(
         dark,
         { tone(seed, it, 1f, 0.85f) },
@@ -269,7 +279,11 @@ fun seedPalette(seed: Int, dark: Boolean, ov: Map<String, Int> = emptyMap()) =
         { tone(seed, it, 0.15f, 0.05f) },
         { tone(seed, it, 0.3f, 0.12f) },
         ov = ov,
+        glass = glass,
     )
+
+fun seedPalette(seed: Int, dark: Boolean, ov: Map<String, Int> = emptyMap()) =
+    seedPalette(seed, dark, ov, glass = false)
 
 /** The shades of each Android 12 system colour ramp: shade N is M3 tone 100 − N/10. */
 private val SHADES = intArrayOf(0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
@@ -412,11 +426,13 @@ fun amoledPalette(base: Palette, neutral: (Int) -> Int = { tone(0xFF808080.toInt
     )
 
 /**
- * "appliance" is the default look; "system" means the wallpaper's colours: the system palette on Android 12+, else a
- * seed taken from the wallpaper. "wallpaper" is always that seed, also on phones whose system colours don't follow the
- * wallpaper. "amoled" is the wallpaper's accents on pure black. [ov] are the user's colours on top.
+ * "minipad" is the MiniPad Glass look; "appliance" is the warm-grey Appliance look; "system" means the wallpaper's
+ * colours: the system palette on Android 12+, else a seed taken from the wallpaper. "wallpaper" is always that seed,
+ * also on phones whose system colours don't follow the wallpaper. "amoled" is the wallpaper's accents on pure black.
+ * [ov] are the user's colours on top.
  */
 fun palette(c: Context, dark: Boolean, accent: String, ov: Map<String, Int> = emptyMap()): Palette {
+    if (accent == "minipad") return minipadPalette(dark, ov)
     if (accent == "appliance") return appliancePalette(dark, ov)
     if (accent == "amoled") return amoledPalette(palette(c, true, "system", ov))
     if (accent == "system" && Build.VERSION.SDK_INT >= 31) return systemPalette(c, dark, ov)

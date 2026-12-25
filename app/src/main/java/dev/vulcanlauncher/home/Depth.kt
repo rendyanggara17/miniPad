@@ -200,10 +200,23 @@ class Depth(private val a: MainActivity) {
  * text stays readable over a sharp wallpaper.
  */
 fun MainActivity.glassTint(blurred: Boolean, dark: Boolean = m3.dark, own: Int? = null): Int {
+    // Over MiniPad's drawn backdrop the canvas is a smooth gradient, not a detailed photo: let more of it show through
+    // the glass without needing a real blur (and keep the dense tint over arbitrary system wallpapers).
+    val drawn = m3.glass
     val tint =
         when {
-            dark -> if (blurred) 0x8C141416 else 0xE6161618
-            else -> if (blurred) 0xA6F5F5F7 else 0xEBF7F7F9
+            dark ->
+                when {
+                    blurred -> 0x8C141416
+                    drawn -> 0xB3121822
+                    else -> 0xE6161618
+                }
+            else ->
+                when {
+                    blurred -> 0xA6F5F5F7
+                    drawn -> 0xC2F4F7FB.toInt()
+                    else -> 0xEBF7F7F9
+                }
         }.toInt()
     // A background of its own (Custom colors) tints the glass at the same strength.
     return own?.let { it and 0xFFFFFF or (tint and 0xFF000000.toInt()) } ?: tint

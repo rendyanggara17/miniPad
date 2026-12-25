@@ -115,6 +115,7 @@ import dev.vulcanlauncher.model.removePackage
 import dev.vulcanlauncher.model.savesNow
 import dev.vulcanlauncher.model.searchUrl
 import dev.vulcanlauncher.settings.saveGroups
+import dev.vulcanlauncher.ui.WallpaperView
 import dev.vulcanlauncher.ui.blend
 import dev.vulcanlauncher.ui.housing
 import dev.vulcanlauncher.ui.housingFace
@@ -373,6 +374,13 @@ class MainActivity : VulcanActivity() {
 
     val landscape
         get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /**
+     * Landscape dock runs as a column down the right edge (upstream's phone layout). MiniPad Glass on a tablet
+     * (smallest width >= 600 dp) keeps the iPadOS-style dock along the bottom in both orientations.
+     */
+    val sideDock
+        get() = landscape && !(m3.glass && resources.configuration.smallestScreenWidthDp >= 600)
 
     /** Housing, card and glass docks float above the bottom edge instead of running under the navigation bar. */
     val floatingDock
@@ -734,7 +742,7 @@ class MainActivity : VulcanActivity() {
         val pagesBox = pagesBox(search)
         homeTaps = listOfNotNull(workspace, dock, indicator, arrowStrip)
         content =
-            if (!landscape) pagesBox
+            if (!sideDock) pagesBox
             else
                 LinearLayout(this).apply {
                     addView(pagesBox, LinearLayout.LayoutParams(0, -1, 1f))
@@ -846,7 +854,7 @@ class MainActivity : VulcanActivity() {
     private fun buildDock(gesture: (String) -> Unit, search: String) {
         dockPages =
             List(looks.dockPages) {
-                CellLayout(this, looks.dockCols, 1, -1 - it, landscape).apply {
+                CellLayout(this, looks.dockCols, 1, -1 - it, sideDock).apply {
                     setOnDragListener(drag.dropListener(this))
                     held = {
                         items.filter { it !in views }
@@ -869,15 +877,15 @@ class MainActivity : VulcanActivity() {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 visibility = if (looks.dockOn) View.VISIBLE else View.GONE
-                // Landscape: the dock is a column down the right edge; its search bar moves under the pages.
-                if (search == "dockAbove" && !landscape) addView(searchBar())
+                // Side dock: a column down the right edge; its search bar moves under the pages.
+                if (search == "dockAbove" && !sideDock) addView(searchBar())
                 val labels = dockLabelDp()
                 addView(
                     dock,
-                    if (landscape) LinearLayout.LayoutParams(((dockIconDp() + 28 + 2 * dockPadX) * dp).toInt(), -1)
+                    if (sideDock) LinearLayout.LayoutParams(((dockIconDp() + 28 + 2 * dockPadX) * dp).toInt(), -1)
                     else LinearLayout.LayoutParams(-1, ((dockIconDp() + 28 + labels + 2 * dockPadY) * dp).toInt()),
                 )
-                if (search == "dockBelow" && !landscape) addView(searchBar())
+                if (search == "dockBelow" && !sideDock) addView(searchBar())
                 val bg = looks.dockBg()
                 // Glass: a light frost that's a little brighter at the top, with a hairline edge; on Samsung it really
                 // blurs the wallpaper behind it.
@@ -886,7 +894,7 @@ class MainActivity : VulcanActivity() {
                 // with a recessed channel that the icons sit in.
                 if (bg == DockBg.HOUSING) {
                     val c = themed("dockColor", m3.surface)
-                    val hasSearchInDock = !landscape && (search == "dockAbove" || search == "dockBelow")
+                    val hasSearchInDock = !sideDock && (search == "dockAbove" || search == "dockBelow")
                     val r = dockHousingRadiusDp(hasSearchInDock) * dp
                     val wellInset = (5 * dp).toInt()
                     val wellR = if (hasSearchInDock) maxOf(0f, r - wellInset) else r
@@ -945,20 +953,30 @@ class MainActivity : VulcanActivity() {
     ): Int {
         val m = resources.displayMetrics
         val avail =
-            (if (landscape) m.heightPixels / m.density - 2 * padY else m.widthPixels / m.density - 2 * padX)
+            (if (sideDock) m.heightPixels / m.density - 2 * padY else m.widthPixels / m.density - 2 * padX)
                 .coerceAtLeast(cols * 24f)
         val cell = avail / cols
         return minOf(size, (cell * 10 / 11).toInt())
     }
 
+    /** Width of the compact MiniPad dock pill: its columns at comfortable icon spacing, never wider than the screen. */
+    private fun compactDockWidth(): Int {
+        val (padX, _) = dockPaddingOf(looks.str("dockPadding"))
+        val wanted = ((looks.dockCols * (dockIconDp() + 20) + 2 * padX) * dp).toInt()
+        val available = (resources.configuration.screenWidthDp * dp).toInt() - (28 * dp).toInt()
+        return minOf(wanted, available.coerceAtLeast((96 * dp).toInt()))
+    }
+
     private fun pagesBox(search: String): LinearLayout {
         val dockPadY = dockPaddingOf(looks.str("dockPadding")).second
         val dockHeight = ((dockIconDp() + 28 + dockLabelDp() + 2 * dockPadY) * dp).toInt()
+        // MiniPad Glass: a compact, centred iPadOS-style dock pill instead of a full-width bar.
+        val compactDock = m3.glass && !sideDock && looks.dockOn
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             if (search == "top") addView(searchBar())
             // As an overlay, later children (indicator, dock) are pulled up over the bottom of the pages.
-            val overlay = looks.on("dockOverlay") && looks.dockOn && !landscape
+            val overlay = looks.on("dockOverlay") && looks.dockOn && !sideDock
             addView(workspace, LinearLayout.LayoutParams(-1, 0, 1f).apply { if (overlay) bottomMargin = -dockHeight })
             // Even for one page (it's gone then): a page added in the overview brings it in without a rebuild.
             // The strips between pages and dock pass their touches on to the pages, so swipes and double taps start
@@ -1002,11 +1020,12 @@ class MainActivity : VulcanActivity() {
                     },
                     LinearLayout.LayoutParams(-1, (20 * dp).toInt()),
                 )
-            if (landscape && search in listOf("dockAbove", "dockBelow")) addView(searchBar())
-            if (!landscape)
+            if (sideDock && search in listOf("dockAbove", "dockBelow")) addView(searchBar())
+            if (!sideDock)
                 addView(
                     dockBox,
-                    LinearLayout.LayoutParams(-1, -2).apply {
+                    LinearLayout.LayoutParams(if (compactDock) compactDockWidth() else -1, -2).apply {
+                        if (compactDock) gravity = Gravity.CENTER_HORIZONTAL
                         if (floatingDock)
                             setMargins((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
                     },
@@ -1128,12 +1147,12 @@ class MainActivity : VulcanActivity() {
         fun padDropBar() {
             val base = drag.dropBar.paddingBottom
             val dockReserve =
-                if (landscape && looks.dockOn && dockBox.visibility == View.VISIBLE)
+                if (sideDock && looks.dockOn && dockBox.visibility == View.VISIBLE)
                     dockBox.width + if (floatingDock) (14 * dp).toInt() else 0
                 else 0
             drag.dropBar.setPadding(insets.left + base, insets.top + base, insets.right + base + dockReserve, base)
         }
-        if (landscape) {
+        if (sideDock) {
             dockBox.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> padDropBar() }
         }
         // "Shadow" (Nova's Show shadow): a shade fading in from the top and bottom edges, under home's icons.
@@ -1151,6 +1170,9 @@ class MainActivity : VulcanActivity() {
                 }
             else emptyList()
         return HomeRoot(this).apply {
+            // MiniPad Glass draws its own static backdrop behind home; other themes leave the tablet's wallpaper
+            // showing.
+            if (m3.glass) addView(WallpaperView(this@MainActivity, m3.dark))
             shade.forEach { (v, g) -> addView(v, FrameLayout.LayoutParams(-1, 0, g)) }
             addView(content)
             solid.forEach { (v, g) -> addView(v, FrameLayout.LayoutParams(-1, 0, g)) }
@@ -1160,7 +1182,7 @@ class MainActivity : VulcanActivity() {
                 val top =
                     if (!barHidden) ins.systemWindowInsetTop
                     else if (android.os.Build.VERSION.SDK_INT >= 28) ins.displayCutout?.safeInsetTop ?: 0 else 0
-                val behind = looks.on("dockBehindNav") && looks.dockOn && !floatingDock && !landscape && solid.isEmpty()
+                val behind = looks.on("dockBehindNav") && looks.dockOn && !floatingDock && !sideDock && solid.isEmpty()
                 // The keyboard (renaming a folder) mustn't squash home: only the drawer and the folder card move for
                 // it.
                 // Ignoring visibility: another app's popup that hides the nav bar must not drop the dock (#124).
@@ -2033,15 +2055,17 @@ class MainActivity : VulcanActivity() {
                     ((if (item.icon == "first") item.children.firstOrNull()?.let { resolve(it)?.second }
                     else icons.custom(item.icon)) ?: folderIcon(item.children))
             // The settings shortcut wears the app icon, so it takes the app's short name; "Launcher settings" didn't
-            // fit.
-            item.isAction ->
+            // fit. MiniPad Glass instead wears an iPadOS-style neutral gear tile labelled "Settings".
+            item.isAction -> {
+                val miniSettings = m3.glass && item.action == "settings"
                 item.label.ifEmpty {
-                    if (item.action == "settings") getString(R.string.app_name)
+                    if (item.action == "settings") getString(if (miniSettings) R.string.settings else R.string.app_name)
                     else actionName(item.action, repo::appLabel)
                 } to
                     (icons.custom(item.icon)
                         ?: if (item.action == "settings")
-                            icons.shaped("settings") { packageManager.getApplicationIcon(applicationInfo) }
+                            if (miniSettings) icons.action(0xFF6B7280.toInt(), Color.WHITE, "gear")
+                            else icons.shaped("settings") { packageManager.getApplicationIcon(applicationInfo) }
                         else
                             icons.action(
                                 m3.primaryContainer,
@@ -2053,6 +2077,7 @@ class MainActivity : VulcanActivity() {
                                     else -> ACTION_SYMBOLS[item.action] ?: "bolt"
                                 },
                             ))
+            }
             item.isShortcut ->
                 repo.pinnedShortcut(item).let { s ->
                     item.label.ifEmpty { s?.shortLabel?.toString() ?: "" } to
@@ -2232,6 +2257,9 @@ class MainActivity : VulcanActivity() {
     private val wallpaperManager by lazy(LazyThreadSafetyMode.NONE) { WallpaperManager.getInstance(this) }
 
     private fun wallpaperScroll(pos: Float) {
+        // A launcher-drawn static backdrop sits behind MiniPad Glass: the system wallpaper isn't on screen, so leave
+        // its offsets alone rather than waking WallpaperManager every scroll frame.
+        if (m3.glass) return
         val n = pageLayout.pages
         val token = window.decorView.windowToken ?: return
         val wm = wallpaperManager

@@ -33,7 +33,7 @@ enum class DockBg(val key: String) {
     companion object {
         private val byKey = entries.associateBy { it.key }
 
-        fun of(key: String) = byKey[key] ?: NONE
+        fun of(key: String) = byKey[key] ?: GLASS
     }
 }
 
@@ -48,7 +48,7 @@ enum class DrawerStyle(val key: String) {
     companion object {
         private val byKey = entries.associateBy { it.key }
 
-        fun of(key: String) = byKey[key] ?: GRID
+        fun of(key: String) = byKey[key] ?: GLASS
     }
 }
 

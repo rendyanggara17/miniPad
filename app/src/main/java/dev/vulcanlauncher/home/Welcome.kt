@@ -131,8 +131,8 @@ private val QUICK_PICKS =
         QuickPick(
             "accent",
             R.string.quick_colors,
-            listOf("appliance", WALLPAPER_ACCENT, "amoled"),
-            listOf(R.string.quick_vulcan, R.string.quick_wallpaper, R.string.quick_black),
+            listOf("minipad", WALLPAPER_ACCENT, "amoled"),
+            listOf(R.string.theme_minipad, R.string.quick_wallpaper, R.string.quick_black),
         ),
         QuickPick(
             "nightMode",
@@ -599,6 +599,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             val dark = 0xFF1C1B19.toInt()
             val colors =
                 when ("$key:$value") {
+                    "accent:minipad" -> intArrayOf(0xFF0A7AFF.toInt(), 0xFFEAF1FB.toInt())
                     "accent:system",
                     "accent:wallpaper" -> intArrayOf(0xFF5B7FA3.toInt(), 0xFF9DB89A.toInt())
                     "accent:amoled" -> intArrayOf(0xFF000000.toInt(), 0xFF000000.toInt())
@@ -620,7 +621,13 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 setImageDrawable(
                     GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
-                        setColor(if (value == "appliance") SIGNAL else 0xFF7FA3C8.toInt())
+                        setColor(
+                            when (value) {
+                                "minipad" -> 0xFF0A7AFF.toInt()
+                                "appliance" -> SIGNAL
+                                else -> 0xFF7FA3C8.toInt()
+                            },
+                        )
                         setSize(px(8f), px(8f))
                     },
                 )

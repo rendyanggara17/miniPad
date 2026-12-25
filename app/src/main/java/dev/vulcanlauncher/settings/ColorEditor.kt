@@ -1109,9 +1109,10 @@ fun VulcanActivity.pickWidgetColor(current: String, done: (String?) -> Unit) {
 }
 
 /**
- * Theme color as cards, each a small picture of that look: Appliance, the system colours, the wallpaper's (Android 12+;
- * before, the system colours are the wallpaper's), AMOLED Black, and your own colour, which opens the colour sheet to
- * pick the colour the theme is built from. Saves "appliance", "system", "wallpaper", "amoled" or a hex.
+ * Theme color as cards, each a small picture of that look: MiniPad Glass, Appliance, the system colours, the
+ * wallpaper's (Android 12+; before, the system colours are the wallpaper's), AMOLED Black, and your own colour, which
+ * opens the colour sheet to pick the colour the theme is built from. Saves "minipad", "appliance", "system",
+ * "wallpaper", "amoled" or a hex.
  */
 fun SettingsActivity.pickTheme(c: Choice, save: (String) -> Unit) {
     val pad = (12 * dp).toInt()
@@ -1122,6 +1123,7 @@ fun SettingsActivity.pickTheme(c: Choice, save: (String) -> Unit) {
     val mine = now.takeIf { it.startsWith("#") }
     val cards =
         listOfNotNull(
+            "minipad" to R.string.theme_minipad,
             "appliance" to R.string.theme_appliance,
             "system" to if (twelve) R.string.theme_system else R.string.theme_wallpaper,
             ("wallpaper" to R.string.theme_wallpaper).takeIf { twelve },

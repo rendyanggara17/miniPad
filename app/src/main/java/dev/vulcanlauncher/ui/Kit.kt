@@ -71,7 +71,8 @@ fun VulcanActivity.tonalButton(label: String, m3: Palette = this.m3, onClick: ()
 
 /**
  * M3 list item: leading icon, headline, optional supporting text and trailing view. [dense] is the 48 dp menu item.
- * [tonalIcon] puts the icon in a primary-container circle, as on a settings home page.
+ * [tonalIcon] puts the icon in a primary-container circle, as on a settings home page; [badge] gives the icon a 40 dp
+ * slot for a ready-made rounded-square settings badge.
  */
 fun VulcanActivity.listItem(
     icon: Drawable?,
@@ -81,6 +82,7 @@ fun VulcanActivity.listItem(
     dense: Boolean = false,
     tonalIcon: Boolean = false,
     appIcon: Boolean = false,
+    badge: Boolean = false,
     summaryLines: Int = 10,
     onClick: ((View) -> Unit)?,
 ) =
@@ -107,11 +109,13 @@ fun VulcanActivity.listItem(
                                     shape = GradientDrawable.OVAL
                                     setColor(m3.primaryContainer)
                                 }
+                    } else if (badge) {
+                        scaleType = ImageView.ScaleType.CENTER
                     }
                 },
                 LinearLayout.LayoutParams(
-                        ((if (tonalIcon || appIcon) 40 else 24) * dp).toInt(),
-                        ((if (tonalIcon || appIcon) 40 else 24) * dp).toInt(),
+                        ((if (tonalIcon || appIcon || badge) 40 else 24) * dp).toInt(),
+                        ((if (tonalIcon || appIcon || badge) 40 else 24) * dp).toInt(),
                     )
                     .apply {
                         marginEnd = ((if (dense) 12 else 16) * dp).toInt()

@@ -192,7 +192,7 @@ class LooksTest {
         fun c(key: String) = choiceOf(key)!!
         assertEquals(9, c("pages").intOf("100000"))
         assertEquals(2, c("cols").intOf("-4"))
-        assertEquals(5, c("dockCols").intOf("five"))
+        assertEquals(4, c("dockCols").intOf("five"))
         assertEquals(6, c("rows").intOf(null))
         assertEquals(7, c("rows").intOf("7"))
     }
