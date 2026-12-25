@@ -9,7 +9,7 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 | Area | State |
 |---|---|
 | Upstream base | Vulcan Launcher snapshot `64b8fb6` (MIT), imported at commit `f4b9ddd` |
-| Local commits | `fa8a454` device/stock baseline · `7fe415a` MiniPad Glass visual system + tablet settings · `3058245` docs · `b612c18` iPadOS-style horizontal swipes |
+| Local commits | `fa8a454` device/stock baseline · `7fe415a` MiniPad Glass visual system + tablet settings · `3058245` docs · `b612c18` iPadOS-style horizontal swipes · `30aff13` MiniPad Glass drawer turns apps as horizontal pages |
 | Build gate | `./tools/format.sh` and `./tools/check.sh` pass (formatting, unit tests, debug + androidTest builds) |
 | Device build | Debug APK **3.5 MB**, versionName `0.37.1`, built and installed on the MatePad Mini |
 | Default HOME | MiniPad (`dev.vulcanlauncher/.MainActivity`) is the default HOME; Huawei Home remains installed and enabled for one-tap rollback |
@@ -17,7 +17,7 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 | Visual defaults | MiniPad Glass: `accent=minipad`, `shape=squircle`, `iconSize=64`, `labelSize=13`, `drawerCols=5`, `drawerRows=6`, `dockCols=4`, `dockBg=glass`, `drawerStyle=glass`, `orientation=auto`; original static **Lagoon** backdrop drawn by the launcher (system wallpaper untouched) |
 | Home / dock | Tablet-first adaptive layout; compact centred bottom glass dock with embedded search pill in portrait and landscape |
 | Gestures | iPadOS-style defaults: `g_swipeUp=none`, `g_swipeLeft=drawer`, `g_swipeRight=now`; swipe left past the last page pulls the drawer in from the right edge live (short pull springs back); swipe right on the first page pulls the Now page; all remappable in Settings → Gestures |
-| Drawer | Opens from the right edge on swipe left; search pill tap opens drawer with focused search field |
+| Drawer | Opens from the right edge on swipe left; **MiniPad Glass turns apps as horizontal pages** (sideways swipe, page dots, no vertical scroll; `DrawerStyle.GLASS.paged`); search pill tap opens drawer with focused search field and vertical results list |
 | Now page | Offline date/clock, Media card, **Frequently used** card using existing local launch counts (no Usage Access permission), plus existing local calendar/contacts cards when the user opts in |
 | Settings | MiniPad Settings two-pane layout at >=600 dp (sidebar + grouped cards + search + rotation state retention), single-pane below 600 dp; tested narrow layout at `wm size 700x1600` then reset |
 | Privacy / resources | Current build: no `INTERNET`, no new permissions, no AndroidX/Compose/WebView/third-party runtime libraries, no background service or polling, no live blur or animated wallpaper. **Owner decision 2026-12-25:** needed permissions are allowed in principle for future features, but each still needs justification, user-facing explanation, opt-in where applicable, and `docs/PERMISSIONS.md` update; the shipped build stays unchanged until then |
@@ -27,8 +27,10 @@ see [`performance/minipad-results.md`](performance/minipad-results.md).
 
 - **Verified manually:** install/launch as default HOME, portrait + landscape, light + dark system theme,
   MiniPad Glass home/dock/search pill, horizontal swipe left/right and short-pull spring-back, swipe up
-  no-op, drawer and Now page in both orientations, Now Frequently used card, Settings two-pane/narrow
-  flow and rotation retention, Huawei Home still present for rollback, no `INTERNET` in manifest.
+  no-op, drawer and Now page in both orientations, MiniPad Glass drawer horizontal paging and page
+  indicator in portrait and landscape (vertical swipes do not scroll the drawer), search results,
+  Now Frequently used card, Settings two-pane/narrow flow and rotation retention, Huawei Home still
+  present for rollback, no `INTERNET` in manifest.
 - **Pending verification:** two-widget hosting lifecycle/rotation/resize, split-screen/multi-window,
   hardware keyboard, stylus, system gesture navigation, release APK size, and the full performance,
   frame-timing, startup, memory, and battery comparison against Huawei Home.
@@ -79,8 +81,8 @@ dependencies without documented need remain out of scope.
    permissions in principle on 2026-12-25). Keep the two-widget performance test as the cap.
 2. **App Library-style drawer (from the categorized grid reference):** refine the existing drawer
    tabs/folders/frequent row and spacing toward clearer grouped browsing and faster search, without a
-   separate app, database, or new permission. Preserve the horizontal swipe-in and current grid/list
-   options.
+   separate app, database, or new permission. Preserve the horizontal swipe-in, the MiniPad Glass
+   horizontal app pages with page dots, and current grid/list options.
 3. **Settings sidebar polish (from the Settings sidebar reference):** keep the verified two-pane
    layout, refine sidebar grouping/search and grouped-card contrast in light/dark themes, and keep
    launcher preferences visibly separate from real system settings links.

@@ -77,7 +77,9 @@ Verified on the tablet:
 - MiniPad Glass home with original launcher-drawn Lagoon backdrop (no system wallpaper change),
   squircle icons, centred compact bottom dock with embedded search pill in portrait and landscape.
 - App drawer opens iPadOS-style by pulling left past the last home page (the drawer slides in from the right
-  edge; a short pull springs back), with swiping up from home no longer opening it by default.
+  edge; a short pull springs back), with swiping up from home no longer opening it by default. Inside the
+  MiniPad Glass drawer, apps are arranged as horizontal pages (swipe sideways, page dots; vertical swipes
+  do not scroll the drawer), with the search pill still showing vertical search results.
 - Swiping right from the first home page pulls in the Now page with offline cards including the locally
   counted "Frequently used" usage row (no usage-access permission requested).
 - Launcher Settings: two-pane layout on wide/tablet widths, single-pane flow on narrow width

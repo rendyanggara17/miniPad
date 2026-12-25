@@ -6,11 +6,12 @@ performance budgets in the project instructions have been met.
 
 ## Current condition
 
-- Latest installed build: debug APK from commit `b612c18` (versionName `0.37.1`), 3.5 MB, on the
+- Latest installed build: debug APK from commit `30aff13` (versionName `0.37.1`), 3.5 MB, on the
   MatePad Mini with MiniPad as default HOME.
 - Features currently active: MiniPad Glass static surfaces (Lagoon backdrop drawn once, no live blur
-  or wallpaper animation), compact bottom glass dock with search pill, two-pane Settings, and
-  iPadOS-style horizontal drawer/Now gesture pulls. The pull uses translation/alpha only; no
+  or wallpaper animation), compact bottom glass dock with search pill, two-pane Settings,
+  iPadOS-style horizontal drawer/Now gesture pulls, and horizontal app pages inside the glass
+  drawer (using the existing paged-drawer path). The pull uses translation/alpha only; no
   continuous animation runs when home is hidden.
 - Default `blur` is off. No new permission, `INTERNET`, service, polling loop, dependency, or
   database was added.

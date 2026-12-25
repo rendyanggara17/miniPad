@@ -78,8 +78,8 @@ Home or SystemUI.
 ## Runtime verification on MiniPad (2026-12-25)
 
 - `./tools/format.sh` and `./tools/check.sh` pass (formatting, unit tests, debug and androidTest
-  builds). Debug APK built at 3.5 MB. Latest installed build is from commit `b612c18`
-  (versionName `0.37.1`, lastUpdate 2026-12-25 10:43).
+  builds). Debug APK built at 3.5 MB. Latest installed build is from commit `30aff13`
+  (versionName `0.37.1`).
 - `adb install -r` succeeded after the package installer's **CONTINUE** and AppGallery's local
   risk-check **INSTALL** prompts.
 - MiniPad was selected as the default HOME: `cmd package resolve-activity --brief -a
@@ -105,7 +105,9 @@ Home or SystemUI.
   longer opening the drawer; launcher Settings two-pane and rotation state restore. Tap on the search
   pill opens the drawer with the "Search apps" field focused.
 - App drawer and Now page gestures were checked in portrait and landscape after installing the build
-  containing the iPadOS-style gesture defaults.
+  containing the iPadOS-style gesture defaults. In the MiniPad Glass drawer, horizontal paging
+  (swipe left/right, page dots in portrait and landscape, vertical swipe not scrolling) and search
+  results were verified after commit `30aff13`.
 - Narrow Settings layout tested with temporary `wm size 700x1600`, then reset with `wm size reset`
   back to 1600x2560.
 - The APK manifest has no `INTERNET` permission (verified with `aapt2 dump permissions`).

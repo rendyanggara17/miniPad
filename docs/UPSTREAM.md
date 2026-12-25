@@ -51,6 +51,10 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
   edge (`Workspace.onLeftEdgePull`, `MainActivity.pullDrawerFromRight`, `DrawerMotion.pullHorizontal`),
   and the drawer slides horizontally instead of vertically for that gesture. Swipe right on the first
   page keeps the existing live Now-page pull.
+- MiniPad Glass drawer (`drawerStyle=glass`) now shows its apps as horizontal pages with page dots
+  (`DrawerStyle.paged`), using the existing paged-drawer path while keeping the glass tint, frequent
+  row and bottom search pill; the style label is "Glass pages". Other drawer styles keep their
+  vertical grid/list behavior.
 - MiniPad Glass settings shortcut uses a neutral rounded-square gear tile labelled "Settings"
   (new original `gear` symbol in `icons/Symbols.kt`); the general settings symbol is unchanged.
 - No third-party dependencies, Gradle/SDK changes, network permissions, background services, or
@@ -58,9 +62,9 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 
 ## Current condition and next targets
 
-As of commit `b612c18` (2026-12-25): the debug build is installed on the MatePad Mini and MiniPad is
-the default HOME, with MiniPad Glass defaults, Lagoon backdrop, two-pane Settings, and the
-iPadOS-style horizontal drawer/Now gestures described above. Huawei Home remains installed for
+As of commit `30aff13` (2026-12-25): the debug build is installed on the MatePad Mini and MiniPad is
+the default HOME, with MiniPad Glass defaults, Lagoon backdrop, two-pane Settings, the
+iPadOS-style horizontal drawer/Now gestures, and horizontal glass-drawer pages described above. Huawei Home remains installed for
 rollback. No performance acceptance claim has been made yet. The project owner allowed needed
 permissions in principle for future features (2026-12-25), but the current build adds none.
 
