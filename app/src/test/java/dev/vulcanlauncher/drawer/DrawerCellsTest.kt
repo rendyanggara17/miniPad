@@ -239,11 +239,12 @@ class DrawerCellsTest {
     }
 
     @Test
-    fun glassTabTrackSpansOnlyASingleRow() {
+    fun glassTabTrackSpansSingleAndWrappedRows() {
         val oneRow = listOf(TabChipBounds(40, 10, 120, 58), TabChipBounds(128, 10, 200, 58))
         assertEquals(TabChipBounds(37, 12, 203, 56), tabTrackBounds(oneRow, margin = 3, inset = 2))
         assertNull(tabTrackBounds(emptyList(), 3, 2))
-        assertNull(tabTrackBounds(oneRow + TabChipBounds(40, 68, 120, 116), 3, 2))
+        val wrapped = oneRow + TabChipBounds(40, 68, 120, 116)
+        assertEquals(TabChipBounds(37, 12, 203, 114), tabTrackBounds(wrapped, margin = 3, inset = 2))
     }
 
     @Test

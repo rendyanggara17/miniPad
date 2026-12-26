@@ -121,10 +121,10 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 - MiniPad Glass paged drawer **Frequently used** row now aligns its icon columns to the app pages
   below (no side inset in `buildFrequent` for paged drawers; shortcut chips keep their padding).
   Emulator-verified at 1600×2560.
-- MiniPad Glass drawer tab strip draws a static glass capsule track behind a single row of tabs
-  (`DrawerTabs` in `drawer/Drawer.kt`, reusing `GlassCapsuleDrawable`; hidden in underline mode and
-  skipped for multi-row wrapped strips) so the selected tab pill reads as glass like the dock and
-  search bar. Emulator-verified in light and dark at 1600×2560.
+- MiniPad Glass drawer tab strip draws a static glass panel behind the tab chips, including wrapped
+  rows (`DrawerTabs` in `drawer/Drawer.kt`, reusing `GlassCapsuleDrawable`; hidden in underline
+  mode) so the selected tab pill reads as glass like the dock and search bar. Emulator-verified in
+  light and dark at 1600×2560 with a single row and with 11 tabs wrapping onto two rows.
 - MiniPad Glass Now page clock/date header is now a glass card like the other Now cards, and the
   Frequently used card shows scaled app labels under its icons; custom `now` backgrounds keep the
   plain clock header. Emulator-verified in light and dark at 1600×2560.

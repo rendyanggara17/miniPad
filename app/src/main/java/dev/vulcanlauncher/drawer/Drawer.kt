@@ -231,11 +231,11 @@ internal fun layoutTabChips(
 const val MIN_EQUAL_TAB_DP = 72
 
 /**
- * The glass capsule behind [chips]: their union when they sit on a single row, or null when there are none or they wrap
- * onto more than one row. [margin] widens it sideways; [inset] trims it at the top and bottom.
+ * The glass panel behind [chips]: their union, including wrapped rows; null when there are none. [margin] widens it
+ * sideways; [inset] trims it at the top and bottom.
  */
 internal fun tabTrackBounds(chips: List<TabChipBounds>, margin: Int, inset: Int): TabChipBounds? {
-    if (chips.isEmpty() || chips.any { it.top != chips[0].top }) return null
+    if (chips.isEmpty()) return null
     return TabChipBounds(
         chips.minOf { it.left } - margin,
         chips.minOf { it.top } + inset,
@@ -272,7 +272,9 @@ internal class DrawerTabs(
         setWillNotDraw(glassTrack == null)
     }
 
-    /** MiniPad Glass: a static glass capsule behind a single row of tab chips, with the selected chip on top. */
+    /**
+     * MiniPad Glass: a static glass panel behind the tab chips, wrapping around rows, with the selected chip on top.
+     */
     override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
         val drawable = glassTrack ?: return
