@@ -107,8 +107,9 @@ The upstream `AGENTS.md` was preserved verbatim as `docs/UPSTREAM-AGENTS.md` bef
 - Two-pane Settings sidebar (`SettingsUi.kt` `renderWideNav()`) groups rows into raised rounded cards per
   section (Launcher, Settings, System) with hairline dividers, icon badges, a selected-row fill, and a
   trailing link glyph on real system settings links; the system link card keeps Default home app visibly
-  separate from launcher preferences. Emulator-verified at 1600×2560 in portrait; light/dark and narrow
-  layout checks still pending.
+  separate from launcher preferences. Row padding, badge gap and trailing-glyph size are tightened so the
+  longest system row fits on one line. Emulator-verified at 1600×2560 in portrait in light and dark;
+  narrow layout check still pending.
 - MiniPad Glass glass capsule polish: `home/GlassDock.kt` provides `GlassCapsuleDrawable` with
   theme-aware translucent gradient fill (`dockGlassFill`), top sheen, hairline rim (`dockGlassEdge`,
   `dockGlassSheen`) and a rounded outline. `MainActivity.applyDockBackground` uses it for

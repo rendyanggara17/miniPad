@@ -144,8 +144,10 @@ dependencies without documented need remain out of scope.
    **Progress (2026-12-25):** `renderWideNav()` now draws each section as a raised rounded card
    (Launcher / Settings / System) with hairline row dividers, icon badges and a selected-row fill;
    real system links (Default home app) sit in their own System card with a trailing link glyph.
-   Emulator-verified at 1600x2560 that all rows fit the sidebar, selection updates the detail pane,
-   and the existing wide search/scroll behavior is unchanged.
+   Sidebar row padding, badge gap and trailing-glyph size were tightened so the longest system row
+   (Default home app + link glyph) sits on one line in both themes. Emulator-verified at 1600×2560
+   in light and dark that all rows fit the sidebar, selection updates the detail pane, and the
+   existing wide search/scroll behavior is unchanged.
 4. **Dock and folder glass polish (from the iPadOS 26 glass dock reference):** refine the static
    rounded/translucent dock, search pill, and folder surfaces with original drawing; no live blur
    and no continuous animation when home is hidden. Static glass for MiniPad Glass popup menus and

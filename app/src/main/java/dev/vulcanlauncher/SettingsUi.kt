@@ -901,7 +901,7 @@ internal fun SettingsActivity.renderWideNav() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = (48 * dp).toInt()
-            setPaddingRelative((10 * dp).toInt(), 0, (10 * dp).toInt(), 0)
+            setPaddingRelative((8 * dp).toInt(), 0, (8 * dp).toInt(), 0)
             background = bg
             addView(
                 ImageView(context).apply {
@@ -909,7 +909,7 @@ internal fun SettingsActivity.renderWideNav() {
                     scaleType = ImageView.ScaleType.CENTER
                 },
                 LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply {
-                    marginEnd = (12 * dp).toInt()
+                    marginEnd = (10 * dp).toInt()
                 },
             )
             addView(
@@ -925,8 +925,8 @@ internal fun SettingsActivity.renderWideNav() {
                         setImageDrawable(symbol(trailing, m3.onSurfaceVariant, 16f))
                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     },
-                    LinearLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt()).apply {
-                        marginStart = (8 * dp).toInt()
+                    LinearLayout.LayoutParams((16 * dp).toInt(), (16 * dp).toInt()).apply {
+                        marginStart = (4 * dp).toInt()
                     },
                 )
             setOnClickListener { onClick() }
@@ -945,8 +945,8 @@ internal fun SettingsActivity.renderWideNav() {
                         addView(
                             View(context).apply { setBackgroundColor(m3.outlineVariant) },
                             LinearLayout.LayoutParams(-1, maxOf(1, (dp / 2).roundToInt())).apply {
-                                marginStart = (52 * dp).toInt()
-                                marginEnd = (12 * dp).toInt()
+                                marginStart = (48 * dp).toInt()
+                                marginEnd = (8 * dp).toInt()
                             },
                         )
                     addView(r)
