@@ -23,6 +23,8 @@ val ACTION_LIST =
         Action("none", R.string.action_none, "close"),
         Action("drawer", R.string.action_drawer, "apps"),
         Action("now", R.string.action_now, "sun"),
+        Action("analytics", R.string.action_analytics, "chart"),
+        Action("quickcontrols", R.string.action_quickcontrols, "controls"),
         Action("notifications", R.string.action_notifications, "notifications"),
         Action("quicksettings", R.string.action_quicksettings, "settings"),
         Action("togglebar", R.string.action_togglebar, "notifications"),
@@ -185,14 +187,16 @@ val GESTURE_NAMES =
     )
 val GESTURE_DEFAULTS =
     listOf(
-        // MiniPad Glass: iPadOS-style horizontal navigation. Swipe right on the first page opens the Now page
-        // (usage info), swipe left on the last page opens the app drawer (App Library-like), and nothing opens by
-        // swiping up from the home screen. Both remain configurable in Settings -> Gestures.
-        "none",
-        "notifications",
-        "none",
-        "quicksettings",
+        // MiniPad: iPadOS-style navigation. Swipe up opens the App Library-style app drawer, swipe down on home
+        // opens MiniPad Quick Controls (real device controls; the top system strip still opens HarmonyOS), swipe
+        // right from the first page opens the Now page, and swipe left from the last page opens Screen Time / App
+        // Analytics. Two-finger vertical swipes stay unbound so they don't fall back to Huawei's Quick Settings.
+        // Everything remains configurable in Settings -> Gestures.
         "drawer",
+        "quickcontrols",
+        "none",
+        "none",
+        "analytics",
         "now",
         "none",
         "none",

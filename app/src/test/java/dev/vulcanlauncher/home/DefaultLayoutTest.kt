@@ -1,9 +1,5 @@
 package dev.vulcanlauncher.home
 
-import dev.vulcanlauncher.model.DOCK
-import dev.vulcanlauncher.model.Item
-import dev.vulcanlauncher.model.choiceOf
-import dev.vulcanlauncher.model.intOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -62,34 +58,36 @@ class DefaultLayoutTest {
     }
 
     @Test
-    fun dockFillPlanMovesGalleryFromHomeAndSkipsExistingOrFolderedApps() {
-        val candidates = listOf("phone", "messages", "gallery", "browser", "calendar", "camera", "files", "clock")
-        val plan =
-            dockFillPlan(
-                dockKeys = setOf("phone", "messages", "browser", "camera"),
-                homeKeys = setOf("gallery", "mail"),
-                folderKeys = setOf("calendar"),
-                candidates = candidates,
-                freeSlots = 3,
+    fun defaultDockRolesFallBackAndStayDistinct() {
+        val roles =
+            listOf(
+                listOf("phone"),
+                listOf("sms", "sms-fallback"),
+                listOf("phone", "maps"),
+                listOf("browser"),
+                listOf("missing"),
             )
-        assertEquals(listOf("gallery" to true, "files" to false, "clock" to false), plan)
-        assertEquals(
-            emptyList<Pair<String, Boolean>>(),
-            dockFillPlan(emptySet(), emptySet(), emptySet(), candidates, 0),
-        )
-    }
-
-    @Test
-    fun freeDockSlotsSkipsWideItems() {
-        val dock = listOf(Item(DOCK, 1, 0, 2, 1), Item(DOCK, 5, 0, 1, 1))
-        assertEquals(listOf(0, 3, 4, 6), freeDockSlots(dock, 7))
-        assertEquals(emptyList<Int>(), freeDockSlots(dock, 0))
-    }
-
-    @Test
-    fun defaultDockHasSevenColumns() {
-        assertEquals("7", choiceOf("dockCols")!!.default)
-        assertEquals(9, choiceOf("dockCols")!!.intOf("100000"))
+        val byIntent =
+            mapOf(
+                "phone" to FakeApp("p", "Phone"),
+                "sms-fallback" to FakeApp("s", "Messages"),
+                "maps" to FakeApp("m", "Maps"),
+                "browser" to FakeApp("b", "Browser"),
+            )
+        fun pick(limit: Int) =
+            defaultDockSelection(
+                    roles = roles,
+                    resolve = { byIntent[it] },
+                    keyOf = { "${it.pkg}/${it.cls}" },
+                    limit = limit,
+                )
+                .map { it.cls }
+        // The first SMS intent resolves nothing, so its fallback is used; Phone already picked means its duplicate
+        // role falls through to Maps.
+        assertEquals(listOf("Phone", "Messages", "Maps"), pick(3))
+        // Dock width caps the list; a role that resolves nothing adds no placeholder.
+        assertEquals(listOf("Phone", "Messages"), pick(2))
+        assertEquals(emptyList<String>(), defaultDockSelection(roles, { byIntent[it] }, { it.cls }, 0))
     }
 
     @Test

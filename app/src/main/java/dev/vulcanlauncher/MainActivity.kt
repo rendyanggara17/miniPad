@@ -33,13 +33,14 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import dev.vulcanlauncher.drawer.Drawer
+import dev.vulcanlauncher.home.AnalyticsPanel
 import dev.vulcanlauncher.home.Badges
 import dev.vulcanlauncher.home.CellLayout
 import dev.vulcanlauncher.home.Depth
 import dev.vulcanlauncher.home.DragController
 import dev.vulcanlauncher.home.FolderFx
 import dev.vulcanlauncher.home.Glance
-import dev.vulcanlauncher.home.GlassCapsuleDrawable
+import dev.vulcanlauncher.home.HealthWidgetController
 import dev.vulcanlauncher.home.HomeChrome
 import dev.vulcanlauncher.home.HomeMenus
 import dev.vulcanlauncher.home.HomeRoot
@@ -51,6 +52,8 @@ import dev.vulcanlauncher.home.NowPanel
 import dev.vulcanlauncher.home.OverlayHost
 import dev.vulcanlauncher.home.OverlayKind
 import dev.vulcanlauncher.home.PageMove
+import dev.vulcanlauncher.home.QuickPanel
+import dev.vulcanlauncher.home.ScreenComfort
 import dev.vulcanlauncher.home.WidgetFlow
 import dev.vulcanlauncher.home.WidgetHostView
 import dev.vulcanlauncher.home.Workspace
@@ -58,19 +61,17 @@ import dev.vulcanlauncher.home.answerClose
 import dev.vulcanlauncher.home.clockView
 import dev.vulcanlauncher.home.closeOverlay
 import dev.vulcanlauncher.home.compactSearchBar
-import dev.vulcanlauncher.home.defaultDockCandidates
 import dev.vulcanlauncher.home.defaultLayout
-import dev.vulcanlauncher.home.dockFillPlan
 import dev.vulcanlauncher.home.endCircle
 import dev.vulcanlauncher.home.firstFreeSpot
 import dev.vulcanlauncher.home.fitItems
 import dev.vulcanlauncher.home.folderIcon
-import dev.vulcanlauncher.home.freeDockSlots
 import dev.vulcanlauncher.home.granted
 import dev.vulcanlauncher.home.markWelcome
 import dev.vulcanlauncher.home.nowCards
 import dev.vulcanlauncher.home.open
 import dev.vulcanlauncher.home.openFolder
+import dev.vulcanlauncher.home.pullAnalytics
 import dev.vulcanlauncher.home.pullNow
 import dev.vulcanlauncher.home.refreshOverlay
 import dev.vulcanlauncher.home.refreshWelcome
@@ -94,18 +95,15 @@ import dev.vulcanlauncher.importer.REPIN_SHORTCUTS
 import dev.vulcanlauncher.model.ACTION_SYMBOLS
 import dev.vulcanlauncher.model.App
 import dev.vulcanlauncher.model.AppRepo
-import dev.vulcanlauncher.model.DOCK
 import dev.vulcanlauncher.model.DockBg
 import dev.vulcanlauncher.model.Item
 import dev.vulcanlauncher.model.LOOKS
 import dev.vulcanlauncher.model.Looks
-import dev.vulcanlauncher.model.MINIPAD_LIBRARY_KNOWN
 import dev.vulcanlauncher.model.NightMode
 import dev.vulcanlauncher.model.PageLayout
 import dev.vulcanlauncher.model.Store
 import dev.vulcanlauncher.model.actionName
 import dev.vulcanlauncher.model.badgeMode
-import dev.vulcanlauncher.model.canAutoCreateLibrary
 import dev.vulcanlauncher.model.checked
 import dev.vulcanlauncher.model.dockBg
 import dev.vulcanlauncher.model.dockIndex
@@ -123,12 +121,10 @@ import dev.vulcanlauncher.model.removeApps
 import dev.vulcanlauncher.model.removePackage
 import dev.vulcanlauncher.model.savesNow
 import dev.vulcanlauncher.model.searchUrl
-import dev.vulcanlauncher.model.smartCategories
-import dev.vulcanlauncher.model.smartGroups
-import dev.vulcanlauncher.model.smartGroupsForNewApps
 import dev.vulcanlauncher.settings.saveGroups
 import dev.vulcanlauncher.ui.WallpaperView
 import dev.vulcanlauncher.ui.blend
+import dev.vulcanlauncher.ui.glassFace
 import dev.vulcanlauncher.ui.housing
 import dev.vulcanlauncher.ui.housingFace
 import dev.vulcanlauncher.ui.onHold
@@ -195,6 +191,8 @@ class MainActivity : VulcanActivity() {
         const val REQ_VOICE = 12
         const val REQ_SAVE_APK = 13
         const val REQ_BACKUP_FOLDER = 14
+        const val REQ_SCREEN_SHARE = 15
+        const val REQ_SHARE_NOTIFICATIONS = 16
         /** The live launcher activity, for the on-device check (androidTest/DeviceCheck). */
         var running: java.lang.ref.WeakReference<MainActivity>? = null
         private val autoBackupWorker =
@@ -539,6 +537,7 @@ class MainActivity : VulcanActivity() {
     val chrome = HomeChrome(this)
     val nowAhead = NowAhead(this)
     val glance = Glance(this)
+    internal val healthWidget = HealthWidgetController(this)
     val badges = Badges(this)
     /** Notifications come in bursts (a busy chat): the glance line and the Now page follow once the burst settles. */
     private var notifyQueued = false
@@ -910,9 +909,12 @@ class MainActivity : VulcanActivity() {
         _drawer = null
         lastDrawerInsets = null
         // Likewise swipe right on the first page pulls the Now page in under the finger, and swipe left past the last
-        // page pulls the app drawer in from the right edge (iPadOS-style App Library).
+        // page pulls Screen Time (or the app drawer, if remapped) in from the right edge.
         if (looks.str("g_swipeRight") == "now") workspace.onEdgePull = ::pullNow
-        if (looks.str("g_swipeLeft") == "drawer") workspace.onLeftEdgePull = ::pullDrawerFromRight
+        when (looks.str("g_swipeLeft")) {
+            "analytics" -> workspace.onLeftEdgePull = ::pullAnalytics
+            "drawer" -> workspace.onLeftEdgePull = ::pullDrawerFromRight
+        }
         drag.dropBar = dropBar()
         root = homeRoot()
         setContentView(root)
@@ -998,81 +1000,6 @@ class MainActivity : VulcanActivity() {
                                         ),
                             )
                     }
-            }
-        }
-        // Existing MiniPad Glass installs get the glass clock card once, in the first free 2×2 spot. A user who
-        // removes it later doesn't get it back; fresh MiniPad Glass layouts already include it.
-        if (m3.glass && looks.raw("minipadClock") != "on") {
-            looks["minipadClock"] = "on"
-            if (next.items.none { it.isClock }) {
-                firstFreeSpot(
-                        next.items.filter { !isDock(it.page) },
-                        next.pages,
-                        looks.cols * sub,
-                        looks.rows * sub,
-                        2 * sub,
-                        2 * sub,
-                        0,
-                    )
-                    ?.let { next = next.copy(items = next.items + it.copy(action = "clock")) }
-            }
-        }
-        // Existing MiniPad Glass installs get the iPadOS-style seven-icon dock once: fill free dock slots with the
-        // missing default dock roles, moving the old default home Gallery into the dock rather than duplicating it.
-        // Apps the user removes later don't come back; an explicitly kept narrower dock is left alone.
-        if (m3.glass && looks.raw("minipadDock7") != "on") {
-            looks["minipadDock7"] = "on"
-            val dock = next.items.filter { it.page == -1 }
-            val freeX = freeDockSlots(dock, looks.dockCols)
-            if (freeX.isNotEmpty()) {
-                val candidates = defaultDockCandidates()
-                val plan =
-                    dockFillPlan(
-                        dockKeys = dock.filter { it.isApp }.map { it.appKey }.toSet(),
-                        homeKeys = next.items.filter { !isDock(it.page) && it.isApp }.map { it.appKey }.toSet(),
-                        folderKeys = next.items.flatMap { it.children }.filter { it.isApp }.map { it.appKey }.toSet(),
-                        candidates = candidates.map { it.key },
-                        freeSlots = freeX.size,
-                    )
-                if (plan.isNotEmpty()) {
-                    val byKey = candidates.associateBy { it.key }
-                    var items = next.items
-                    val added = mutableListOf<Item>()
-                    plan.forEachIndexed { index, (key, fromHome) ->
-                        val app = byKey.getValue(key)
-                        if (fromHome) items = items.filterNot { !isDock(it.page) && it.isApp && it.appKey == key }
-                        added += Item(DOCK, freeX[index], 0, pkg = app.pkg, cls = app.cls, user = app.serial)
-                    }
-                    next = next.copy(items = items + added)
-                }
-            }
-        }
-        // Existing MiniPad Glass installs with no drawer folders or custom tabs get App Library-style smart folders
-        // once, from the same category rules as Settings -> Suggest folders. Apps inside a smart folder leave the
-        // loose drawer list (keepInDrawer = false); a user who already arranged groups keeps them untouched.
-        if (m3.glass && looks.raw("minipadLibrary") == null && repo.apps.isNotEmpty()) {
-            val groups = store.groups()
-            if (canAutoCreateLibrary(groups)) {
-                looks["minipadLibrary"] = "on"
-                val (out, made, added) = smartGroups(groups, smartCategories(), keepInDrawer = false)
-                if (made > 0 || added > 0) saveGroups(out)
-                store.putStrings(MINIPAD_LIBRARY_KNOWN, repo.apps.keys)
-            } else looks["minipadLibrary"] = "kept" // the user's own folders/tabs stay theirs
-        }
-        // App Library new-app handling: after the first pass, only apps not yet seen are filed into existing smart
-        // folders; a removed app stays out and a deleted folder is never recreated.
-        if (m3.glass && looks.raw("minipadLibrary") == "on" && repo.apps.isNotEmpty()) {
-            val installed = repo.apps.keys
-            if (!store.data.contains(MINIPAD_LIBRARY_KNOWN)) {
-                store.putStrings(MINIPAD_LIBRARY_KNOWN, installed)
-            } else {
-                val known = store.strings(MINIPAD_LIBRARY_KNOWN)
-                if (!installed.all { it in known }) {
-                    val (out, _, added) =
-                        smartGroupsForNewApps(store.groups(), smartCategories(), known, installed).first
-                    if (added > 0) saveGroups(out)
-                    store.putStrings(MINIPAD_LIBRARY_KNOWN, known + installed)
-                }
             }
         }
         editLayout(redraw = false, automatic = true) { next }
@@ -1201,9 +1128,11 @@ class MainActivity : VulcanActivity() {
                     )
                     .apply { setLayerInset(1, wellInset, wellInset, wellInset, wellInset) }
         } else if (bg == DockBg.GLASS) {
-            val system = looks.str("dockColor") == "system"
-            val c = if (system) 0xFFFFFF else looks.color("dockColor") and 0xFFFFFF
-            target.background = GlassCapsuleDrawable(system, m3.dark, c, 32 * dp, maxOf(1f, dp / 2))
+            // Static liquid glass: translucent vertical tint, top sheen and bright rim; the compact MiniPad dock is
+            // lighter so the Lagoon backdrop shows through, and a custom dock colour tints the same face.
+            val c = if (looks.str("dockColor") == "system") 0xFFFFFF else looks.color("dockColor") and 0xFFFFFF
+            val tint = if (looks.str("dockColor") == "system") null else c
+            target.background = glassFace(32 * dp, m3.dark, tint, fillOpacity = if (compact) 0.48f else 0.72f)
             if (viewBlur) target.semBlur((24 * dp).toInt(), c or 0x33000000, 32 * dp)
         } else if (bg != DockBg.NONE)
             target.background =
@@ -1583,6 +1512,7 @@ class MainActivity : VulcanActivity() {
         repo.destroy()
         widgetFlow.undoWidgetIds.clear()
         chrome.cancel()
+        healthWidget.cancel()
         nowAhead.clear()
         if (window.decorView.viewTreeObserver.isAlive)
             window.decorView.viewTreeObserver.removeOnGlobalLayoutListener(coverDockListener)
@@ -1644,6 +1574,8 @@ class MainActivity : VulcanActivity() {
             }
         }
         if ((overlay?.view as? NowPanel)?.isClosing == true) closeOverlay(animate = false)
+        if ((overlay?.view as? AnalyticsPanel)?.isClosing == true) closeOverlay(animate = false)
+        if ((overlay?.view as? QuickPanel)?.isClosing == true) closeOverlay(animate = false)
         layoutLock.leftHome(rotating = isChangingConfigurations)
         chrome.leftHome()
         chrome.reconcile(snapAnimations = true)
@@ -1717,12 +1649,14 @@ class MainActivity : VulcanActivity() {
         val firstResume = !coldResumed
         coldResumed = true
         if (!firstResume) (root as? HomeRoot)?.checkDefaultHome()
+        ScreenComfort.sync(this)
         updateLocation()
         if (themeChanged()) rebuild()
         refreshWelcome()
         setClockHidden(true)
         depth.watchWallpaper(true)
         glance.update()
+        healthWidget.onResume()
         if (firstResume) window.decorView.post { if (!isDestroyed) (root as? HomeRoot)?.checkDefaultHome() }
         // PinActivity may have added an item while we were in the background or recreating; skip only when the stored
         // layout revision hasn't changed since we last loaded or saved it.
@@ -1734,6 +1668,10 @@ class MainActivity : VulcanActivity() {
         }
         // Calendar, media and the apps' launch counts may have changed while away; not while the page is open.
         if (overlay?.kind != OverlayKind.NOW) nowAhead.prepare()
+        // Returning from Android's Usage access screen (or any app) recalculates Screen Time locally.
+        if (overlay?.kind == OverlayKind.ANALYTICS) (overlay?.view as? AnalyticsPanel)?.refresh()
+        // Returning from notification access or a system panel refreshes Quick Controls' live controls.
+        if (overlay?.kind == OverlayKind.QUICK) (overlay?.view as? QuickPanel)?.refresh()
         chrome.reconcile(snapAnimations = true)
         depth.applySystemBarAppearance(force = true)
         // Every resume, not only the first: a restyle or memory pressure may have emptied the cache since. Last, so a
@@ -2272,6 +2210,7 @@ class MainActivity : VulcanActivity() {
         for (item in pending) mountItem(item, home, dockStyle, badge)
         badges.update()
         glance.update()
+        healthWidget.sync()
         folderFx.settle()
     }
 
@@ -2320,6 +2259,7 @@ class MainActivity : VulcanActivity() {
         )
         badges.update()
         glance.update()
+        healthWidget.sync()
         folderFx.settle()
         refreshOverlay()
         chrome.reconcile()
@@ -2391,6 +2331,7 @@ class MainActivity : VulcanActivity() {
             return if (item.children.isEmpty()) widgetFlow.widgetView(item) else widgetFlow.stackView(item)
         if (item.isWidgetSlot) return widgetFlow.widgetSlotView(item)
         if (item.isClock) return clockView()
+        if (item.isHealth) return healthWidget.view()
         val (label, icon) = resolve(item) ?: return null
         val key =
             if (item.folder) item.children.joinToString("|") { repo.badgeKey(it.pkg, it.user) }

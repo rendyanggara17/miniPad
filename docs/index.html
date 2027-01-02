@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vulcan Launcher — Open-Source Android Launcher (0.8 MB, No Ads)</title>
-<meta name="description" content="Free open-source Android launcher in 0.8 MB with zero internet permission. Grids, gestures, icon packs, widgets, smart search &amp; Nova backup import.">
+<title>Vulcan/MiniPad Launcher — Open-Source Android Launcher (0.8 MB, No Ads)</title>
+<meta name="description" content="Free open-source Android launcher in 0.8 MB, local-first: no ads or trackers, with opt-in local Wi-Fi Screen share (INTERNET) and local Screen Time (optional Usage access). Grids, gestures, icon packs, widgets, smart search &amp; Nova backup import.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://vulcanlauncher.dev/">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 <link rel="alternate" type="application/atom+xml" title="Vulcan Releases" href="feed.xml">
 <meta property="og:site_name" content="Vulcan Launcher">
-<meta property="og:title" content="Vulcan Launcher — Open-Source Android Launcher (0.8 MB, No Ads)">
-<meta property="og:description" content="0.8 MB APK, zero third-party libraries, zero network permissions, and Nova backup import.">
+<meta property="og:title" content="Vulcan/MiniPad Launcher — Open-Source Android Launcher (0.8 MB, No Ads)">
+<meta property="og:description" content="0.8 MB APK, zero third-party libraries, local-first with opt-in local Wi-Fi Screen share, optional local Screen Time, and Nova backup import.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vulcanlauncher.dev/">
 <meta property="og:image" content="https://vulcanlauncher.dev/og-card.png">
@@ -20,8 +20,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Vulcan Launcher: a full Android launcher under 1 MB, showing Fresh install, Appliance, and AMOLED looks alongside key stats">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Vulcan Launcher — Open-Source Android Launcher (0.8 MB, No Ads)">
-<meta name="twitter:description" content="0.8 MB APK, zero third-party libraries, zero network permissions, and Nova backup import.">
+<meta name="twitter:title" content="Vulcan/MiniPad Launcher — Open-Source Android Launcher (0.8 MB, No Ads)">
+<meta name="twitter:description" content="0.8 MB APK, zero third-party libraries, local-first with opt-in local Wi-Fi Screen share, optional local Screen Time, and Nova backup import.">
 <meta name="twitter:image" content="https://vulcanlauncher.dev/og-card.png">
 <meta name="twitter:image:alt" content="Vulcan Launcher: a full Android launcher under 1 MB, showing Fresh install, Appliance, and AMOLED looks alongside key stats">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -56,7 +56,7 @@
       "url": "https://vulcanlauncher.dev/",
       "name": "Vulcan Launcher",
       "alternateName": "Vulcan",
-      "description": "Free open-source Android launcher in 0.8 MB with zero third-party libraries and no internet permission.",
+      "description": "Free open-source Android launcher in 0.8 MB with zero third-party libraries, local-first, and INTERNET only for opt-in local Wi-Fi Screen share in MiniPad.",
       "inLanguage": "en",
       "publisher": { "@id": "https://vulcanlauncher.dev/#organization" }
     },
@@ -75,7 +75,7 @@
       "name": "Vulcan Launcher",
       "alternateName": "Vulcan",
       "url": "https://vulcanlauncher.dev/",
-      "description": "A full-featured open-source Android home screen in 0.8 MB with grids up to 12x12, gestures, icon packs, stacked widgets, smart search, and backup import from Nova, Lawnchair, and Octopi. Zero third-party runtime libraries and no INTERNET permission.",
+      "description": "A full-featured open-source Android home screen in 0.8 MB with grids up to 12x12, gestures, icon packs, stacked widgets, smart search, and backup import from Nova, Lawnchair, and Octopi. Zero third-party runtime libraries; upstream has no INTERNET permission, while the MiniPad fork uses it only for opt-in local Wi-Fi Screen share.",
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Android Launcher",
       "operatingSystem": "Android 8.0 or later",
@@ -91,7 +91,7 @@
       "downloadUrl": "https://github.com/krishnanunnir/vulcan-launcher/releases/latest/download/vulcan-launcher.apk",
       "installUrl": "https://f-droid.org/packages/dev.vulcanlauncher/",
       "softwareHelp": "https://vulcanlauncher.dev/guide",
-      "permissions": "No INTERNET permission; optional notification, contacts, calendar, approximate location, and accessibility permissions stay off until enabled",
+      "permissions": "Upstream has no INTERNET permission; the MiniPad fork adds INTERNET, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION, and POST_NOTIFICATIONS only for opt-in local Wi-Fi Screen share, plus the optional PACKAGE_USAGE_STATS special app-op only for local Screen Time, and the optional SYSTEM_ALERT_WINDOW special access with the existing one-time WRITE_SECURE_SETTINGS grant for Screen comfort/Ebook in Quick Controls. Optional notification, contacts, calendar, approximate location, and accessibility permissions stay off until enabled",
       "screenshot": [
         "https://vulcanlauncher.dev/screenshots/home.jpg",
         "https://vulcanlauncher.dev/screenshots/drawer.jpg",
@@ -105,7 +105,7 @@
         "One- and two-finger gestures plus per-icon swipe-up actions",
         "Icon packs, Material You themed icons, custom shapes, notification badges, and scheduled night mode",
         "Backup import from Nova Launcher, Lawnchair, and Octopi",
-        "Zero INTERNET permission, zero ads, zero trackers, and zero third-party runtime libraries"
+        "Zero ads, zero trackers, zero third-party runtime libraries; opt-in local Wi-Fi Screen share is the only network feature in MiniPad"
       ],
       "author": {
         "@type": "Person",
@@ -120,10 +120,10 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Does Vulcan really have no internet permission?",
+          "name": "Does Vulcan have internet access?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Vulcan does not declare android.permission.INTERNET in its manifest, so Android blocks the app from opening network connections. Anyone can verify this on any release APK with aapt2 dump permissions. See the full permissions audit."
+            "text": "Upstream Vulcan does not declare android.permission.INTERNET in its manifest, so Android blocks it from opening network connections. The MiniPad fork declares it only for the opt-in local Wi-Fi Screen share session, which runs only on your local network after explicit Start and screen-capture consent. Anyone can verify this on any release APK with aapt2 dump permissions. See the full permissions audit."
           }
         },
         {
@@ -406,8 +406,8 @@
   <section id="privacy" class="well">
     <div class="wrap privacy">
       <div>
-        <h2>Nothing it does can leave your phone.</h2>
-        <p class="intro">Vulcan doesn't ask Android for internet access, so it has no way to send anything anywhere. There are no ads, analytics or crash reports. That's in the app's permission list, where anyone can check it.</p>
+        <h2>Local-first, with nothing sent to us.</h2>
+        <p class="intro">Upstream Vulcan doesn't ask Android for internet access. MiniPad's only network feature is opt-in local Wi-Fi Screen share, which talks directly to a browser on your own network and sends nothing to us. MiniPad's optional local Screen Time uses Android's Usage access app-op to total foreground time on-device only while its panel is open; nothing is stored or sent. Optional Quick Controls Screen comfort dims/warms the display with touch-through launcher-process-local overlay windows behind Android's Display over other apps access (off until allowed), and Ebook greyscale uses the one-time ADB WRITE_SECURE_SETTINGS grant to switch Android's hardware monochrome color correction on explicit tap. There are no ads, remote analytics or crash reports. That's in the app's permission list, where anyone can check it.</p>
         <p><a class="more-link" href="permissions">See every Android permission Vulcan uses →</a></p>
       </div>
       <div class="panel">
@@ -486,8 +486,8 @@
       <p class="intro">Plain answers about permissions, switching from Nova and updates.</p>
       <div class="faq">
         <details open>
-          <summary>Does Vulcan really have no internet permission?</summary>
-          <p>Yes. Vulcan does not declare <code>android.permission.INTERNET</code> in its manifest, so Android blocks the app from opening network connections. Anyone can verify this on any release APK with <code>aapt2 dump permissions</code>. See the <a href="permissions">full permissions audit</a>.</p>
+          <summary>Does Vulcan have internet access?</summary>
+          <p>Upstream Vulcan does not declare <code>android.permission.INTERNET</code> in its manifest, so Android blocks it from opening network connections. The MiniPad fork declares it only for the opt-in local Wi-Fi <strong>Screen share</strong> session, which starts after you tap Start and approve Android's screen-capture prompt and runs only on your local network. Local <strong>Screen Time</strong> is also opt-in: it reads Android's local usage events only while its panel is open, behind the optional <code>PACKAGE_USAGE_STATS</code> special app-op (off until you enable Usage access), and stores or sends nothing. Quick Controls <strong>Screen comfort</strong> is opt-in too: touch-through dim/warm overlay windows stay only while the launcher process is alive, behind the optional <code>SYSTEM_ALERT_WINDOW</code> special access (off until you allow Display over other apps, with no service, notification, polling, sensor, or screen reading); its <strong>Ebook greyscale</strong> preset additionally needs the one-time ADB <code>WRITE_SECURE_SETTINGS</code> grant to switch Android's global hardware monochrome color correction. Anyone can verify this on any release APK with <code>aapt2 dump permissions</code>. See the <a href="permissions">full permissions audit</a>.</p>
         </details>
         <details>
           <summary>Can I import my Nova Launcher, Lawnchair, or Octopi setup?</summary>
@@ -524,7 +524,7 @@
     <div class="footer-grid">
       <div class="footer-col">
         <h3>Vulcan</h3>
-        <p style="margin:0;max-width:34ch;">Open-source Android home screen under 1&nbsp;MB. Zero third-party libraries, zero network permissions, MIT license.</p>
+        <p style="margin:0;max-width:34ch;">Open-source Android home screen under 1&nbsp;MB. Zero third-party libraries, local-first, MIT license.</p>
       </div>
       <div class="footer-col">
         <h3>Nova &amp; Guides</h3>

@@ -2,7 +2,7 @@
 <resources>
     <string name="a11y_menu">Меню</string>
     <string name="about">О программе</string>
-    <string name="about_text">Лаунчер не имеет доступа к сети: нет рекламы, аналитики и отслеживания. Всё остаётся на вашем устройстве.</string>
+    <string name="about_text">Локальный главный экран: без рекламы, аналитики и отслеживания. Демонстрация экрана включается по желанию и работает только в локальной сети Wi‑Fi; всё остальное остаётся на этом устройстве.</string>
     <string name="accent_amoled">Чёрный AMOLED (цвета обоев на чёрном)</string>
     <string name="accent_appliance">Appliance (тёплый серый, сигнальный оранжевый)</string>
     <string name="accessibility_title">Включите службу специальных возможностей</string>
@@ -493,7 +493,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="restore_auto_confirm">Заменить макет и настройки автоматической копией от %1$s?</string>
     <string name="restore">Восстановить</string>
     <string name="import_launcher_backup">Импорт из другого лаунчера</string>
-    <string name="perm_intro">Vulcan никогда не подключается к интернету. Эти разрешения расширяют его возможности, но каждое начинает действовать только после того, как вы предоставите его в настройках Android.</string>
+    <string name="perm_intro">Эти разрешения расширяют возможности MiniPad, но каждое начинает действовать только после того, как вы предоставите его в настройках Android. Демонстрация экрана работает только в вашей локальной сети Wi‑Fi и запускается только по вашей команде.</string>
     <string name="perm_count">Разрешено: %1$d из %2$d</string>
     <string name="perm_notifications">Доступ к уведомлениям</string>
     <string name="perm_notifications_info">Значки и уведомления в меню долгого нажатия</string>
@@ -677,7 +677,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="review_row_widgets">Виджеты</string>
     <plurals name="review_columns"><item quantity="one">%1$d столбец</item><item quantity="few">%1$d столбца</item><item quantity="many">%1$d столбцов</item><item quantity="other">%1$d столбца</item></plurals>
     <plurals name="review_items_count"><item quantity="one">%1$d элемент</item><item quantity="few">%1$d элемента</item><item quantity="many">%1$d элементов</item><item quantity="other">%1$d элемента</item></plurals>
-    <string name="welcome_tagline">Главный экран без доступа к интернету. Всё, что он делает, остаётся на вашем телефоне.</string>
+    <string name="welcome_tagline">Локальный главный экран. Без рекламы и отслеживания; демонстрация экрана по желанию работает только в локальной сети Wi‑Fi. Ничего другого не покидает ваш телефон.</string>
     <string name="welcome_begin">Начать</string>
     <string name="welcome_fresh">Начать с нуля</string>
     <string name="welcome_import">Импорт из другого лаунчера</string>
@@ -826,7 +826,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="tab_private_fixed">Всегда после вкладки «Все приложения»</string>
     <string name="work_paused">Рабочий профиль приостановлен</string>
     <string name="work_resumed">Рабочий профиль включён</string>
-    <string name="glanceStyle_theme">Крупный формат в темах Appliance и MiniPad Glass, в остальных — только дата</string>
+    <string name="glanceStyle_theme">Крупный формат в теме Appliance, в остальных — только дата</string>
     <plurals name="restore_missing">
         <item quantity="one">Пропущен %1$d значок: его приложение не установлено. Восстановите копию ещё раз, когда оно будет установлено.</item>
         <item quantity="few">Пропущено %1$d значка: их приложения не установлены. Восстановите копию ещё раз, когда они будут установлены.</item>

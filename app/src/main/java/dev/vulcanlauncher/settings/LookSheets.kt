@@ -33,11 +33,14 @@ import dev.vulcanlauncher.applyChoice
 import dev.vulcanlauncher.icons.CORNER_STYLES
 import dev.vulcanlauncher.icons.IconPack
 import dev.vulcanlauncher.icons.SHAPES
+import dev.vulcanlauncher.icons.Symbol
+import dev.vulcanlauncher.icons.SymbolStyle
 import dev.vulcanlauncher.icons.customCorners
 import dev.vulcanlauncher.icons.customShape
 import dev.vulcanlauncher.icons.iconPacks
 import dev.vulcanlauncher.icons.loadIconPack
 import dev.vulcanlauncher.icons.shapePath
+import dev.vulcanlauncher.icons.symbolStyleOf
 import dev.vulcanlauncher.model.App
 import dev.vulcanlauncher.model.Choice
 import dev.vulcanlauncher.model.LOOK
@@ -724,6 +727,57 @@ fun SettingsActivity.iconPackPage(list: LinearLayout) {
                 }
             }
         }
+    }
+}
+
+// ---- MiniPad symbol style (iconStyle) ----
+
+private val SYMBOL_STYLE_INFO =
+    mapOf(
+        "outline" to R.string.iconStyle_outline_info,
+        "bold" to R.string.iconStyle_bold_info,
+    )
+
+private fun SettingsActivity.symbolStylePreview(style: SymbolStyle, tint: Int): Drawable =
+    canvasDrawable(44f, 28f) { canvas, w, h ->
+        val names = listOf("apps", "controls")
+        val side = (h * 0.58f).roundToInt().coerceAtLeast(1)
+        val cy = h * 0.5f
+        names.forEachIndexed { i, name ->
+            val sym = Symbol(name, tint, 0, style)
+            val cx = w * (0.27f + 0.46f * i)
+            val l = (cx - side / 2f).roundToInt()
+            val t = (cy - side / 2f).roundToInt()
+            sym.setBounds(l, t, l + side, t + side)
+            sym.draw(canvas)
+        }
+    }
+
+internal fun SettingsActivity.lookIconStyleRow(): View {
+    val c = choiceOf("iconStyle")!!
+    val cur = looks.str("iconStyle")
+    return thumbRow(
+        getString(c.title),
+        lookChoiceLabel(c, cur),
+        symbolStylePreview(symbolStyleOf(cur), m3.onSurface),
+    ) {
+        var dlg: AlertDialog? = null
+        val chosen = c.values.indexOf(cur).coerceAtLeast(0)
+        val items =
+            c.values.mapIndexed { i, v ->
+                VisualRadioItem(
+                    title = choiceName(c, i),
+                    summary = SYMBOL_STYLE_INFO[v]?.let(::getString),
+                    drawable = symbolStylePreview(symbolStyleOf(v), if (i == chosen) m3.signal else m3.onSurface),
+                )
+            }
+        val list =
+            visualRadioList(items, chosen) { i ->
+                applyChoice(c, c.values[i])
+                dlg?.dismiss()
+                changed(c.reload)
+            }
+        dlg = compositeSheet(c.title, list, staged = false)
     }
 }
 

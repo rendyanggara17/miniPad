@@ -1525,12 +1525,16 @@ class Icons(private val context: Context, private val looks: Looks) {
      */
     fun action(bg: Int, fg: Int, symbol: String): Drawable {
         val colors = themeColors ?: (bg to fg)
-        val key = "action:${colors.first}:${colors.second}:$symbol"
+        val style = symbolStyleOf(looks.str("iconStyle"))
+        val key = "action:${colors.first}:${colors.second}:$symbol:${style.key}"
         builtIcons.get(key)?.let {
             return it
         }
         val adaptive =
-            AdaptiveIconDrawable(ColorDrawable(colors.first), InsetDrawable(Symbol(symbol, colors.second, 0), 1f / 3f))
+            AdaptiveIconDrawable(
+                ColorDrawable(colors.first),
+                InsetDrawable(Symbol(symbol, colors.second, 0, style), 1f / 3f),
+            )
         return drawn(adaptive).also { builtIcons.put(key, it) }
     }
 

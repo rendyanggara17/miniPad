@@ -154,6 +154,27 @@ class ThemeTest {
     }
 
     @Test
+    fun glassFacesAdaptByThemeAndOpacity() {
+        fun alpha(c: Int) = c ushr 24 and 0xFF
+        val light = glassColors(false)
+        val dark = glassColors(true)
+        assertTrue(alpha(light.top) > alpha(light.mid) && alpha(light.mid) > alpha(light.bottom))
+        assertTrue(alpha(dark.top) > alpha(dark.mid) && alpha(dark.mid) > alpha(dark.bottom))
+        assertTrue(alpha(light.top) in 1..254 && alpha(dark.top) in 1..254)
+        assertTrue(alpha(light.rimTop) > alpha(light.rimBottom))
+        assertTrue(alpha(dark.rimTop) >= alpha(dark.rimBottom))
+        assertTrue(luminance(light.top and 0xFFFFFF) > luminance(dark.top and 0xFFFFFF))
+        val clear = glassColors(false, fillOpacity = 0f)
+        assertEquals(0, alpha(clear.top))
+        assertEquals(0, alpha(clear.mid))
+        assertEquals(0, alpha(clear.bottom))
+        assertEquals(alpha(light.rimTop), alpha(clear.rimTop))
+        val tinted = glassColors(false, 0xFFFF0000.toInt())
+        assertTrue((tinted.top and 0xFF) < (light.top and 0xFF))
+        assertTrue((tinted.top shr 16 and 0xFF) > (tinted.top and 0xFF))
+    }
+
+    @Test
     fun softInkByContrast() {
         // Mid grey: luminance 0.22 reads as dark, but black text has more contrast on it (5.3:1 against 3.9:1). The
         // folder window and the colour sheet both take the contrast rule (d870fd3), not a luminance cut at 0.5.

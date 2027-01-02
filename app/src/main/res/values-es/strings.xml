@@ -44,7 +44,7 @@
     <string name="set_glanceStyle">Estilo del reloj</string>
     <string name="glanceStyle_clock">Reloj grande y fecha</string>
     <string name="glanceStyle_date">Solo la fecha</string>
-    <string name="glanceStyle_theme">Grande con Appliance y MiniPad Glass; solo la fecha con los demás</string>
+    <string name="glanceStyle_theme">Grande con el tema Appliance; solo la fecha con los demás</string>
     <string name="clock">Reloj</string>
 
     <string name="set_lockLayout">Bloquear diseño</string>
@@ -389,7 +389,7 @@
     <string name="persona_card_footer">Una persona detrás de tu pantalla de inicio.</string>
     <string name="persona_card_description">%1$s, %2$s. %3$s</string>
     <string name="version">Versión %1$s</string>
-    <string name="about_text">Una pantalla de inicio sin acceso a la red: sin anuncios, análisis ni seguimiento. Todo se queda en este dispositivo.</string>
+    <string name="about_text">Una pantalla de inicio local: sin anuncios, análisis ni seguimiento. Compartir pantalla es opcional y se queda en tu Wi-Fi local; todo lo demás permanece en este dispositivo.</string>
     <string name="settings_search">Buscar ajustes</string>
     <string name="settings_no_match">No hay ajustes que coincidan</string>
     <string name="dock_shadow_no_bg">No se usa si el dock no tiene fondo</string>
@@ -662,7 +662,7 @@
         <item quantity="many">¿Aplicar %1$d ajustes de este enlace? Los elementos de tu pantalla de inicio se conservan, aunque los cambios en la cuadrícula pueden moverlos.</item>
     </plurals>
     <string name="import_launcher_backup">Importar desde otro launcher</string>
-    <string name="perm_intro">Vulcan nunca se conecta a internet. Estos permisos le permiten hacer más cosas, y cada uno solo funciona después de que lo concedas en los ajustes de Android.</string>
+    <string name="perm_intro">Estos permisos permiten que MiniPad haga más, y cada uno funciona solo después de que los concedas en los ajustes de Android. Compartir pantalla se queda en tu Wi-Fi local y solo se ejecuta cuando lo inicias.</string>
     <string name="perm_count">%1$d de %2$d permitidos</string>
     <string name="perm_notifications">Acceso a las notificaciones</string>
     <string name="perm_notifications_info">Insignias y notificaciones en el menú al mantener pulsado</string>
@@ -685,7 +685,7 @@
         <item quantity="many">%1$d widgets</item>
     </plurals>
     <!-- First run -->
-    <string name="welcome_tagline">Una pantalla de inicio sin acceso a internet. Nada de lo que hace puede salir de tu teléfono.</string>
+    <string name="welcome_tagline">Una pantalla de inicio local. Sin anuncios ni seguimiento; la opción de compartir pantalla se queda en tu Wi-Fi local. Nada más sale de tu teléfono.</string>
     <string name="welcome_begin">Empezar</string>
     <string name="welcome_home_title">Conviértelo en tu inicio</string>
     <string name="welcome_home_body">Vulcan se abre cuando pulsas Inicio. Puedes volver a cambiarlo cuando quieras en los ajustes de Android.</string>

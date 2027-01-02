@@ -533,8 +533,8 @@ val LOOKS =
             listOf(R.string.orientation_portrait, R.string.orientation_auto, R.string.orientation_landscape),
         ),
         onOff(DOCK_GROUP, "dock", R.string.set_dock, true),
-        // iPadOS-like seven dock columns is the MiniPad Glass default; the downstream PRE_NOVA_DEFAULTS migration
-        // no longer needs to rewrite an old value to this one.
+        // MiniPad: seven dock columns by default, inspired by the iPadOS dock. Existing installs without a stored
+        // value keep the four columns they had (see defaultsDock7 in adoptDefaults).
         Choice(DOCK_GROUP, "dockCols", R.string.set_dockCols, "7", range(2, 9)),
         Choice(DOCK_GROUP, "dockPages", R.string.set_dockPages, "1", range(1, 5)),
         sizes(DOCK_GROUP, "dockIconSize", R.string.set_dockIconSize, "home", home = true),
@@ -794,6 +794,15 @@ val LOOKS =
             shown = listOf("") + range(1, 6),
         ),
         Choice(LOOK, "shape", R.string.set_shape, "squircle", SHAPES, SHAPE_NAMES),
+        // MiniPad's own UI symbol set, drawn in icons/Symbols.kt: Outline (original) or Bold. Not an app icon pack.
+        Choice(
+            LOOK,
+            "iconStyle",
+            R.string.set_iconStyle,
+            "outline",
+            listOf("outline", "bold"),
+            listOf(R.string.iconStyle_outline, R.string.iconStyle_bold),
+        ),
         Choice(
             LOOK,
             "reshape",
@@ -1010,6 +1019,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_layout_appearance to
                     listOf(
                         "dock",
+                        "@dockApps",
                         "dockCols+dockPages+dockIconSize+dockLabels+dockPadding",
                         "dockBg+dockColor+dockAlpha+dockShadow",
                         "dockBehindNav",
@@ -1061,7 +1071,11 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
         LOOK to
             listOf(
                 R.string.sec_icons to
-                    listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
+                    listOf(
+                        "iconPack+themedIcons+autogen",
+                        "shape+reshape+normalize+iconShadow+legacyIcons",
+                        "iconStyle",
+                    ),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "wiggle", "blur"),
                 R.string.sec_popups to
@@ -1116,6 +1130,13 @@ val PRE_NOVA_DEFAULTS =
         "drawerStyle" to "housing",
     )
 
+/**
+ * The dock width [Looks.adoptDefaults] pins for an existing install that never stored one, or null to leave the new
+ * seven-icon default in place. [migrated] is whether the `defaultsDock7` marker was already present.
+ */
+internal fun dockColsAdoption(upgrade: Boolean, stored: String?, migrated: Boolean): String? =
+    if (!migrated && upgrade && stored == null) "4" else null
+
 /** Settings in their own SharedPreferences. Changing one rebuilds home (MainActivity.rebuild). */
 class Looks(context: Context) {
     /** Where the page settings live since layout version 3 ([Store.adoptPages]). */
@@ -1133,7 +1154,10 @@ class Looks(context: Context) {
      * with, so its layout doesn't change under it. Runs once.
      */
     fun adoptDefaults(upgrade: Boolean) {
-        if (listOf("defaults", "defaults032", "defaults0362", "defaults0362Dock", "colors0362").all(prefs::contains))
+        if (
+            listOf("defaults", "defaults032", "defaults0362", "defaults0362Dock", "colors0362", "defaultsDock7")
+                .all(prefs::contains)
+        )
             return
         val e = prefs.edit()
         if (!prefs.contains("defaults")) {
@@ -1159,6 +1183,14 @@ class Looks(context: Context) {
         if (!prefs.contains("defaults0362Dock")) {
             e.putString("defaults0362Dock", "on")
             if (upgrade && !prefs.contains("dockIconSize")) e.putString("dockIconSize", "64")
+        }
+        // MiniPad: the default dock grew from four to seven icons. Existing installs keep the four columns they had
+        // unless they already stored a choice; fresh installs and resets use the new default.
+        if (!prefs.contains("defaultsDock7")) {
+            e.putString("defaultsDock7", "on")
+            dockColsAdoption(upgrade, prefs.getString("dockCols", null), migrated = false)?.let {
+                e.putString("dockCols", it)
+            }
         }
         // 0.36.2: custom colours come in a light and a dark set; the one set from before is both. Also runs after
         // restoring a backup from before, which lacks the marker.

@@ -20,12 +20,16 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import dev.vulcanlauncher.R
 import dev.vulcanlauncher.SettingsActivity
 import dev.vulcanlauncher.applyChoice
+import dev.vulcanlauncher.home.DockApp
+import dev.vulcanlauncher.home.dockAppItems
 import dev.vulcanlauncher.home.granted
+import dev.vulcanlauncher.home.planDockApps
 import dev.vulcanlauncher.icons.IconStyle
 import dev.vulcanlauncher.icons.IconView
 import dev.vulcanlauncher.icons.shapePath
@@ -48,10 +52,15 @@ import dev.vulcanlauncher.model.paddingOf
 import dev.vulcanlauncher.model.searchIconsOf
 import dev.vulcanlauncher.model.searchIconsValue
 import dev.vulcanlauncher.model.togglesDock
+import dev.vulcanlauncher.settingsBadge
+import dev.vulcanlauncher.settingsColor
 import dev.vulcanlauncher.ui.SIGNAL
+import dev.vulcanlauncher.ui.Toggle
 import dev.vulcanlauncher.ui.blend
+import dev.vulcanlauncher.ui.listItem
 import dev.vulcanlauncher.ui.onColor
 import dev.vulcanlauncher.ui.pressable
+import dev.vulcanlauncher.ui.readAsSwitch
 import dev.vulcanlauncher.ui.symbol
 import dev.vulcanlauncher.ui.text
 import dev.vulcanlauncher.ui.tick
@@ -2468,6 +2477,131 @@ private fun SettingsActivity.drawDockBar(
 
 // ---- 12. Dock: Icons & padding ----
 
+/**
+ * Runs [then] only when home's layout is editable. If `lockLayout` is on, Settings shows its own unlock sheet (home's
+ * lock sheet is bound to home's window) and unlocks through [dev.vulcanlauncher.home.LayoutLock.unlock], keeping the
+ * automatic-relock choice.
+ */
+fun SettingsActivity.ensureLayoutUnlocked(then: () -> Unit) {
+    val h = home
+    if (!h.layoutLock.locked) {
+        then()
+        return
+    }
+    var relock = true
+    val toggle = Toggle(this, true)
+    val pad = (24 * dp).roundToInt()
+    val content =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(
+                ImageView(this@ensureLayoutUnlocked).apply {
+                    setImageDrawable(symbol("lock", m3.onSurfaceVariant, 36f))
+                },
+                LinearLayout.LayoutParams(-2, -2).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    bottomMargin = pad / 2
+                },
+            )
+            addView(
+                text(getString(R.string.lock_sheet_info), 14f, m3.onSurfaceVariant).apply {
+                    setPadding(pad, 0, pad, pad / 3)
+                },
+            )
+            addView(
+                listItem(
+                        null,
+                        getString(R.string.lock_relock),
+                        getString(R.string.lock_relock_info),
+                        trailing = toggle,
+                    ) {
+                        toggle.checked = !toggle.checked
+                        toggle.tick()
+                        relock = toggle.checked
+                    }
+                    .apply {
+                        readAsSwitch(toggle)
+                        setPadding(pad, paddingTop, pad, paddingBottom)
+                    },
+            )
+        }
+    sheet()
+        .setTitle(R.string.layout_locked)
+        .setView(content)
+        .setNegativeButton(R.string.cancel, null)
+        .setPositiveButton(R.string.unlock) { _, _ ->
+            h.layoutLock.unlock(relock)
+            toast(R.string.layout_unlocked)
+            then()
+        }
+        .show()
+}
+
+/** Dock › Dock apps: the app icons on the dock pages, ticked and ordered like the favorites picker. */
+fun SettingsActivity.dockAppsRow(): View {
+    val enabled = looks.dockOn
+    val dock = dockAppItems(home.items)
+    val names = dock.map { item -> home.repo.app(item)?.let { home.repo.label(it) } ?: item.label }
+    val summary =
+        when {
+            !enabled -> getString(R.string.dock_off_unused)
+            names.isEmpty() -> getString(R.string.dock_apps_none)
+            names.size <= 3 -> names.joinToString()
+            else -> getString(R.string.names_and_more, names.take(3).joinToString(), names.size - 3)
+        }
+    return listItem(
+            settingsBadge("dock", settingsColor("dock")),
+            getString(R.string.set_dockApps),
+            summary,
+            badge = true,
+            onClick =
+                if (enabled) {
+                    {
+                        ensureLayoutUnlocked {
+                            pickDockApps()
+                        }
+                    }
+                } else null,
+        )
+        .apply { tag = "dockApps" }
+}
+
+private fun SettingsActivity.pickDockApps() {
+    val h = home
+    val existing = dockAppItems(h.items).map { it.appKey }.distinct()
+    val cap = looks.dockCols * looks.dockPages
+    // A second picker or arranger sheet takes over from this one; without a layout lock no extra step is needed.
+    appSwitches(getString(R.string.set_dockApps), existing, max = cap) { chosen ->
+        val chosenSet = chosen.toSet()
+        val keep = existing.filter { it in chosenSet } + chosen.filter { it !in existing }
+        val limited =
+            if (keep.size > cap) {
+                toast(R.string.dock_apps_cap, cap)
+                keep.take(cap)
+            } else keep
+        val known = limited.filter { h.repo.app(it) != null }
+        val missing = limited.filter { h.repo.app(it) == null }
+
+        fun save(order: List<String>) {
+            val full = order + missing.filter { it !in order }
+            // Every installed app, not just [full]: dock apps outside this picker (locked Private Space) stay put,
+            // while
+            // unchosen installed apps in the dock are removed rather than mistaken for unresolved ones.
+            val installed = h.repo.apps.values.associate { a -> a.key to DockApp(a.key, a.pkg, a.cls, a.serial) }
+            h.editLayout(redraw = false) { l ->
+                h.fit(l.copy(items = planDockApps(l.items, full, installed, looks.dockCols, looks.dockPages)))
+            }
+            h.stale = true
+            refresh()
+        }
+        if (known.size > 1) {
+            arrangeApps(getString(R.string.set_dockApps), known, columns = looks.dockCols, pageRows = 1) { order ->
+                save(order + missing.filter { it !in order })
+            }
+        } else save(known + missing)
+    }
+}
+
 private fun SettingsActivity.dockLabelName(c: Choice, v: String) =
     when (v) {
         "off" -> getString(R.string.off)
@@ -2848,20 +2982,26 @@ fun SettingsActivity.dockIconsLayoutRow(): View {
                         sheetBody(sheetPreviewStage(preview, wallpaper = true), tabsHolder, deckHolder),
                         staged = true,
                     ) {
-                        applyChoice(colsChoice, dockCols.toString())
-                        applyChoice(pagesChoice, dockPages.toString())
-                        applyChoice(sizeChoice, sizeChoice.values[sizeIdx])
-                        applyChoice(labelsChoice, labelsVal)
-                        applyChoice(padChoice, "${padX}x$padY")
-                        store.data
-                            .edit()
-                            .putInt(
-                                dev.vulcanlauncher.model.DEFAULT_DOCK_PAGE,
-                                defaultDock.coerceIn(0, maxOf(0, dockPages - 1)),
-                            )
-                            .apply()
-                        dev.vulcanlauncher.MainActivity.running?.get()?.takeUnless { it.isDestroyed }?.stale = true
-                        changed()
+                        val applyChanges = {
+                            applyChoice(colsChoice, dockCols.toString())
+                            applyChoice(pagesChoice, dockPages.toString())
+                            applyChoice(sizeChoice, sizeChoice.values[sizeIdx])
+                            applyChoice(labelsChoice, labelsVal)
+                            applyChoice(padChoice, "${padX}x$padY")
+                            store.data
+                                .edit()
+                                .putInt(
+                                    dev.vulcanlauncher.model.DEFAULT_DOCK_PAGE,
+                                    defaultDock.coerceIn(0, maxOf(0, dockPages - 1)),
+                                )
+                                .apply()
+                            dev.vulcanlauncher.MainActivity.running?.get()?.takeUnless { it.isDestroyed }?.stale = true
+                            changed()
+                        }
+                        // Icon size, labels and padding are visual; columns/pages move icons, so a locked layout needs
+                        // Settings' unlock sheet first.
+                        if (dockCols != curCols || dockPages != curPages) ensureLayoutUnlocked(applyChanges)
+                        else applyChanges()
                     }
                 }
             },

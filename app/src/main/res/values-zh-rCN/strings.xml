@@ -44,7 +44,7 @@
     <string name="set_glanceStyle">时钟样式</string>
     <string name="glanceStyle_clock">大时钟和日期</string>
     <string name="glanceStyle_date">仅日期</string>
-    <string name="glanceStyle_theme">Appliance 和 MiniPad Glass 主题显示大时钟，其他主题仅显示日期</string>
+    <string name="glanceStyle_theme">Appliance 主题显示大时钟，其他主题仅显示日期</string>
     <string name="clock">时钟</string>
 
     <string name="set_lockLayout">锁定布局</string>
@@ -412,7 +412,7 @@
     <string name="persona_card_footer">为你的主屏幕贡献力量的人。</string>
     <string name="persona_card_description">%1$s，%2$s。%3$s</string>
     <string name="version">版本 %1$s</string>
-    <string name="about_text">一个没有网络访问权限的主屏幕：无广告、无统计分析、无跟踪。所有内容都留在这台设备上。</string>
+    <string name="about_text">本地化主屏幕：无广告、无统计分析、无跟踪。屏幕共享为可选功能，仅在你的本地 Wi‑Fi 中使用；其余内容都留在这台设备上。</string>
     <string name="settings_search">搜索设置</string>
     <string name="settings_no_match">没有匹配的设置</string>
     <string name="dock_shadow_no_bg">底栏无背景时不生效</string>
@@ -702,7 +702,7 @@
         <item quantity="other">要应用此链接中的 %1$d 项设置吗？主屏幕项目会保留，但网格变更可能会移动它们的位置。</item>
     </plurals>
     <string name="import_launcher_backup">从其他启动器导入</string>
-    <string name="perm_intro">Vulcan 从不联网。以下权限可提供更多功能，且都需要你在 Android 设置中允许后才会生效。</string>
+    <string name="perm_intro">这些权限让 MiniPad 能做更多事，且每项都只有在你于 Android 设置中授权后才会生效。屏幕共享仅在你的本地 Wi‑Fi 中使用，并只会在你启动时运行.</string>
     <string name="perm_count">已允许 %1$d 项，共 %2$d 项</string>
     <string name="perm_notifications">通知使用权</string>
     <string name="perm_notifications_info">用于角标和长按菜单中的通知</string>
@@ -721,7 +721,7 @@
         <item quantity="other">%1$d 个小组件</item>
     </plurals>
     <!-- First run -->
-    <string name="welcome_tagline">一个没有网络访问权限的主屏幕。所有操作均在手机上完成，数据也不会离开手机。</string>
+    <string name="welcome_tagline">本地化主屏幕。无广告或跟踪；可选的屏幕共享仅在你的本地 Wi‑Fi 中使用。其他任何内容都不会离开你的手机。</string>
     <string name="welcome_begin">开始使用</string>
     <string name="welcome_home_title">设为你的主屏幕</string>
     <string name="welcome_home_body">按下主屏幕按钮即可打开 Vulcan。你可以随时在 Android 设置中切换回原来的主屏幕。</string>

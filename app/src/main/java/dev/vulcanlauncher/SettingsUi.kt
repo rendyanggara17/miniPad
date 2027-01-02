@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
@@ -18,7 +19,11 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import dev.vulcanlauncher.analytics.hasUsageAccess
 import dev.vulcanlauncher.drawer.EASE
+import dev.vulcanlauncher.health.HealthWriter
+import dev.vulcanlauncher.health.HuaweiHealthKitWriter
+import dev.vulcanlauncher.health.ZeppHealthSnapshot
 import dev.vulcanlauncher.home.granted
 import dev.vulcanlauncher.home.readForReview
 import dev.vulcanlauncher.home.showImport
@@ -74,6 +79,8 @@ import dev.vulcanlauncher.model.scheduleName
 import dev.vulcanlauncher.settings.COLORS
 import dev.vulcanlauncher.settings.CONTRIBUTORS_PAGE
 import dev.vulcanlauncher.settings.ICON_PACK_PAGE
+import dev.vulcanlauncher.settings.REQ_HEALTH_KIT_HMS
+import dev.vulcanlauncher.settings.REQ_HEALTH_KIT_SIGNIN
 import dev.vulcanlauncher.settings.backupPage
 import dev.vulcanlauncher.settings.badgesPage
 import dev.vulcanlauncher.settings.colorsLink
@@ -81,6 +88,7 @@ import dev.vulcanlauncher.settings.colorsPage
 import dev.vulcanlauncher.settings.confirmRestoreFile
 import dev.vulcanlauncher.settings.contributorsPage
 import dev.vulcanlauncher.settings.dockAfterLaunchRow
+import dev.vulcanlauncher.settings.dockAppsRow
 import dev.vulcanlauncher.settings.dockBackgroundRow
 import dev.vulcanlauncher.settings.dockIconsLayoutRow
 import dev.vulcanlauncher.settings.drawerAnimRow
@@ -97,6 +105,7 @@ import dev.vulcanlauncher.settings.folderWindowRow
 import dev.vulcanlauncher.settings.foldersLink
 import dev.vulcanlauncher.settings.foldersPage
 import dev.vulcanlauncher.settings.gestureActionRow
+import dev.vulcanlauncher.settings.healthPage
 import dev.vulcanlauncher.settings.hideAppsMenu
 import dev.vulcanlauncher.settings.homeDefaultPageRow
 import dev.vulcanlauncher.settings.homeFirstRow
@@ -111,19 +120,25 @@ import dev.vulcanlauncher.settings.homeTransitionRow
 import dev.vulcanlauncher.settings.homeWallpaperScrollRow
 import dev.vulcanlauncher.settings.homeWidgetFrameRow
 import dev.vulcanlauncher.settings.iconPackPage
+import dev.vulcanlauncher.settings.launchScreenCaptureConsent
 import dev.vulcanlauncher.settings.lookAppAnimRow
 import dev.vulcanlauncher.settings.lookIconPackRow
 import dev.vulcanlauncher.settings.lookIconShapeRow
+import dev.vulcanlauncher.settings.lookIconStyleRow
 import dev.vulcanlauncher.settings.lookNightModeRow
 import dev.vulcanlauncher.settings.lookWiggleRow
 import dev.vulcanlauncher.settings.nowPage
+import dev.vulcanlauncher.settings.onHealthKitAuthResult
+import dev.vulcanlauncher.settings.onHmsResolveResult
 import dev.vulcanlauncher.settings.pickTheme
 import dev.vulcanlauncher.settings.popupItemsRow
 import dev.vulcanlauncher.settings.popupStyleRow
+import dev.vulcanlauncher.settings.screenSharePage
 import dev.vulcanlauncher.settings.searchEngineRow
 import dev.vulcanlauncher.settings.sheetToggle
 import dev.vulcanlauncher.settings.tabsLink
 import dev.vulcanlauncher.settings.tabsPage
+import dev.vulcanlauncher.share.ScreenShareService
 import dev.vulcanlauncher.ui.PANEL_RADIUS
 import dev.vulcanlauncher.ui.PANEL_REST
 import dev.vulcanlauncher.ui.Toggle
@@ -160,6 +175,8 @@ internal val CATEGORY_INFO =
 // Launcher pages under settings home, beside the categories.
 const val BACKUP = "Backup"
 const val PERMISSIONS = "Permissions"
+const val SCREEN_SHARE = "ScreenShare"
+const val HEALTH = "Health"
 
 /** Colors sits under Look & feel and Dock under Home screen, as in Nova; Tabs and Folders under App drawer. */
 internal val PARENT =
@@ -227,6 +244,21 @@ class SettingsActivity : VulcanActivity() {
     private var leavingForChild = false
     private var userLeft = false
     internal var pendingBackup: Pair<String, String>? = null
+    internal var pendingShareStart = false
+    private var shareListener: (() -> Unit)? = null
+    /** Memory-only Zepp health read state for Settings → Health (cleared when Settings closes). */
+    internal var healthSnapshot: ZeppHealthSnapshot? = null
+    internal var healthError: String? = null
+    internal var healthLoading = false
+    internal var healthRequested = false
+    internal var healthRequestSeq = 0
+    internal var healthDays = 7
+    /** HUAWEI Health Kit writer and session sync status for Settings → Health. */
+    internal val healthWriter: HealthWriter by lazy { HuaweiHealthKitWriter() }
+    internal var healthSyncing = false
+    internal var healthSyncStatus: String? = null
+    internal var healthSyncError: String? = null
+    internal var healthTodaySteps: String? = null
 
     override fun onCreate(state: android.os.Bundle?) {
         super.onCreate(state)
@@ -285,10 +317,23 @@ class SettingsActivity : VulcanActivity() {
             finish()
             return
         }
-        // Back from the Android page that grants one: show its new state. (Not on the first resume: it was just built.)
+        val listener = { if (!isFinishing && !isDestroyed && page == SCREEN_SHARE) refresh() }
+        shareListener = listener
+        ScreenShareService.listener = listener
+        // Back from the Android page that grants one, or from screen capture consent: show its new state. (Not on the
+        // first resume: it was just built.)
         val searching = panel?.findViewWithTag<EditText>("settingsSearch")?.visibility == View.VISIBLE
-        if ((page == PERMISSIONS || page == BADGES || (page == "" && !searching)) && panel?.isAttachedToWindow == true)
+        if (
+            (page == PERMISSIONS || page == BADGES || page == SCREEN_SHARE || (page == "" && !searching)) &&
+                panel?.isAttachedToWindow == true
+        )
             refresh()
+    }
+
+    override fun onPause() {
+        if (ScreenShareService.listener === shareListener) ScreenShareService.listener = null
+        shareListener = null
+        super.onPause()
     }
 
     override fun startActivity(intent: Intent?, options: android.os.Bundle?) {
@@ -361,6 +406,12 @@ class SettingsActivity : VulcanActivity() {
      */
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == MainActivity.REQ_SHARE_NOTIFICATIONS) {
+            val start = pendingShareStart
+            pendingShareStart = false
+            if (start) launchScreenCaptureConsent()
+            return
+        }
         val perm = permissions.firstOrNull() ?: return
         if (
             grantResults.firstOrNull() != android.content.pm.PackageManager.PERMISSION_DENIED ||
@@ -397,6 +448,21 @@ class SettingsActivity : VulcanActivity() {
             return
         }
         if (shortcutMade(requestCode, resultCode, data)) return
+        if (requestCode == MainActivity.REQ_SCREEN_SHARE) {
+            if (resultCode == RESULT_OK && data != null) {
+                ScreenShareService.start(this, resultCode, data)
+                if (page == SCREEN_SHARE) refresh()
+            } else toast(R.string.share_cancelled)
+            return
+        }
+        if (requestCode == REQ_HEALTH_KIT_SIGNIN) {
+            onHealthKitAuthResult(resultCode, data)
+            return
+        }
+        if (requestCode == REQ_HEALTH_KIT_HMS) {
+            onHmsResolveResult()
+            return
+        }
         val uri = data?.data?.takeIf { resultCode == RESULT_OK } ?: return
         when (requestCode) {
             MainActivity.REQ_BACKUP -> runCatching {
@@ -464,6 +530,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         ICON_PACK_PAGE -> iconPackPage(list)
         BACKUP -> backupPage(list)
         PERMISSIONS -> permissionsPage(list)
+        SCREEN_SHARE -> screenSharePage(list)
+        HEALTH -> healthPage(list)
         TABS_GROUP -> tabsPage(list)
         DRAWER_FOLDERS -> foldersPage(list)
         CONTRIBUTORS_PAGE -> contributorsPage(list)
@@ -496,6 +564,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                         ICON_PACK_PAGE -> R.string.set_iconPack
                         BACKUP -> R.string.backup_restore
                         PERMISSIONS -> R.string.permissions
+                        SCREEN_SHARE -> R.string.screen_share
+                        HEALTH -> R.string.health_title
                         CONTRIBUTORS_PAGE -> R.string.contributors
                         else -> GROUP_TITLES.getValue(page)
                     },
@@ -704,10 +774,191 @@ internal fun settingsColor(key: String): Int =
         BADGES -> 0xFFD23B32.toInt()
         BACKUP -> 0xFF5C6B8A.toInt()
         PERMISSIONS -> 0xFF0F8A74.toInt()
+        SCREEN_SHARE -> 0xFF2563EB.toInt()
+        HEALTH -> 0xFFE14B6A.toInt()
         CONTRIBUTORS_PAGE -> 0xFF8E44AD.toInt()
+        "huaweiAccount" -> 0xFFC5221F.toInt()
         "language" -> 0xFF4A5AD8.toInt()
         "restart" -> 0xFF2E8B4E.toInt()
         else -> 0xFF6B7280.toInt()
+    }
+
+/** The device profile name shown in Settings' account header; blank names fall back to the local label. */
+internal fun VulcanActivity.settingsProfileName(): String =
+    runCatching {
+        // UserManager.getUserName() arrived in Android 14; older devices use the local fallback label.
+        if (android.os.Build.VERSION.SDK_INT >= 34) getSystemService(android.os.UserManager::class.java)?.userName
+        else null
+    }
+        .getOrNull()
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() } ?: getString(R.string.settings_profile_default)
+
+/** The bundled circular profile photo, with an original gradient initial as a fallback; it reads no account data. */
+private fun SettingsActivity.profileAvatar(name: String): View {
+    getDrawable(R.drawable.profile_avatar)?.let { photo ->
+        return ImageView(this).apply {
+            setImageDrawable(photo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+    }
+    val base = settingsColor("huaweiAccount")
+    val initial = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "M"
+    return android.widget.TextView(this).apply {
+        text = initial
+        textSize = 20f
+        setTextColor(Color.WHITE)
+        gravity = Gravity.CENTER
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        background =
+            GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(blend(base, Color.WHITE, 0.18f), base),
+                )
+                .apply { shape = GradientDrawable.OVAL }
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+}
+
+/** The macOS-style account header at the top of the sidebar: avatar, the Android profile name, and "Huawei Account". */
+private fun SettingsActivity.accountHeader(): View {
+    val name = settingsProfileName()
+    val subtitle = getString(R.string.huawei_account)
+    return LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPaddingRelative((20 * dp).toInt(), (8 * dp).toInt(), (16 * dp).toInt(), (10 * dp).toInt())
+        background = pressable(null, 14 * dp)
+        contentDescription = "$name, $subtitle"
+        setOnClickListener { openHuaweiAccount() }
+        addView(
+            profileAvatar(name),
+            LinearLayout.LayoutParams((48 * dp).roundToInt(), (48 * dp).roundToInt()),
+        )
+        addView(
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPaddingRelative((12 * dp).toInt(), 0, 0, 0)
+                addView(
+                    text(name, 16f, m3.onSurface, medium = true).apply {
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    },
+                )
+                addView(
+                    text(subtitle, 13f, m3.onSurfaceVariant).apply {
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setPadding(0, (2 * dp).toInt(), 0, 0)
+                    },
+                )
+            },
+            LinearLayout.LayoutParams(0, -2, 1f),
+        )
+    }
+}
+
+/** A small trailing chevron for a settings row that opens another page or sheet. */
+fun SettingsActivity.navChevron(): View =
+    ImageView(this).apply {
+        setImageDrawable(symbol("right", m3.onSurfaceVariant, 16f))
+        scaleType = ImageView.ScaleType.CENTER
+        alpha = 0.55f
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        layoutParams = LinearLayout.LayoutParams((20 * dp).roundToInt(), (20 * dp).roundToInt())
+    }
+
+/** A row's existing trailing view, when it has one, followed by its chevron. */
+fun SettingsActivity.withChevron(first: View? = null): View =
+    LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        if (first != null) {
+            val lp = first.layoutParams
+            addView(
+                first,
+                LinearLayout.LayoutParams(lp?.width ?: -2, lp?.height ?: -2).apply {
+                    marginEnd = (10 * dp).toInt()
+                },
+            )
+        }
+        addView(navChevron())
+    }
+
+/** The hero card data for a settings page: its badge glyph, colour key and one-line description. */
+private data class SettingsHero(val icon: String, val colorKey: String, val description: Int)
+
+private fun settingsHero(page: String): SettingsHero? =
+    when (page) {
+        HOME,
+        DRAWER,
+        FOLDERS,
+        LOOK,
+        SEARCH_GROUP,
+        GESTURES,
+        NOW,
+        BADGES -> CATEGORY_INFO[page]?.let { (icon, info) -> SettingsHero(icon, page, info) }
+        DOCK_GROUP -> SettingsHero("dock", DOCK_GROUP, R.string.cat_dock)
+        TABS_GROUP -> SettingsHero("tabs", DRAWER, R.string.cat_tabs)
+        DRAWER_FOLDERS -> SettingsHero("folder", FOLDERS, R.string.cat_drawer_folders)
+        COLORS -> SettingsHero("palette", LOOK, R.string.cat_colors)
+        ICON_PACK_PAGE -> SettingsHero("apps", LOOK, R.string.cat_icon_pack)
+        BACKUP -> SettingsHero("archive", BACKUP, R.string.backup_restore_info)
+        PERMISSIONS -> SettingsHero("shield", PERMISSIONS, R.string.permissions_info)
+        SCREEN_SHARE -> SettingsHero("screen", SCREEN_SHARE, R.string.share_summary)
+        HEALTH -> SettingsHero("heart", HEALTH, R.string.health_summary)
+        CONTRIBUTORS_PAGE -> SettingsHero("person", CONTRIBUTORS_PAGE, R.string.contrib_info)
+        else -> null
+    }
+
+/** macOS-style detail header card: large badge, page title and description, centred over the page's panels. */
+private fun SettingsActivity.wideHero(page: String): View? {
+    val spec = settingsHero(page) ?: return null
+    return LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        housing(this, 22 * dp)
+        setPadding((24 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt(), (20 * dp).toInt())
+        addView(
+            ImageView(context).apply {
+                setImageDrawable(settingsBadge(spec.icon, settingsColor(spec.colorKey), 54f))
+                scaleType = ImageView.ScaleType.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },
+            LinearLayout.LayoutParams((68 * dp).roundToInt(), (68 * dp).roundToInt()),
+        )
+        addView(
+            text(pageTitle(page), 26f, m3.onSurface, medium = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, (12 * dp).toInt(), 0, 0)
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            },
+        )
+        addView(
+            text(getString(spec.description), 14f, m3.onSurfaceVariant).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, (6 * dp).toInt(), 0, 0)
+                maxLines = 3
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            },
+        )
+    }
+}
+
+/** A compact back-only bar for child pages; the page's own title lives in its hero card. */
+private fun SettingsActivity.wideBackBar(back: Runnable): View =
+    LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPaddingRelative((8 * dp).toInt(), (8 * dp).toInt(), (16 * dp).toInt(), 0)
+        addView(
+            iconButton("back", getString(R.string.back), m3.onSurface) {
+                hideWideKeyboard()
+                back.run()
+            },
+        )
     }
 
 /** At or above this window width, Settings shows the category sidebar and the selected page side by side. */
@@ -733,6 +984,8 @@ internal fun SettingsActivity.pageTitle(page: String): String =
         ICON_PACK_PAGE -> getString(R.string.set_iconPack)
         BACKUP -> getString(R.string.backup_restore)
         PERMISSIONS -> getString(R.string.permissions)
+        SCREEN_SHARE -> getString(R.string.screen_share)
+        HEALTH -> getString(R.string.health_title)
         CONTRIBUTORS_PAGE -> getString(R.string.contributors)
         else -> getString(GROUP_TITLES[page] ?: 0)
     }
@@ -772,12 +1025,6 @@ fun SettingsActivity.showWidePage(page: String, scroll: Int = 0, restoring: Bool
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(m3.surfaceContainer, 0f)
-            addView(
-                text(getString(R.string.settings), 28f, m3.onSurface, medium = true).apply {
-                    setPaddingRelative((20 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
-                },
-                LinearLayout.LayoutParams(-1, -2),
-            )
         }
     val search =
         EditText(this).apply {
@@ -787,8 +1034,8 @@ fun SettingsActivity.showWidePage(page: String, scroll: Int = 0, restoring: Bool
             textSize = 15f
             setTextColor(m3.onSurface)
             setHintTextColor(m3.onSurfaceVariant)
-            minHeight = (40 * dp).toInt()
-            setPaddingRelative((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+            minHeight = (44 * dp).toInt()
+            setPaddingRelative((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
             compoundDrawablePadding = (8 * dp).toInt()
             setCompoundDrawablesRelative(
                 symbol("search", m3.onSurfaceVariant, 18f).apply { setBounds(0, 0, intrinsicWidth, intrinsicHeight) },
@@ -798,8 +1045,8 @@ fun SettingsActivity.showWidePage(page: String, scroll: Int = 0, restoring: Bool
             )
             background =
                 rounded(
-                    if (m3.housing) m3.well else blend(m3.surface, m3.onSurface, 0.06f),
-                    12 * dp,
+                    if (m3.housing) m3.well else blend(m3.surface, m3.onSurface, if (m3.dark) 0.12f else 0.07f),
+                    22 * dp,
                 )
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
             if (wideQuery.isNotEmpty()) setText(wideQuery)
@@ -822,7 +1069,13 @@ fun SettingsActivity.showWidePage(page: String, scroll: Int = 0, restoring: Bool
     side.addView(
         search,
         LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (8 * dp).toInt())
+            setMargins((14 * dp).toInt(), (16 * dp).toInt(), (14 * dp).toInt(), (4 * dp).toInt())
+        },
+    )
+    side.addView(
+        accountHeader(),
+        LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins((6 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt(), (2 * dp).toInt())
         },
     )
     val nav = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -880,123 +1133,72 @@ internal fun SettingsActivity.renderWideNav() {
         renderWideNav()
         renderWideDetail(page, 0, null)
     }
-    fun row(
-        pageKey: String,
-        iconName: String,
-        label: CharSequence,
-        selected: Boolean,
-        trailing: String? = null,
-        onClick: () -> Unit,
-    ): View {
-        val ink = if (selected) m3.onSecondaryContainer else m3.onSurface
+    fun row(pageKey: String, iconName: String, label: CharSequence, selected: Boolean, onClick: () -> Unit) {
+        val ink = if (selected) Color.WHITE else m3.onSurface
         val bg =
-            if (selected)
-                pressable(
-                    if (m3.housing) rounded(m3.well, 12 * dp) else rounded(m3.secondaryContainer, 12 * dp),
-                    12 * dp,
-                    ink,
-                )
+            if (selected) pressable(rounded(0xFF0A6ED1.toInt(), 12 * dp), 12 * dp, Color.WHITE)
             else pressable(null, 12 * dp, ink)
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = (48 * dp).toInt()
-            setPaddingRelative((8 * dp).toInt(), 0, (8 * dp).toInt(), 0)
-            background = bg
-            addView(
-                ImageView(context).apply {
-                    setImageDrawable(settingsBadge(iconName, settingsColor(pageKey), 29f))
-                    scaleType = ImageView.ScaleType.CENTER
-                },
-                LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply {
-                    marginEnd = (10 * dp).toInt()
-                },
-            )
-            addView(
-                text(label, 16f, ink, medium = selected).apply {
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                },
-                LinearLayout.LayoutParams(0, -2, 1f),
-            )
-            if (trailing != null)
-                addView(
-                    ImageView(context).apply {
-                        setImageDrawable(symbol(trailing, m3.onSurfaceVariant, 16f))
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    },
-                    LinearLayout.LayoutParams((16 * dp).toInt(), (16 * dp).toInt()).apply {
-                        marginStart = (4 * dp).toInt()
-                    },
-                )
-            setOnClickListener { onClick() }
-        }
-    }
-    // iPadOS-style grouped sidebar cards: a raised rounded card per section, rows divided by hairlines.
-    fun groupSection(title: Int, rows: List<View>) {
-        section(title)
         nav.addView(
             LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = rounded(m3.raised, 16 * dp, m3.outlineVariant, dp / 2)
-                clipToOutline = true
-                rows.forEachIndexed { i, r ->
-                    if (i > 0)
-                        addView(
-                            View(context).apply { setBackgroundColor(m3.outlineVariant) },
-                            LinearLayout.LayoutParams(-1, maxOf(1, (dp / 2).roundToInt())).apply {
-                                marginStart = (48 * dp).toInt()
-                                marginEnd = (8 * dp).toInt()
-                            },
-                        )
-                    addView(r)
-                }
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = (48 * dp).toInt()
+                setPaddingRelative((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+                background = bg
+                addView(
+                    ImageView(context).apply {
+                        setImageDrawable(settingsBadge(iconName, settingsColor(pageKey), 29f))
+                        scaleType = ImageView.ScaleType.CENTER
+                    },
+                    LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply {
+                        marginEnd = (12 * dp).toInt()
+                    },
+                )
+                addView(
+                    text(label, 16f, ink, medium = selected).apply {
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    },
+                    LinearLayout.LayoutParams(0, -2, 1f),
+                )
+                setOnClickListener { onClick() }
             },
             LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins((10 * dp).toInt(), 0, (10 * dp).toInt(), (6 * dp).toInt())
+                setMargins((12 * dp).toInt(), (2 * dp).toInt(), (12 * dp).toInt(), (2 * dp).toInt())
             },
         )
     }
-    groupSection(
-        R.string.panel_launcher,
-        listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES).map { name ->
-            val info = CATEGORY_INFO.getValue(name)
-            row(name, info.first, getString(GROUP_TITLES.getValue(name)), wideCategory == name) { select(name) }
-        },
-    )
-    groupSection(
-        R.string.settings,
-        listOf(
-            row(BACKUP, "archive", getString(R.string.backup_restore), wideCategory == BACKUP) { select(BACKUP) },
-            row(PERMISSIONS, "shield", getString(R.string.permissions), wideCategory == PERMISSIONS) {
-                select(PERMISSIONS)
-            },
-            row(CONTRIBUTORS_PAGE, "person", getString(R.string.contributors), wideCategory == CONTRIBUTORS_PAGE) {
-                select(CONTRIBUTORS_PAGE)
-            },
-            row("language", "globe", getString(R.string.language), false) { pickLanguage() },
-            row("restart", "refresh", getString(R.string.restart), false) { restartHome() },
-            row("about", "info", getString(R.string.about), false) {
-                dialog()
-                    .setTitle(R.string.app_name)
-                    .setIcon(R.mipmap.ic_launcher)
-                    .setMessage(R.string.about_text)
-                    .setNeutralButton(R.string.privacy_policy) { _, _ -> showPrivacyPolicy() }
-                    .setPositiveButton(R.string.ok, null)
-                    .show()
-            },
-        ),
-    )
-    // Real Android system settings links sit in their own group, marked with a link glyph.
-    groupSection(
-        R.string.system_settings,
-        listOf(
-            row("defaultHome", "home", getString(R.string.default_home), false, trailing = "link") {
-                runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
-                    .onFailure { toast(R.string.no_app_handles) }
-            },
-        ),
-    )
+    section(R.string.panel_launcher)
+    val categories = listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES)
+    for (name in categories) {
+        val info = CATEGORY_INFO.getValue(name)
+        row(name, info.first, getString(GROUP_TITLES.getValue(name)), wideCategory == name) { select(name) }
+    }
+    section(R.string.settings)
+    row(BACKUP, "archive", getString(R.string.backup_restore), wideCategory == BACKUP) { select(BACKUP) }
+    row(SCREEN_SHARE, "screen", getString(R.string.screen_share), wideCategory == SCREEN_SHARE) {
+        select(SCREEN_SHARE)
+    }
+    row(HEALTH, "heart", getString(R.string.health_title), wideCategory == HEALTH) { select(HEALTH) }
+    row(PERMISSIONS, "shield", getString(R.string.permissions), wideCategory == PERMISSIONS) { select(PERMISSIONS) }
+    row(CONTRIBUTORS_PAGE, "person", getString(R.string.contributors), wideCategory == CONTRIBUTORS_PAGE) {
+        select(CONTRIBUTORS_PAGE)
+    }
+    row("language", "globe", getString(R.string.language), false) { pickLanguage() }
+    row("defaultHome", "home", getString(R.string.default_home), false) {
+        runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
+            .onFailure { toast(R.string.no_app_handles) }
+    }
+    row("restart", "refresh", getString(R.string.restart), false) { restartHome() }
+    row("about", "info", getString(R.string.about), false) {
+        dialog()
+            .setTitle(R.string.app_name)
+            .setIcon(R.mipmap.ic_launcher)
+            .setMessage(R.string.about_text)
+            .setNeutralButton(R.string.privacy_policy) { _, _ -> showPrivacyPolicy() }
+            .setPositiveButton(R.string.ok, null)
+            .show()
+    }
     nav.setPadding(0, 0, 0, pad)
     (nav.parent as? ScrollView)?.scrollTo(0, scrollY)
 }
@@ -1022,7 +1224,7 @@ internal fun SettingsActivity.renderWideDetail(page: String, scroll: Int = 0, fo
     val column =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(wideHeader(pageTitle(page), depth(page) == 2, back), LinearLayout.LayoutParams(-1, -2))
+            if (depth(page) == 2) addView(wideBackBar(back), LinearLayout.LayoutParams(-1, -2))
         }
     detail.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1))
     val list =
@@ -1030,6 +1232,14 @@ internal fun SettingsActivity.renderWideDetail(page: String, scroll: Int = 0, fo
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, (24 * dp).toInt())
         }
+    wideHero(page)?.let { hero ->
+        list.addView(
+            hero,
+            LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins((16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (4 * dp).toInt())
+            },
+        )
+    }
     when (page) {
         BADGES -> badgesPage(list)
         NOW -> nowPage(list)
@@ -1037,6 +1247,8 @@ internal fun SettingsActivity.renderWideDetail(page: String, scroll: Int = 0, fo
         ICON_PACK_PAGE -> iconPackPage(list)
         BACKUP -> backupPage(list)
         PERMISSIONS -> permissionsPage(list)
+        SCREEN_SHARE -> screenSharePage(list)
+        HEALTH -> healthPage(list)
         TABS_GROUP -> tabsPage(list)
         DRAWER_FOLDERS -> foldersPage(list)
         CONTRIBUTORS_PAGE -> contributorsPage(list)
@@ -1145,7 +1357,12 @@ internal fun SettingsActivity.renderWideSearch(q: String) {
             list,
             null,
             hits.map { c ->
-                listItem(null, getString(c.title), getString(GROUP_TITLES.getValue(c.group))) { v ->
+                listItem(
+                    null,
+                    getString(c.title),
+                    getString(GROUP_TITLES.getValue(c.group)),
+                    trailing = navChevron(),
+                ) { v ->
                     hideWideKeyboard()
                     hide.run()
                     val page = c.group
@@ -1196,6 +1413,12 @@ private fun SettingsActivity.hideWideKeyboard() {
 private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit {
     val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    list.addView(
+        accountHeader(),
+        LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins((8 * dp).toInt(), (8 * dp).toInt(), (8 * dp).toInt(), 0)
+        },
+    )
     list.addView(nameplate())
     page.addView(results)
     page.addView(list)
@@ -1216,7 +1439,12 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
                     results,
                     null,
                     hits.map { c ->
-                        listItem(null, getString(c.title), getString(GROUP_TITLES.getValue(c.group))) { v ->
+                        listItem(
+                            null,
+                            getString(c.title),
+                            getString(GROUP_TITLES.getValue(c.group)),
+                            trailing = navChevron(),
+                        ) { v ->
                             getSystemService(android.view.inputmethod.InputMethodManager::class.java)
                                 .hideSoftInputFromWindow(v.windowToken, 0)
                             showPage(c.group, focus = c.key)
@@ -1260,6 +1488,22 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
                 badge = true,
             ) {
                 showPage(BACKUP)
+            },
+            listItem(
+                settingsBadge("screen", settingsColor(SCREEN_SHARE)),
+                getString(R.string.screen_share),
+                getString(R.string.share_summary),
+                badge = true,
+            ) {
+                showPage(SCREEN_SHARE)
+            },
+            listItem(
+                settingsBadge("heart", settingsColor(HEALTH)),
+                getString(R.string.health_title),
+                getString(R.string.health_summary),
+                badge = true,
+            ) {
+                showPage(HEALTH)
             },
             listItem(
                 settingsBadge("shield", settingsColor(PERMISSIONS)),
@@ -1483,7 +1727,10 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
                 }
             }
             c.action -> gestureActionRow(c)
-            else -> listItem(null, getString(c.title), valueName(c), trailing = swatch(c)) { pick(c) }
+            else ->
+                listItem(null, getString(c.title), valueName(c), trailing = withChevron(swatch(c))) {
+                    pick(c)
+                }
         }.apply { tag = c.key }
     val byKey = choices.associateBy { it.key }
     fun link(key: String): View? =
@@ -1505,11 +1752,13 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
                     settingsBadge("dock", settingsColor(DOCK_GROUP)),
                     getString(R.string.group_dock),
                     getString(R.string.cat_dock),
+                    trailing = navChevron(),
                     badge = true,
                 ) {
                     showPage(DOCK_GROUP)
                 }
             // Consolidated Dock subpage rows (HomeSheets.kt)
+            "@dockApps" -> dockAppsRow()
             "dockCols+dockPages+dockIconSize+dockLabels+dockPadding" -> dockIconsLayoutRow()
             "dockBg+dockColor+dockAlpha+dockShadow" -> dockBackgroundRow()
             "dockAfterLaunch" -> dockAfterLaunchRow()
@@ -1529,6 +1778,7 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
             // Consolidated Look & feel rows (LookSheets.kt)
             "iconPack+themedIcons+autogen" -> lookIconPackRow()
             "shape+reshape+normalize+iconShadow+legacyIcons" -> lookIconShapeRow()
+            "iconStyle" -> lookIconStyleRow()
             "nightMode+nightStart+nightEnd" -> lookNightModeRow()
             "launchAnim" -> lookAppAnimRow()
             "popupStyle" -> popupStyleRow()
@@ -1542,6 +1792,7 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
                     settingsBadge("hide", settingsColor("hidden")),
                     getString(R.string.hidden_apps),
                     getString(R.string.hidden_apps_info),
+                    trailing = navChevron(),
                     badge = true,
                 ) {
                     hideAppsMenu()
@@ -1977,6 +2228,15 @@ fun VulcanActivity.applyImport(backup: ImportedBackup) {
     home.repinShortcuts()
 }
 
+/**
+ * Opens Huawei's own Huawei ID account center (payment, cloud, security) from MiniPad Settings. MiniPad only hands off
+ * with an exported Huawei intent; it never reads or stores account data and needs no permission for this.
+ */
+private fun SettingsActivity.openHuaweiAccount() {
+    val intent = Intent("com.huawei.hwid.ACTION_INNER_CENTER_ACTIVITY").setPackage("com.huawei.hwid")
+    runCatching { startActivity(intent) }.onFailure { toast(R.string.huawei_account_unavailable) }
+}
+
 /** What Vulcan may reach outside itself, each with its state; a row opens the Android page that changes it. */
 private fun SettingsActivity.permissionsPage(list: LinearLayout) {
     val badgeCn = ComponentName(this, BadgeService::class.java)
@@ -1998,6 +2258,7 @@ private fun SettingsActivity.permissionsPage(list: LinearLayout) {
         val info: Int,
         val on: Boolean,
         val action: String,
+        val data: Uri? = null,
         val onText: Int = R.string.perm_allowed,
         val offText: Int = R.string.perm_allow,
     )
@@ -2018,13 +2279,36 @@ private fun SettingsActivity.permissionsPage(list: LinearLayout) {
                 Settings.ACTION_ACCESSIBILITY_SETTINGS,
             ),
             Perm(
+                "chart",
+                R.string.perm_usage_access,
+                R.string.perm_usage_access_info,
+                hasUsageAccess(),
+                Settings.ACTION_USAGE_ACCESS_SETTINGS,
+            ),
+            Perm(
                 "home",
                 R.string.perm_default,
                 R.string.perm_default_info,
                 isHome,
                 Settings.ACTION_HOME_SETTINGS,
-                R.string.perm_is_default,
-                R.string.perm_set_default,
+                onText = R.string.perm_is_default,
+                offText = R.string.perm_set_default,
+            ),
+            Perm(
+                "moon",
+                R.string.perm_overlay,
+                R.string.perm_overlay_info,
+                Settings.canDrawOverlays(this),
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName"),
+            ),
+            Perm(
+                "brightness",
+                R.string.perm_write_settings,
+                R.string.perm_write_settings_info,
+                Settings.System.canWrite(this),
+                Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                Uri.parse("package:$packageName"),
             ),
         )
     list.addView(
@@ -2039,7 +2323,8 @@ private fun SettingsActivity.permissionsPage(list: LinearLayout) {
             val open: () -> Unit = {
                 if (p.action == Settings.ACTION_ACCESSIBILITY_SETTINGS && !p.on) requestActionAccess()
                 else {
-                    runCatching { startActivity(Intent(p.action)) }.onFailure { toast(R.string.no_app_handles) }
+                    val intent = Intent(p.action).apply { if (p.data != null) data = p.data }
+                    runCatching { startActivity(intent) }.onFailure { toast(R.string.no_app_handles) }
                 }
             }
             // Granted: a quiet check and a word. Not granted: the one button on the row.
@@ -2066,6 +2351,21 @@ private fun SettingsActivity.permissionsPage(list: LinearLayout) {
             ) {
                 open()
             }
+        },
+    )
+    list.addView(
+        text(getString(R.string.perm_usage_access_note), 13f, m3.onSurfaceVariant).apply {
+            setPadding((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), 0)
+        },
+    )
+    list.addView(
+        text(getString(R.string.perm_comfort_note, packageName), 13f, m3.onSurfaceVariant).apply {
+            setPadding((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), 0)
+        },
+    )
+    list.addView(
+        text(getString(R.string.perm_screen_share_note), 13f, m3.onSurfaceVariant).apply {
+            setPadding((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), (16 * dp).toInt())
         },
     )
 }

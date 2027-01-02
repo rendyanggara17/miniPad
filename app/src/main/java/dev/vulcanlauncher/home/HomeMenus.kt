@@ -44,6 +44,7 @@ import dev.vulcanlauncher.settings.editApp
 import dev.vulcanlauncher.settings.editGroup
 import dev.vulcanlauncher.settings.editItem
 import dev.vulcanlauncher.showSettings
+import dev.vulcanlauncher.ui.glassColors
 import dev.vulcanlauncher.ui.legend
 import dev.vulcanlauncher.ui.listItem
 import dev.vulcanlauncher.ui.onHold
@@ -202,7 +203,7 @@ class HomeMenus(private val a: MainActivity) {
                         }
                     }
                 if (!locked && item.isClock) {
-                    val big = a.views[item]?.let { it.tag == true || it.tag == CLOCK_CARD_TAG } == true
+                    val big = a.views[item]?.tag == true
                     tile("clock", a.getString(if (big) R.string.glanceStyle_date else R.string.glanceStyle_clock)) {
                         a.looks["glanceStyle"] = if (big) "date" else "clock"
                         a.rebuild()
@@ -368,13 +369,11 @@ class HomeMenus(private val a: MainActivity) {
         // As Nova: an arrow joins the menu to its anchor, in the menu's own glass (or housing) with its hairline edge.
         // Its base overlaps the panel by the edge's width, covering the edge there so the two read as one shape.
         // ponytail: on Samsung's blur the arrow is the glass tint without the blur behind it; close, not identical.
-        val glass = a.viewBlur || a.m3.glass
-        val fill =
-            when {
-                a.viewBlur -> a.frostTint()
-                a.m3.glass -> a.staticGlassTint()
-                else -> a.m3.raised
-            }
+        val staticGlass = a.m3.glass && !a.viewBlur
+        val glass = a.viewBlur || staticGlass
+        val gc = if (staticGlass) glassColors(a.m3.dark) else null
+        val fill = if (gc != null) if (up) gc.top else gc.bottom else if (glass) a.frostTint() else a.m3.raised
+        val edgeInk = if (gc != null) if (up) gc.rimTop else gc.rimBottom else a.frostEdge()
         // The seam covers the glass's hairline, or the housing's 1 dp rim (housingFace).
         val aw = (20 * a.dp).toInt()
         val ah = (10 * a.dp).toInt()
@@ -386,7 +385,7 @@ class HomeMenus(private val a: MainActivity) {
                     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = fill }
                     val edge =
                         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            color = a.frostEdge()
+                            color = edgeInk
                             style = android.graphics.Paint.Style.STROKE
                             strokeWidth = a.dp / 2
                         }
@@ -792,6 +791,12 @@ class HomeMenus(private val a: MainActivity) {
                             addClock()
                         },
                     )
+                    add(
+                        Triple("heart", a.getString(R.string.health_widget_title)) {
+                            closeMenu()
+                            addHealth()
+                        },
+                    )
                 }
                 add(
                     Triple(
@@ -859,6 +864,11 @@ class HomeMenus(private val a: MainActivity) {
         a.addItem(Item(0, 0, 0, a.looks.cols * a.sub, a.sub, action = "clock"))
     }
 
+    /** Launcher-local Health widget: one cell wide and two tall, so it can sit beside a 4×2 widget like Readest. */
+    private fun addHealth() {
+        a.addItem(Item(0, 0, 0, a.sub, 2 * a.sub, action = "health"))
+    }
+
     /** Home's own menu at [at]: the finger, or the middle of the screen for the Menu key, which has no place. */
     fun homeMenu(
         at: Rect = Rect(a.lastDown.x.toInt(), a.lastDown.y.toInt(), a.lastDown.x.toInt(), a.lastDown.y.toInt()),
@@ -870,6 +880,7 @@ class HomeMenus(private val a: MainActivity) {
                     Triple("add", a.getString(R.string.menu_add)) { addShortcutMenu() },
                     Triple("carousel", a.getString(R.string.pages)) { a.showOverview() },
                     Triple("clock", a.getString(R.string.clock)) { addClock() },
+                    Triple("heart", a.getString(R.string.health_widget_title)) { addHealth() },
                     Triple(
                         if (a.locked) "unlock" else "lock",
                         a.getString(if (a.locked) R.string.unlock else R.string.lock),
@@ -878,7 +889,7 @@ class HomeMenus(private val a: MainActivity) {
                     },
                     Triple("settings", a.getString(R.string.settings)) { a.showSettings() },
                 )
-                .filter { !a.locked || it.first !in listOf("widgets", "add", "clock") }
+                .filter { !a.locked || it.first !in listOf("widgets", "add", "clock", "heart") }
         showMenu(at, narrow = entries.size <= 4) {
             addActions(entries, 4, lead = setOf("image", "widgets", "settings"))
         }
@@ -1038,6 +1049,8 @@ class HomeMenus(private val a: MainActivity) {
                         if (a.repo.spaces.privateUser == null) a.toast(R.string.private_not_set_up)
                         else a.drawer.showTab("private")
                     "now" -> if (a.looks.on("nowPage")) a.showNow()
+                    "analytics" -> a.showAnalytics()
+                    "quickcontrols" -> a.showQuickControls()
                     "search" -> a.drawer.show(true)
                     "notifications" ->
                         statusBar("expandNotificationsPanel", AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
@@ -1095,47 +1108,46 @@ class HomeMenus(private val a: MainActivity) {
         }
     }
 
-    private var torchOn = false
+    var torchOn = false
+        private set
+
     private var torchReady = false
     private var torchPending = 0
+    /** Told whenever [torchOn] changes, so the quick controls tile follows it. */
+    var torchListener: ((Boolean) -> Unit)? = null
     /** Keeps [torchOn] current, also when the torch is switched elsewhere (quick settings). Registered on first use. */
     var torchWatch: android.hardware.camera2.CameraManager.TorchCallback? = null
 
     /** Needs no permission: setTorchMode doesn't open the camera. */
-    private fun toggleTorch() {
-        val cm = a.getSystemService(android.hardware.camera2.CameraManager::class.java)
-        val id =
-            runCatching {
-                cm.cameraIdList.firstOrNull {
-                    cm.getCameraCharacteristics(it)
-                        .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-                }
-            }
-                .getOrNull() ?: return a.toast(R.string.no_flashlight)
-        // A camera app holding the camera makes this fail.
-        fun switch() {
-            runCatching { cm.setTorchMode(id, !torchOn) }
-                .onSuccess { torchOn = !torchOn }
-                .onFailure { a.toast(R.string.no_flashlight) }
-        }
+    fun toggleTorch() {
+        val id = flashId() ?: return a.toast(R.string.no_flashlight)
         if (torchWatch != null) {
-            if (torchReady) switch() else torchPending++
+            if (torchReady) switchTorch(id) else torchPending++
             return
         }
         // The first report after registering is the torch as it is now, perhaps already on (quick settings): the first
         // switch waits for it.
         torchReady = false
         torchPending = 1
+        startTorchWatch()
+    }
+
+    /** Starts the flashlight-state callback without switching the torch, so Quick Controls shows the real state. */
+    fun startTorchWatch() {
+        if (torchWatch != null) return
+        val id = flashId() ?: return
+        val cm = a.getSystemService(android.hardware.camera2.CameraManager::class.java)
         torchWatch =
             object : android.hardware.camera2.CameraManager.TorchCallback() {
                     override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
                         if (cameraId != id) return
                         torchOn = enabled
+                        torchListener?.invoke(torchOn)
                         if (!torchReady) {
                             torchReady = true
                             val pending = torchPending
                             torchPending = 0
-                            if (pending % 2 == 1) switch()
+                            if (pending % 2 == 1) switchTorch(id)
                         }
                     }
 
@@ -1148,6 +1160,28 @@ class HomeMenus(private val a: MainActivity) {
                     }
                 }
                 .also { cm.registerTorchCallback(it, null) }
+    }
+
+    private fun flashId(): String? {
+        val cm = a.getSystemService(android.hardware.camera2.CameraManager::class.java)
+        return runCatching {
+            cm.cameraIdList.firstOrNull {
+                cm.getCameraCharacteristics(it)
+                    .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+        }
+            .getOrNull()
+    }
+
+    private fun switchTorch(id: String) {
+        val cm = a.getSystemService(android.hardware.camera2.CameraManager::class.java)
+        // A camera app holding the camera makes this fail.
+        runCatching { cm.setTorchMode(id, !torchOn) }
+            .onSuccess {
+                torchOn = !torchOn
+                torchListener?.invoke(torchOn)
+            }
+            .onFailure { a.toast(R.string.no_flashlight) }
     }
 
     private fun startAny(vararg intents: Intent) {

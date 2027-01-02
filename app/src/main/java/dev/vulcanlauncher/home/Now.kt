@@ -38,6 +38,8 @@ import dev.vulcanlauncher.settings.appSwitches
 import dev.vulcanlauncher.settings.askName
 import dev.vulcanlauncher.settings.moveItem
 import dev.vulcanlauncher.ui.Palette
+import dev.vulcanlauncher.ui.cardFace
+import dev.vulcanlauncher.ui.glassSheet
 import dev.vulcanlauncher.ui.holdBuzz
 import dev.vulcanlauncher.ui.iconButton
 import dev.vulcanlauncher.ui.onHold
@@ -267,10 +269,7 @@ private fun MainActivity.buildNow(): NowPanel {
     fun card(title: String?, body: View, menu: List<Triple<String, String, () -> Unit>> = emptyList()): View =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background =
-                if (m3.glass && looks.colors(darkPanels)["now"] == null)
-                    GlassCapsuleDrawable(true, m3.dark, 0, 24 * dp, maxOf(1f, dp / 2))
-                else rounded(m3.surfaceContainer, 24 * dp)
+            background = cardFace(24 * dp, m3)
             if (title == null) setPadding(pad, pad / 2, pad, pad / 2)
             else {
                 setPadding(pad + pad / 4, pad, pad + pad / 4, pad + pad / 4)
@@ -294,13 +293,11 @@ private fun MainActivity.buildNow(): NowPanel {
     fun ask(permission: String, why: String) =
         action(why) { requestPermissions(arrayOf(permission), MainActivity.REQ_PERMISSION) }
 
-    if (looks.on("nowClock")) {
-        // MiniPad Glass follows the theme: the clock/date sits in the same glass card as the other Now cards.
-        val glassClock = m3.glass && looks.colors(darkPanels)["now"] == null
-        val clock =
+    if (looks.on("nowClock"))
+        list.addView(
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                if (!glassClock) setPadding(pad / 2, pad, 0, pad * 3 / 2)
+                setPadding(pad / 2, pad, 0, pad * 3 / 2)
                 addView(
                     TextClock(context).apply {
                         format12Hour = "h:mm"
@@ -319,10 +316,8 @@ private fun MainActivity.buildNow(): NowPanel {
                         setTextColor(m3.onSurfaceVariant)
                     },
                 )
-            }
-        if (glassClock) list.addView(card(null, clock).apply { setPadding(pad, pad * 3 / 4, pad, pad * 3 / 4) })
-        else list.addView(clock)
-    }
+            },
+        )
 
     // As Nova's "show when media is playing": a card with nothing to show stays away, so the page keeps only what's
     // live.
@@ -629,10 +624,7 @@ private fun MainActivity.buildNow(): NowPanel {
         return card(
             getString(R.string.now_frequent),
             LinearLayout(this).apply {
-                val st =
-                    style("").let {
-                        IconStyle(it.sizePx * 3 / 4, true, it.labelSize * 3 / 4, m3.onSurface, false, false)
-                    }
+                val st = style("").let { IconStyle(it.sizePx * 3 / 4, false, it.labelSize, m3.onSurface, false, false) }
                 top.forEach { app ->
                     addView(
                         IconView(
@@ -647,7 +639,7 @@ private fun MainActivity.buildNow(): NowPanel {
                                 setOnClickListener { v -> launch(app, v) }
                                 onHold { whenTouchEnds { up -> if (up) menuAtFinger(appMenu(app)) } }
                             },
-                        LinearLayout.LayoutParams(0, (st.sizePx + 40 * dp).toInt(), 1f),
+                        LinearLayout.LayoutParams(0, (st.sizePx + 16 * dp).toInt(), 1f),
                     )
                 }
             },
@@ -801,8 +793,16 @@ private fun MainActivity.buildNow(): NowPanel {
     }
 
     return NowPanel(this, m3).apply {
-        // Nearly opaque: home's icons showing through made the cards hard to read.
-        setBackgroundColor(m3.surface and 0xFFFFFF or 0xF5000000.toInt())
+        // MiniPad Glass uses a static glass sheet over the backdrop; other looks stay nearly opaque so icons behind
+        // don't show through the cards.
+        background =
+            if (m3.glass)
+                glassSheet(
+                    m3.dark,
+                    tint = m3.surface.takeIf { "surface" in m3.ov },
+                    fillOpacity = 0.8f,
+                )
+            else android.graphics.drawable.ColorDrawable(m3.surface and 0xFFFFFF or 0xF5000000.toInt())
         isClickable = true
         // Clipped below the status bar, so the big clock doesn't scroll up under its icons.
         addView(

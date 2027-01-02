@@ -12,8 +12,8 @@ import dev.vulcanlauncher.model.ACTION_SYMBOLS
 import dev.vulcanlauncher.model.actionName
 import dev.vulcanlauncher.model.searchIconsOf
 import dev.vulcanlauncher.ui.Palette
-import dev.vulcanlauncher.ui.SIGNAL
 import dev.vulcanlauncher.ui.blend
+import dev.vulcanlauncher.ui.glassFace
 import dev.vulcanlauncher.ui.housing
 import dev.vulcanlauncher.ui.onHold
 import dev.vulcanlauncher.ui.pressable
@@ -103,7 +103,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
     return LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
         if (glassPill) {
-            background = GlassCapsuleDrawable(true, palette.dark, 0, radius, maxOf(1f, dp / 2))
+            background = glassFace(radius, palette.dark, fillOpacity = 0.88f)
             elevation = 0f
         } else if (translucent) {
             background = rounded(color, radius, if (alpha < 40) 0x33FFFFFF else 0, dp)
@@ -118,7 +118,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
         setPadding((18 * dp).toInt(), 0, ((if (buttons.isEmpty()) 18 else 6) * dp).toInt(), 0)
         when (logo) {
             "search" -> symbol("search", ink, 22f)
-            "vulcan" -> VulcanMark(ink, (26 * dp).toInt(), (18 * dp).toInt())
+            "vulcan" -> NexoraMark(ink, (26 * dp).toInt(), (18 * dp).toInt())
             else -> null
         }?.let { mark ->
             addView(
@@ -157,27 +157,52 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
 }
 
 /**
- * Vulcan's mark for the search bar: the launcher icon's sun over its horizon (ic_launcher_foreground.xml), the sun in
- * the brand orange and the horizon in the bar's [ink], so it reads on a light bar too.
+ * The Nexora mark for the search bar: the launcher icon's rounded N and aurora spark (ic_launcher_foreground.xml), in
+ * adaptive brand tones that read on both light and dark search bars.
  */
-private class VulcanMark(ink: Int, private val w: Int, private val h: Int) : android.graphics.drawable.Drawable() {
-    private val sun = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = SIGNAL }
-    private val horizon =
+private class NexoraMark(private val ink: Int, private val w: Int, private val h: Int) :
+    android.graphics.drawable.Drawable() {
+    private val light = (ink shr 16 and 0xFF) * 0.299f + (ink shr 8 and 0xFF) * 0.587f + (ink and 0xFF) * 0.114f < 150f
+    private val n =
         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = ink
+            color = if (light) 0xFF0A5FD0.toInt() else 0xFFE8F8FF.toInt()
             style = android.graphics.Paint.Style.STROKE
             strokeCap = android.graphics.Paint.Cap.ROUND
+            strokeJoin = android.graphics.Paint.Join.ROUND
+        }
+    private val spark =
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (light) 0xFF13B8C9.toInt() else 0xFF9BEEFF.toInt()
+        }
+    private val path =
+        android.graphics.Path().apply {
+            moveTo(35f, 70f)
+            lineTo(35f, 42f)
+            lineTo(65f, 70f)
+            lineTo(65f, 42f)
+        }
+    private val sparkPath =
+        android.graphics.Path().apply {
+            moveTo(72f, 31.6f)
+            quadTo(72.8f, 35.2f, 76.4f, 36f)
+            quadTo(72.8f, 36.8f, 72f, 40.4f)
+            quadTo(71.2f, 36.8f, 67.6f, 36f)
+            quadTo(71.2f, 35.2f, 72f, 31.6f)
+            close()
         }
 
     override fun draw(canvas: android.graphics.Canvas) {
-        // The icon's drawing spans x 29.4..78.6 and y 34.5..69.3 of its 108 units.
-        val s = bounds.width() / 49.2f
-        val x = bounds.left - 29.4f * s
-        val y = bounds.top + (bounds.height() - 34.8f * s) / 2 - 34.5f * s
-        val r = 23.92f * s
-        canvas.drawArc(x + 54 * s - r, y + 58.44f * s - r, x + 54 * s + r, y + 58.44f * s + r, 180f, 180f, true, sun)
-        horizon.strokeWidth = 5.06f * s
-        canvas.drawLine(x + 31.92f * s, y + 66.72f * s, x + 76.08f * s, y + 66.72f * s, horizon)
+        // The icon art (N plus spark) sits inside x 31.25..76.4, y 38.25..73.75 of its 108-unit canvas.
+        val s = minOf(bounds.width() / 47f, bounds.height() / 37f)
+        val x = bounds.left + (bounds.width() - 46f * s) / 2f - 31f * s
+        val y = bounds.top + (bounds.height() - 36f * s) / 2f - 38f * s
+        canvas.save()
+        canvas.translate(x, y)
+        canvas.scale(s, s)
+        n.strokeWidth = 7.5f
+        canvas.drawPath(path, n)
+        canvas.drawPath(sparkPath, spark)
+        canvas.restore()
     }
 
     override fun getIntrinsicWidth() = w

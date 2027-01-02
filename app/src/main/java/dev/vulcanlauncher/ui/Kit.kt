@@ -46,7 +46,7 @@ fun VulcanActivity.text(s: CharSequence, sp: Float, color: Int = m3.onSurface, m
     }
 
 fun VulcanActivity.symbol(name: String, color: Int = m3.onSurfaceVariant, size: Float = 24f) =
-    Symbol(name, color, (size * dp).roundToInt())
+    Symbol(name, color, (size * dp).roundToInt(), symbolStyle())
 
 /** 48 dp round icon button; [label] is what TalkBack says. */
 fun VulcanActivity.iconButton(name: String, label: String, color: Int = m3.onSurfaceVariant, onClick: (View) -> Unit) =

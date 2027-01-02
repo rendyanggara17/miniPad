@@ -244,7 +244,8 @@
             "normalize",
             "themedIcons",
             "iconShadow",
-            "legacyIcons"
+            "legacyIcons",
+            "iconStyle"
           ],
           "title": "Icons"
         },
@@ -409,6 +410,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -464,6 +467,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -514,7 +519,7 @@
           "minimum": 0
         },
         "action": {
-          "description": "An action icon's code (see reference.actions), or clock for the clock item.",
+          "description": "An action icon's code (see reference.actions), clock for the clock item, or health for the Health widget.",
           "type": "string"
         },
         "page": {
@@ -633,7 +638,7 @@
           "title": "Background shadow"
         },
         "g_swipeDown2": {
-          "default": "quicksettings",
+          "default": "none",
           "x-names": {
             "voice": "Voice search",
             "settings": "Launcher settings",
@@ -650,6 +655,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -665,6 +672,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -704,7 +713,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Two finger swipe down"
         },
         "autoAdd": {
@@ -728,7 +737,7 @@
           "title": "Add icons of new apps to home screen"
         },
         "g_swipeUp": {
-          "default": "none",
+          "default": "drawer",
           "x-names": {
             "voice": "Voice search",
             "settings": "Launcher settings",
@@ -745,6 +754,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -760,6 +771,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -799,7 +812,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Swipe up"
         },
         "g_doubleTap": {
@@ -820,6 +833,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -835,6 +850,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -874,7 +891,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Double tap"
         },
         "dockColor": {
@@ -1686,6 +1703,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -1701,6 +1720,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -1740,7 +1761,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Two finger rotation (counterclockwise)"
         },
         "g_pinchOut": {
@@ -1761,6 +1782,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -1776,6 +1799,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -1815,7 +1840,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Pinch out"
         },
         "webSearch": {
@@ -2374,7 +2399,7 @@
           ]
         },
         "g_swipeLeft": {
-          "default": "drawer",
+          "default": "analytics",
           "x-names": {
             "voice": "Voice search",
             "settings": "Launcher settings",
@@ -2391,6 +2416,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -2406,6 +2433,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -2445,7 +2474,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Swipe left (last page)"
         },
         "drawerSort": {
@@ -2651,6 +2680,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -2666,6 +2697,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -2705,7 +2738,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Double tap + swipe down"
         },
         "glanceStyle": {
@@ -3078,6 +3111,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -3093,6 +3128,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -3132,7 +3169,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Two finger rotation (clockwise)"
         },
         "nowPage": {
@@ -3173,6 +3210,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -3188,6 +3227,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -3227,7 +3268,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Home button"
         },
         "g_swipeUp2": {
@@ -3248,6 +3289,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -3263,6 +3306,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -3302,7 +3347,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Two finger swipe up"
         },
         "g_swipeRight": {
@@ -3323,6 +3368,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -3338,6 +3385,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -3377,7 +3426,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Swipe right (first page)"
         },
         "pages": {
@@ -3572,6 +3621,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -3587,6 +3638,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -3626,7 +3679,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Pinch in"
         },
         "folderSwipe": {
@@ -4911,6 +4964,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -4926,6 +4981,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -4965,7 +5022,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. A keyboard's Menu key held on home; a press opens the home menu. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. A keyboard's Menu key held on home; a press opens the home menu. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Menu key, held"
         },
         "haptics": {
@@ -4989,7 +5046,7 @@
           "title": "Haptic feedback"
         },
         "g_swipeDown": {
-          "default": "notifications",
+          "default": "quickcontrols",
           "x-names": {
             "voice": "Voice search",
             "settings": "Launcher settings",
@@ -5006,6 +5063,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -5021,6 +5080,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -5060,7 +5121,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Swipe down"
         },
         "labelSize": {
@@ -5375,6 +5436,8 @@
             "search": "Search",
             "togglebar": "Toggle notification bar",
             "now": "Now page",
+            "analytics": "Screen Time",
+            "quickcontrols": "MiniPad Quick Controls",
             "previews": "Desktop previews",
             "lock": "Screen lock",
             "recents": "Recent apps",
@@ -5390,6 +5453,8 @@
                 "none",
                 "drawer",
                 "now",
+                "analytics",
+                "quickcontrols",
                 "notifications",
                 "quicksettings",
                 "togglebar",
@@ -5429,7 +5494,7 @@
               "type": "string"
             }
           ],
-          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
+          "description": "Gestures & inputs. Values: none (Nothing), drawer (App drawer), now (Now page), analytics (Screen Time), quickcontrols (MiniPad Quick Controls), notifications (Expand notifications), quicksettings (Expand quick settings), togglebar (Toggle notification bar), recents (Recent apps), defaultpage (Default page), previews (Desktop previews), toggledock (Toggle dock), search (Search), voice (Voice search), assistant (Assistant), lock (Screen lock), power (Power menu), settings (Launcher settings), widgets (Add widget), wallpaper (Wallpaper), torch (Toggle flashlight), locklayout (Lock or unlock layout), work (Pause or resume work apps), homesettings (Default home app).",
           "title": "Double tap + swipe up"
         },
         "fillFromBottom": {
@@ -5755,6 +5820,19 @@
             "23",
             "24"
           ]
+        },
+        "iconStyle": {
+          "default": "outline",
+          "x-names": {
+            "outline": "Outline",
+            "bold": "Bold"
+          },
+          "enum": [
+            "outline",
+            "bold"
+          ],
+          "description": "Look & feel. Style of MiniPad's own icons and symbols (original styles, no third-party assets). Values: outline (Outline), bold (Bold).",
+          "title": "MiniPad icon style"
         }
       }
     },

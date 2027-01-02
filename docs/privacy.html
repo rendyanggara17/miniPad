@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vulcan Privacy Policy — No Internet Permission or Trackers</title>
-<meta name="description" content="Privacy policy for Vulcan (dev.vulcanlauncher). Zero INTERNET permission, no ads, no analytics, no accounts, and clear opt-in device permissions.">
+<title>Vulcan/MiniPad Privacy Policy — Local-First and No Trackers</title>
+<meta name="description" content="Privacy policy for Vulcan/MiniPad (dev.vulcanlauncher). No ads, remote analytics, accounts, or remote servers; INTERNET is used for opt-in local Wi-Fi screen share and the optional HMS Health Kit sync, and Usage access only for opt-in local Screen Time.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://vulcanlauncher.dev/privacy">
 <meta property="og:site_name" content="Vulcan">
-<meta property="og:title" content="Vulcan Privacy Policy — No Internet Permission or Trackers">
-<meta property="og:description" content="Vulcan has no INTERNET permission and contains no ads, analytics, crash-reporting, or tracking SDKs.">
+<meta property="og:title" content="Vulcan/MiniPad Privacy Policy — Local-First and No Trackers">
+<meta property="og:description" content="Vulcan/MiniPad has no ads, analytics, crash-reporting, or tracking SDKs; no remote servers, INTERNET only for opt-in local Wi-Fi Screen share and the optional HMS Health Kit sync.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vulcanlauncher.dev/privacy">
 <meta property="og:image" content="https://vulcanlauncher.dev/og-card.png">
@@ -17,8 +17,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Vulcan Privacy Policy — No Internet Permission or Trackers">
-<meta name="twitter:description" content="Vulcan has no INTERNET permission and contains no ads, analytics, or tracking SDKs.">
+<meta name="twitter:title" content="Vulcan/MiniPad Privacy Policy — Local-First and No Trackers">
+<meta name="twitter:description" content="Vulcan/MiniPad contains no ads, analytics, or tracking SDKs; no remote servers, INTERNET only for opt-in local Wi-Fi Screen share and the optional HMS Health Kit sync.">
 <meta name="twitter:image" content="https://vulcanlauncher.dev/og-card.png">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -36,8 +36,8 @@
       "@id": "https://vulcanlauncher.dev/privacy#webpage",
       "url": "https://vulcanlauncher.dev/privacy",
       "name": "Vulcan Privacy Policy",
-      "description": "Privacy policy for Vulcan (dev.vulcanlauncher), an offline Android launcher with no INTERNET permission.",
-      "dateModified": "2026-11-07",
+      "description": "Privacy policy for Vulcan/MiniPad (dev.vulcanlauncher), a local-first Android launcher with no remote servers; INTERNET only for opt-in local Wi-Fi Screen share and the optional HMS Health Kit sync.",
+      "dateModified": "2027-01-02",
       "inLanguage": "en",
       "isPartOf": { "@id": "https://vulcanlauncher.dev/#website" },
       "breadcrumb": { "@id": "https://vulcanlauncher.dev/privacy#breadcrumb" }
@@ -80,16 +80,34 @@
     <div class="prose">
       <p class="kicker">Privacy policy</p>
       <h1>Vulcan Privacy Policy</h1>
-      <p class="meta-line">Updated: 7 November 2026 · Package: <code>dev.vulcanlauncher</code> · See also the <a href="permissions">full Android permissions breakdown</a>.</p>
+      <p class="meta-line">Updated: 2 January 2027 · Package: <code>dev.vulcanlauncher</code> · See also the <a href="permissions">full Android permissions breakdown</a>.</p>
     </div>
   </div>
 
   <section>
     <div class="wrap prose">
-      <p>Vulcan (<code>dev.vulcanlauncher</code>) is an Android home screen developed by Krishnanunni R and contributors. Privacy contact and support: <a href="mailto:krishnanunnir97@gmail.com">krishnanunnir97@gmail.com</a>.</p>
+      <p>Vulcan (<code>dev.vulcanlauncher</code>) is an Android home screen developed by Krishnanunni R and contributors. MiniPad is a project-specific adaptation of Vulcan for the Huawei MatePad Mini, shipped under the user-facing label Nexora Launcher. Privacy contact and support: <a href="mailto:krishnanunnir97@gmail.com">krishnanunnir97@gmail.com</a>.</p>
 
       <h2>No data is sent to us</h2>
-      <p>Vulcan has no <code>INTERNET</code> permission and contains no advertising, analytics, crash-reporting or tracking SDKs. We do not receive, sell or transmit your personal data. Vulcan has no account or cloud service.</p>
+      <p>Vulcan/MiniPad contains no advertising, remote analytics, crash-reporting or tracking SDKs. We do not receive, sell or transmit your personal data. MiniPad itself has no account, remote server, or cloud service. The only network feature in MiniPad's own code is the opt-in local Wi-Fi <strong>Screen share</strong> described below, which works directly with a browser on your own local network. MiniPad bundles the official HMS Core Health Kit library for the opt-in <strong>Huawei Health Kit sync</strong> described below; that library declares Android's <code>ACCESS_NETWORK_STATE</code> permission and can use HMS Core authorization/network flows only when you configure and authorize Health Kit sync (until <code>app/agconnect-services.json</code> is present and you authorize it, the section shows Setup needed and makes no authorization or data request). Tapping the optional Settings profile header / Huawei Account area only opens Huawei's own Huawei ID system page on supported Huawei devices; MiniPad does not sign in, read, store, or transmit account data and needs no permission for that hand-off. The circular profile avatar is a bundled owner-supplied image, and the displayed name is the Android device profile name (or a local "Owner" fallback); no account or photo data is read at runtime.</p>
+
+      <h2>Screen Time (MiniPad, opt-in local Usage access)</h2>
+      <p>MiniPad's Screen Time panel (opened by swiping left past the last home page) shows how much time apps were in the foreground over the last 7 local days and today. If you allow Android's Usage access special app-op for MiniPad (declared as <code>PACKAGE_USAGE_STATS</code>), the launcher reads Android's local <code>UsageEvents</code> only while the panel is opened or refreshed on return from settings. The totals are calculated in memory and shown only on this device; MiniPad does not store a usage history, run a background service or polling loop, or send usage data anywhere. Usage access is off until you enable it in Android settings, and revoking it returns the panel to an explanation. The Now page's &quot;Frequently used&quot; row still uses only the launcher's own local launch counts and does not require Usage access.</p>
+
+      <h2>Screen comfort and Ebook greyscale (MiniPad, opt-in)</h2>
+      <p>MiniPad Quick Controls includes an optional Screen comfort card. If you allow Android's Display over other apps special access for MiniPad (declared as <code>SYSTEM_ALERT_WINDOW</code>), the launcher can show two touch-through overlay windows that dim the display and add a warm tint; the chosen levels are stored only in MiniPad's app-private preferences and reattach while the launcher process is alive when you return home. The overlay reads no screen content, runs without a service, notification, sensor, polling, or background work, and is removed when levels return to zero or the launcher process ends. The Ebook greyscale preset also changes Android's global monochrome color-correction setting using the one-time computer grant <code>WRITE_SECURE_SETTINGS</code> (<code>adb shell pm grant dev.vulcanlauncher android.permission.WRITE_SECURE_SETTINGS</code>); it requires your explicit tap, writes only Android's <code>accessibility_display_daltonizer</code> settings, and can be turned off in Quick Controls or Android accessibility settings. If the launcher process ends while Ebook is on, the global monochrome setting may remain on until you turn it off.</p>
+
+      <h2>Brightness control (MiniPad, opt-in)</h2>
+      <p>MiniPad Quick Controls includes a system brightness slider. If you allow Android's Modify system settings special access for MiniPad (declared as <code>WRITE_SETTINGS</code>), dragging the brightness slider writes Android's system screen brightness (<code>SCREEN_BRIGHTNESS</code> and manual brightness mode) directly on this device; no other system setting is changed and nothing is sent anywhere. Without that access the slider is disabled and Quick Controls explains the permission and offers the system settings page.</p>
+
+      <h2>Health (MiniPad, local Zepp read, no extra permission)</h2>
+      <p>MiniPad's <strong>Settings → Health</strong> page and optional <strong>Health home widget</strong> read recent activity, sleep, heart and latest body measurements from the Zepp app installed on this tablet. The page reads only when you open it or tap Refresh; the widget reads only when it first appears, when home resumes with data older than five minutes, or when you tap its Refresh button. Both send explicit read-only requests to Zepp's exported on-device health-export receiver; no account sign-in, extra Android permission, Health Connect connection, or network request is used. The returned summaries are shown only on this device and kept in memory while the Settings session or launcher process is alive; they are not saved, uploaded, analyzed, or shared with Huawei Health or any other app unless you explicitly tap Export and choose a destination app. Huawei Health's own data is not read or written: Huawei Health restricts direct access to allowlisted apps, and its Health Connect integration does not expose a read permission for this data. Tapping Open Zepp or Open Huawei Health simply launches those apps if installed. Closing Settings clears the Health page copy; the widget keeps its in-memory copy until the launcher process ends.</p>
+
+      <h2>Huawei Health Kit sync (MiniPad, opt-in)</h2>
+      <p>Settings → Health also offers an optional <strong>Huawei Health Kit Sync</strong> section using Huawei's official HMS Core Health Kit SDK. It runs only after you configure AppGallery Connect, interactively authorize the requested Huawei Health scopes through Huawei ID, and tap the sync action while the screen is awake and unlocked. Only the health metrics you choose to sync are sent to Health Kit through that SDK; MiniPad itself sends nothing to any server of its own. Failed writes are queued locally in MiniPad's app-private SharedPreferences (<code>health_write_queue</code>) for a user-triggered retry and can be removed with Clear storage/uninstall. The section shows <strong>Setup needed</strong> and changes nothing when AppGallery Connect configuration is missing. Huawei Health's own data is never read or written directly.</p>
+
+      <h2>Local screen share (MiniPad, opt-in)</h2>
+      <p>MiniPad can mirror the tablet screen to a browser on the same local Wi-Fi network and pass clipboard text manually between the tablet and that browser. It starts only after you tap Start in Settings → Screen share and approve Android's screen-capture prompt. While active, a visible foreground-service notification is shown with a Stop action, and the app runs a temporary local web server on a random port with a random per-session link. The screen image, viewer page, and clipboard text travel directly between your tablet and the browser over unencrypted local HTTP; they are not sent to any remote server or internet service and are not saved by MiniPad. Clipboard text is handled in memory only (up to 64 KiB per transfer), and the most recent received text is shown on the Screen share settings page only in memory. Ending the session closes the server, stops capture, and removes the notification; capture also stops if Android revokes it or the app process ends. Use a Wi-Fi network you trust, since local HTTP traffic is not encrypted.</p>
 
       <h2>Data used on your device</h2>
       <p>Vulcan reads installed, launchable apps and Android profiles to display and open them. It stores your layout, settings, hidden apps, drawer groups, custom labels and icons, and counts of apps opened through Vulcan for local sorting and suggestions. These records stay in Android app-private storage.</p>
@@ -108,7 +126,7 @@
       <p>Settings, layout, customizations, local launch counts and saved coordinates remain until you change or clear them. Revoking a permission stops future access but does not erase settings or files already saved. To remove all Vulcan app-private data, use Android Settings &gt; Apps &gt; Vulcan &gt; Storage &gt; Clear storage, or uninstall Vulcan. Android system backup and device-to-device transfer are disabled for Vulcan. Exported backups and cards saved or shared outside Vulcan must be deleted separately from their chosen destinations.</p>
 
       <h2>Security</h2>
-      <p>Vulcan relies on Android&#x27;s app sandbox for local data protection. App-private files are not exposed to other apps by Vulcan, apart from temporary access to a character card when you explicitly share it. Exported backups are not encrypted by Vulcan; choose their destination and recipients carefully.</p>
+      <p>Vulcan relies on Android&#x27;s app sandbox for local data protection. App-private files are not exposed to other apps by Vulcan, apart from temporary access to a character card when you explicitly share it. Exported backups are not encrypted by Vulcan; choose their destination and recipients carefully. Screen Time processing is local and in-memory; Android itself retains the system usage history that MiniPad reads only after Usage access is granted. Health data read from Zepp's exported local receiver is processed on-device and held only in memory for the current Settings session or launcher process; it is not saved, uploaded, or shared with Health Connect, Huawei Health, or any other app unless you explicitly tap Export and choose a destination app, or configure, authorize and start the opt-in Huawei Health Kit sync (whose failed-write retry queue is stored locally in app-private SharedPreferences). Screen comfort overlays only dim/tint the display without reading its contents, and Ebook greyscale changes Android's global display color correction through a user-granted secure setting.</p>
 
       <h2>Changes and questions</h2>
       <p>This policy will be updated when Vulcan&#x27;s data handling changes. Contact <a href="mailto:krishnanunnir97@gmail.com">krishnanunnir97@gmail.com</a> for privacy questions or support. Source code and issue tracker: <a href="https://github.com/krishnanunnir/vulcan-launcher">https://github.com/krishnanunnir/vulcan-launcher</a>.</p>

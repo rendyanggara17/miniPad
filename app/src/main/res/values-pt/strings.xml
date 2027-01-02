@@ -52,7 +52,7 @@
     <string name="set_glanceStyle">Estilo do relógio</string>
     <string name="glanceStyle_clock">Relógio grande e data</string>
     <string name="glanceStyle_date">Apenas data</string>
-    <string name="glanceStyle_theme">Grande com Appliance e MiniPad Glass, apenas data com outros</string>
+    <string name="glanceStyle_theme">Grande com o tema Appliance, apenas data com outros</string>
     <string name="clock">Relógio</string>
     
     <string name="set_lockLayout">Bloquear layout</string>
@@ -489,7 +489,7 @@
     <string name="persona_card_footer">Uma pessoa por trás da sua tela inicial.</string>
     <string name="persona_card_description">%1$s, %2$s. %3$s</string>
     <string name="version">Versão %1$s</string>
-    <string name="about_text">Uma tela inicial sem acesso à rede: sem anúncios, análises ou rastreamento. Tudo permanece neste dispositivo.</string>
+    <string name="about_text">Uma tela inicial local: sem anúncios, análises ou rastreamento. O compartilhamento de tela é opcional e fica no seu Wi-Fi local; todo o resto permanece neste dispositivo.</string>
     <string name="settings_search">Pesquisar configurações</string>
     <string name="settings_no_match">Nenhuma configuração correspondente</string>
     <string name="dock_shadow_no_bg">Não usada sem um fundo na dock</string>
@@ -858,7 +858,7 @@
         <item quantity="other">Aplicar %1$d configurações deste link? Seus itens da tela inicial permanecem salvos, embora alterações na grade possam movê-los.</item>
     </plurals>
     <string name="import_launcher_backup">Importar de outro launcher</string>
-    <string name="perm_intro">O Vulcan nunca se conecta à internet. Estas permissões permitem que ele faça mais, e cada uma funciona somente após você autorizá-la nas configurações do Android.</string>
+    <string name="perm_intro">Estas permissões permitem que o MiniPad faça mais, e cada uma funciona somente após você autorizá-la nas configurações do Android. O compartilhamento de tela fica no seu Wi-Fi local e só roda quando você o inicia.</string>
     <string name="perm_count">%1$d de %2$d permitidas</string>
     <string name="perm_notifications">Acesso às notificações</string>
     <string name="perm_notifications_info">Emblemas e notificações no menu de toque longo</string>
@@ -883,7 +883,7 @@
         <item quantity="other">%1$d atalhos</item>
     </plurals>
     <!-- First run -->
-    <string name="welcome_tagline">Uma tela inicial sem acesso à internet. Nada do que ela faz sai do seu telefone.</string>
+    <string name="welcome_tagline">Uma tela inicial local. Sem anúncios ou rastreamento; o compartilhamento de tela opcional fica no seu Wi-Fi local. Nada mais sai do seu telefone.</string>
     <string name="welcome_begin">Começar</string>
     <string name="welcome_home_title">Torne-o sua tela inicial</string>
     <string name="welcome_home_body">O Vulcan abre quando você pressiona Início. Você pode voltar atrás a qualquer momento nas configurações do Android.</string>

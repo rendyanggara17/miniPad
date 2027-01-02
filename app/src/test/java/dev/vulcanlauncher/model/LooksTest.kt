@@ -188,11 +188,25 @@ class LooksTest {
     }
 
     @Test
+    fun dockColsMigrationPreservesExistingWidth() {
+        // Fresh installs (and resets) keep the new seven-icon default.
+        assertNull(dockColsAdoption(upgrade = false, stored = null, migrated = false))
+        // Existing installs that never stored a width keep the four columns they were shown.
+        assertEquals("4", dockColsAdoption(upgrade = true, stored = null, migrated = false))
+        // An explicit choice stays, and the migration runs once.
+        assertNull(dockColsAdoption(upgrade = true, stored = "7", migrated = false))
+        assertNull(dockColsAdoption(upgrade = true, stored = null, migrated = true))
+    }
+
+    @Test
     fun ipadStyleGestureDefaults() {
-        // MiniPad Glass opens the drawer by swiping left past the last page and the Now page by swiping right
-        // from the first; nothing opens by swiping up from home.
-        assertEquals("none", choiceOf("g_swipeUp")!!.default)
-        assertEquals("drawer", choiceOf("g_swipeLeft")!!.default)
+        // MiniPad opens the drawer by swiping up, Quick Controls by swiping down, Screen Time by swiping left past the
+        // last page, and the Now page by swiping right from the first; two-finger vertical swipes stay unbound.
+        assertEquals("drawer", choiceOf("g_swipeUp")!!.default)
+        assertEquals("quickcontrols", choiceOf("g_swipeDown")!!.default)
+        assertEquals("none", choiceOf("g_swipeUp2")!!.default)
+        assertEquals("none", choiceOf("g_swipeDown2")!!.default)
+        assertEquals("analytics", choiceOf("g_swipeLeft")!!.default)
         assertEquals("now", choiceOf("g_swipeRight")!!.default)
     }
 
@@ -249,11 +263,12 @@ class LooksTest {
     }
 
     private companion object {
+        // 144 for the 2026-12-31 owner-requested MiniPad icon style switch (M2);
         // 143 for all Nova parity S3/S5/S6/S7/S8 settings on top of 131 for v0.36.2;
         // 125 for folderLabelFont & folderLabelColor, the owner's yes
         // 2026-12-07; 123 for the search result switches (#135), the owner's yes 2026-11-27; 120 for Widget padding
         // (#121), the owner's yes 2026-11-24; 118 since Pages and Default page are the layout's (2026-11-27)
-        const val SETTINGS_BUDGET = 143
+        const val SETTINGS_BUDGET = 144
         const val MAX_SECTION_ROWS = 8
     }
 

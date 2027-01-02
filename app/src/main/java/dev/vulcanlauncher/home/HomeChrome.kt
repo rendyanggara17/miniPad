@@ -20,6 +20,8 @@ data class HomeChromeInput(
     val drawerHandover: Boolean,
     val dragActive: Boolean,
     val menuOpen: Boolean,
+    val analyticsProgress: Float = 0f,
+    val quickProgress: Float = 0f,
 )
 
 /** Reconciled visual state for home's surfaces, derived purely from [HomeChromeInput]. */
@@ -52,6 +54,8 @@ fun reconcileHomeChrome(input: HomeChromeInput): HomeChromeState {
     val dockVisible = if (input.dockToggled) !input.dockEnabled else input.dockEnabled
     val dockAndIndicatorAlpha = if (reconciledState == HomeState.OVERVIEW) 0f else 1f
     val nowP = input.nowProgress.coerceIn(0f, 1f)
+    val analyticsP = input.analyticsProgress.coerceIn(0f, 1f)
+    val quickP = input.quickProgress.coerceIn(0f, 1f)
     val drawerHome = if (input.drawerVisible) drawerHomeProgress(input.drawerProgress) else 0f
 
     val contentAlpha: Float
@@ -72,6 +76,20 @@ fun reconcileHomeChrome(input: HomeChromeInput): HomeChromeState {
             txRatio = nowP * 0.2f
             tyDp = 0f
             depth = nowP
+            depthBlur = false
+        }
+        input.overlayKind == OverlayKind.ANALYTICS -> {
+            contentAlpha = 1f - analyticsP
+            txRatio = -analyticsP * 0.2f
+            tyDp = 0f
+            depth = analyticsP
+            depthBlur = false
+        }
+        input.overlayKind == OverlayKind.QUICK -> {
+            contentAlpha = 1f - quickP
+            txRatio = 0f
+            tyDp = quickP * 24f
+            depth = quickP
             depthBlur = false
         }
         input.drawerVisible -> {
@@ -136,6 +154,8 @@ class HomeChrome(private val a: MainActivity) {
         private set
 
     private var nowProgress = 0f
+    private var analyticsProgress = 0f
+    private var quickProgress = 0f
     private var overviewChrome = 1f
     private var overviewChromeTarget = 1f
     private var overviewChromeAnim: ValueAnimator? = null
@@ -191,6 +211,16 @@ class HomeChrome(private val a: MainActivity) {
         reconcile()
     }
 
+    fun setAnalyticsProgress(p: Float) {
+        analyticsProgress = p.coerceIn(0f, 1f)
+        reconcile()
+    }
+
+    fun setQuickProgress(p: Float) {
+        quickProgress = p.coerceIn(0f, 1f)
+        reconcile()
+    }
+
     fun cancel() {
         overviewChromeAnim?.cancel()
         overviewChromeAnim = null
@@ -200,6 +230,8 @@ class HomeChrome(private val a: MainActivity) {
         cancel()
         dockToggled = false
         nowProgress = 0f
+        analyticsProgress = 0f
+        quickProgress = 0f
         overviewChrome = 1f
         overviewChromeTarget = 1f
     }
@@ -242,6 +274,8 @@ class HomeChrome(private val a: MainActivity) {
                     homeState = a.drag.homeState,
                     overlayKind = a.overlay?.kind,
                     nowProgress = if (a.overlay?.kind == OverlayKind.NOW) nowProgress else 0f,
+                    analyticsProgress = if (a.overlay?.kind == OverlayKind.ANALYTICS) analyticsProgress else 0f,
+                    quickProgress = if (a.overlay?.kind == OverlayKind.QUICK) quickProgress else 0f,
                     drawerVisible = a.drawerOrNull?.visible == true,
                     drawerProgress = a.drawerOrNull?.progress ?: 0f,
                     drawerHandover = a.drawerOrNull?.handover == true,

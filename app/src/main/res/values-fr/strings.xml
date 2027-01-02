@@ -44,7 +44,7 @@
     <string name="set_glanceStyle">Style d’horloge</string>
     <string name="glanceStyle_clock">Grande horloge et date</string>
     <string name="glanceStyle_date">Date seule</string>
-    <string name="glanceStyle_theme">Grand avec Appliance et MiniPad Glass, date seule avec les autres</string>
+    <string name="glanceStyle_theme">Grande avec le thème Appliance, date seule avec les autres</string>
     <string name="clock">Horloge</string>
 
     <string name="set_lockLayout">Verrouiller la disposition</string>
@@ -412,7 +412,7 @@
     <string name="persona_card_footer">Une personne derrière votre écran d’accueil.</string>
     <string name="persona_card_description">%1$s, %2$s. %3$s</string>
     <string name="version">Version %1$s</string>
-    <string name="about_text">Un écran d’accueil sans accès réseau : pas de publicité, d’analyse ni de suivi. Tout reste sur cet appareil.</string>
+    <string name="about_text">Un écran d’accueil local : pas de publicité, d’analyse ni de suivi. Le partage d’écran est facultatif et reste sur votre Wi‑Fi local ; tout le reste reste sur cet appareil.</string>
     <string name="settings_search">Rechercher dans les paramètres</string>
     <string name="settings_no_match">Aucun paramètre correspondant</string>
     <string name="dock_shadow_no_bg">Non utilisé sans arrière-plan de dock</string>
@@ -706,7 +706,7 @@
         <item quantity="other">Appliquer %1$d réglages de ce lien ? Vos éléments de l’écran d’accueil restent enregistrés, mais les changements de grille peuvent les déplacer.</item>
     </plurals>
     <string name="import_launcher_backup">Importer depuis un autre lanceur</string>
-    <string name="perm_intro">Vulcan ne va jamais en ligne. Ces autorisations lui permettent d’en faire plus, et chacune ne s’active qu’après votre accord dans les paramètres Android.</string>
+    <string name="perm_intro">Ces autorisations permettent à MiniPad d’en faire plus, et chacune ne s’active qu’après votre accord dans les paramètres Android. Le partage d’écran reste sur votre Wi‑Fi local et ne fonctionne que lorsque vous le démarrez.</string>
     <string name="perm_count">%1$d sur %2$d autorisées</string>
     <string name="perm_notifications">Accès aux notifications</string>
     <string name="perm_notifications_info">Pastilles et notifications dans le menu d’appui long</string>
@@ -727,7 +727,7 @@
         <item quantity="other">%1$d widgets</item>
     </plurals>
     <!-- Première ouverture -->
-    <string name="welcome_tagline">Un écran d’accueil sans accès internet. Rien de ce qu’il fait ne peut sortir de votre téléphone.</string>
+    <string name="welcome_tagline">Un écran d’accueil local. Pas de publicité ni de suivi ; le partage d’écran facultatif reste sur votre Wi‑Fi local. Rien d’autre ne quitte votre téléphone.</string>
     <string name="welcome_begin">Commencer</string>
     <string name="welcome_home_title">Faites-en votre accueil</string>
     <string name="welcome_home_body">Vulcan s’ouvre quand vous appuyez sur Accueil. Vous pouvez revenir en arrière à tout moment dans les paramètres d’Android.</string>

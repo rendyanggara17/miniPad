@@ -54,14 +54,14 @@ Use these as source-reviewed form answers, adjusting to the actual Console quest
 
 | Question | Prepared answer |
 | --- | --- |
-| Collect or share required user data types? | **No**, based on the current app: access and processing stay on-device; no INTERNET permission or telemetry SDKs. |
+| Collect or share required user data types? | **No**, based on the current app: access and processing stay on-device; no telemetry SDKs and no remote server. Upstream declares no INTERNET; the MiniPad fork declares INTERNET only for opt-in local Wi-Fi Screen share, which exchanges screen frames/clipboard directly with a browser on the user's local network and sends nothing to the developer. MiniPad's opt-in Screen Time uses Android's `PACKAGE_USAGE_STATS` Usage access app-op to read local usage events only while its panel is open; totals stay in memory and are not collected or shared. |
 | Account creation? | **No account creation**. No account deletion URL applies. Local data deletion is explained in the policy. |
 | Advertising? / Advertising ID? | **No / No**. No ads or AD_ID permission. |
 | App access for reviewers? | All features accessible without login. Optional features require choosing Vulcan as the default home app and granting the relevant Android permission. |
 | Privacy policy | Use the live URL above only after deployment and verification. |
-| Data encryption in transit | No developer-operated data transmission. Follow Console's applicable branch; do not claim an encryption feature Vulcan does not provide. Exported JSON is not encrypted by Vulcan. |
+| Data encryption in transit | No developer-operated data transmission. Follow Console's applicable branch; do not claim an encryption feature Vulcan does not provide. Exported JSON is not encrypted by Vulcan; MiniPad's local Screen share uses unencrypted local HTTP and is opt-in. |
 
-On-device data includes installed app identities and profiles, layout, customizations, local app launch counts, optional contact/calendar data, saved approximate coordinates, active notification content and media metadata. A user-selected document provider can upload exported backups. External apps receive explicit user requests such as web searches, opening contacts and sharing cards. The privacy policy explains these flows; assess Console's user-initiated transfer exceptions against the actual form rather than treating absence of INTERNET as the only evidence.
+On-device data includes installed app identities and profiles, layout, customizations, local app launch counts, optional contact/calendar data, saved approximate coordinates, active notification content and media metadata, and (only when Screen Time is opened after Usage access is granted) temporary local usage totals computed from Android's usage events in memory. A user-selected document provider can upload exported backups. External apps receive explicit user requests such as web searches, opening contacts and sharing cards. The privacy policy explains these flows; assess Console's user-initiated transfer exceptions against the actual form rather than treating absence of INTERNET as the only evidence.
 
 Sources: [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469), [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311).
 

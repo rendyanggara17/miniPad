@@ -13,6 +13,8 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
+import dev.vulcanlauncher.icons.SymbolStyle
+import dev.vulcanlauncher.icons.symbolStyleOf
 import dev.vulcanlauncher.model.ACTIONS
 import dev.vulcanlauncher.model.ACTION_NAMES
 import dev.vulcanlauncher.model.ACTION_SYMBOLS
@@ -106,6 +108,11 @@ abstract class VulcanActivity : Activity() {
     lateinit var store: Store
     lateinit var looks: Looks
     lateinit var root: FrameLayout
+
+    /** The current original symbol-set style from Settings → Look & feel. */
+    fun symbolStyle(): SymbolStyle =
+        if (::looks.isInitialized) symbolStyleOf(looks.str("iconStyle")) else SymbolStyle.OUTLINE
+
     protected val hasRoot
         get() = ::root.isInitialized
 

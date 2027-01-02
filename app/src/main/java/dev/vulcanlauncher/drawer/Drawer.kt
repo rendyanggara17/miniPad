@@ -18,7 +18,6 @@ import dev.vulcanlauncher.GroupChild
 import dev.vulcanlauncher.MainActivity
 import dev.vulcanlauncher.R
 import dev.vulcanlauncher.home.CellLayout
-import dev.vulcanlauncher.home.GlassCapsuleDrawable
 import dev.vulcanlauncher.home.GlyphIcon
 import dev.vulcanlauncher.home.HomeRoot
 import dev.vulcanlauncher.home.HomeShows
@@ -30,7 +29,6 @@ import dev.vulcanlauncher.home.closeOverlay
 import dev.vulcanlauncher.home.folderFace
 import dev.vulcanlauncher.home.folderLabelShadow
 import dev.vulcanlauncher.home.folderPreview
-import dev.vulcanlauncher.home.glassTint
 import dev.vulcanlauncher.home.launch
 import dev.vulcanlauncher.home.openFolder
 import dev.vulcanlauncher.home.openFolderWindow
@@ -91,6 +89,8 @@ import dev.vulcanlauncher.settings.saveGroups
 import dev.vulcanlauncher.settings.withWorkSlot
 import dev.vulcanlauncher.showSettings
 import dev.vulcanlauncher.ui.divider
+import dev.vulcanlauncher.ui.glassFace
+import dev.vulcanlauncher.ui.glassSheet
 import dev.vulcanlauncher.ui.holdBuzz
 import dev.vulcanlauncher.ui.housingFace
 import dev.vulcanlauncher.ui.iconButton
@@ -104,7 +104,6 @@ import dev.vulcanlauncher.ui.symbol
 import dev.vulcanlauncher.ui.text
 import dev.vulcanlauncher.ui.tick
 import dev.vulcanlauncher.ui.tonalButton
-import dev.vulcanlauncher.ui.viewBlur
 import dev.vulcanlauncher.ui.well
 import kotlin.math.abs
 
@@ -231,20 +230,6 @@ internal fun layoutTabChips(
 const val MIN_EQUAL_TAB_DP = 72
 
 /**
- * The glass panel behind [chips]: their union, including wrapped rows; null when there are none. [margin] widens it
- * sideways; [inset] trims it at the top and bottom.
- */
-internal fun tabTrackBounds(chips: List<TabChipBounds>, margin: Int, inset: Int): TabChipBounds? {
-    if (chips.isEmpty()) return null
-    return TabChipBounds(
-        chips.minOf { it.left } - margin,
-        chips.minOf { it.top } + inset,
-        chips.maxOf { it.right } + margin,
-        chips.maxOf { it.bottom } - inset,
-    )
-}
-
-/**
  * Height of the wrapped tab strip: whole rows only (a cut row hid its selected pill, L4-05), up to three, as many as
  * fit in a third of [available], and at least one.
  */
@@ -261,27 +246,9 @@ internal class DrawerTabs(
     private val rowGap: Int = gap,
     private val equal: Boolean = false,
     private val minEqualWidth: Int = 0,
-    private val glassTrack: GlassCapsuleDrawable? = null,
 ) : ViewGroup(context) {
     private val positions = mutableListOf<android.graphics.Rect>()
-    private val density = context.resources.displayMetrics.density
-    private var track: TabChipBounds? = null
     var chipToReveal: View? = null
-
-    init {
-        setWillNotDraw(glassTrack == null)
-    }
-
-    /**
-     * MiniPad Glass: a static glass panel behind the tab chips, wrapping around rows, with the selected chip on top.
-     */
-    override fun onDraw(canvas: android.graphics.Canvas) {
-        super.onDraw(canvas)
-        val drawable = glassTrack ?: return
-        val bounds = track ?: return
-        drawable.setBounds(bounds.left, bounds.top, bounds.right, bounds.bottom)
-        drawable.draw(canvas)
-    }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val availWidth = MeasureSpec.getSize(widthSpec)
@@ -330,9 +297,6 @@ internal class DrawerTabs(
             )
         positions.clear()
         layout.chips.forEach { b -> positions.add(android.graphics.Rect(b.left, b.top, b.right, b.bottom)) }
-        track =
-            if (glassTrack == null) null
-            else tabTrackBounds(layout.chips, margin = (3 * density).toInt(), inset = (2 * density).toInt())
         setMeasuredDimension(layout.width, resolveSize(layout.height, heightSpec))
     }
 
@@ -551,12 +515,6 @@ class Drawer(private val a: MainActivity) {
             rowGap = tabRowGap,
             equal = equalTabs,
             minEqualWidth = (MIN_EQUAL_TAB_DP * a.dp).toInt(),
-            glassTrack =
-                if (style == DrawerStyle.GLASS && !underlineTabs)
-                    GlassCapsuleDrawable(true, m3.dark, 0, tabVisualHeight / 2f, maxOf(1f, a.dp / 2)).apply {
-                        alpha = 220
-                    }
-                else null,
         )
     private val tabScroll: FrameLayout =
         if (wrapTabs)
@@ -841,10 +799,7 @@ class Drawer(private val a: MainActivity) {
                     val list: View = if (style.paged) pager else grid
                     val had = cells.rowHeight > 0
                     val area = MeasureSpec.getSize(heightSpec) - list.paddingTop - list.paddingBottom
-                    // The embedded dock hides during a search or keyboard, before the query or IME is visible:
-                    // that taller area isn't the resting one either (#151).
-                    val dockHidden = a.dockInDrawer && dockHost.visibility != View.VISIBLE
-                    val changed = cells.measure(area, keyboard, searching() || dockHidden)
+                    val changed = cells.measure(area, keyboard, searching())
                     // The pages keep their rows' height whatever the keyboard leaves; this area clips the rest.
                     if (style.paged && cells.rowHeight > 0) pager.layoutParams.height = rows * cells.rowHeight
                     // Rows on show are laid out again without being bound again, and would keep the old height.
@@ -889,10 +844,11 @@ class Drawer(private val a: MainActivity) {
             }
             .apply {
                 orientation = LinearLayout.VERTICAL
-                // Glass: a tint over the blurred home screen, lighter where Samsung really blurs what's behind.
+                // Glass: a static liquid-glass sheet over the backdrop, lighter where Samsung really blurs what's
+                // behind.
                 background =
                     if (housing) Sheet()
-                    else if (glass) android.graphics.drawable.ColorDrawable(a.glassTint(a.viewBlur, m3.dark, ownBg))
+                    else if (glass) a.glassSheet(m3.dark, ownBg, fillOpacity = 0.82f)
                     else a.panelBg(a.looks.int("drawerAlpha"), 0f, m3.surface)
                 visibility = View.GONE
                 setOnDragListener(a.drag.passDrag)
@@ -914,7 +870,7 @@ class Drawer(private val a: MainActivity) {
                                     a.dp,
                                 )
                             else if (housing) a.well(24 * a.dp, m3.well, m3.dark)
-                            else if (glass) GlassCapsuleDrawable(true, m3.dark, 0, 28 * a.dp, maxOf(1f, a.dp / 2))
+                            else if (glass) a.glassFace(28 * a.dp, m3.dark, fillOpacity = 0.82f)
                             else a.rounded(m3.surfaceHighest, 28 * a.dp)
                         setPaddingRelative(pad, 0, (4 * a.dp).toInt(), 0)
                         addView(searchIcon, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad })
@@ -1712,7 +1668,12 @@ class Drawer(private val a: MainActivity) {
                     ) { more ->
                         Entry.ActionE(
                             a.getString(R.string.more_apps),
-                            GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, text = "+$more"),
+                            GlyphIcon(
+                                m3.primaryContainer,
+                                m3.onPrimaryContainer,
+                                text = "+$more",
+                                style = a.symbolStyle(),
+                            ),
                             a.resources.getQuantityString(R.plurals.more_apps_count, more, more),
                         ) {
                             allAppsFor = q
@@ -1726,7 +1687,12 @@ class Drawer(private val a: MainActivity) {
                         else
                             Entry.ActionE(
                                 a.getString(R.string.search_tab, g.name),
-                                GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, symbol = "tabs"),
+                                GlyphIcon(
+                                    m3.primaryContainer,
+                                    m3.onPrimaryContainer,
+                                    symbol = "tabs",
+                                    style = a.symbolStyle(),
+                                ),
                             ) {
                                 tab = g.name
                                 search.setText("")
@@ -1736,7 +1702,12 @@ class Drawer(private val a: MainActivity) {
                         searchHomeFolders(a.items, q).map { f ->
                             Entry.ActionE(
                                 f.label,
-                                GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, symbol = "folder"),
+                                GlyphIcon(
+                                    m3.primaryContainer,
+                                    m3.onPrimaryContainer,
+                                    symbol = "folder",
+                                    style = a.symbolStyle(),
+                                ),
                             ) {
                                 if (isDock(f.page)) {
                                     if (a.looks.dockOn) a.dock.snapTo(dockIndex(f.page), animate = false)
@@ -2023,13 +1994,11 @@ class Drawer(private val a: MainActivity) {
         frequentRow.visibility = if (keys.isEmpty()) View.GONE else View.VISIBLE
         if (keys.isEmpty()) return
         val side = ((if (bottomBar) 12 else 8) * a.dp).toInt()
-        // Paged drawers lay their pages edge to edge; drop the row's side inset so its slots line up with the grid.
-        val appSide = if (style.paged) 0 else side
         frequentRow.addView(
             LinearLayout(a).apply {
                 // Shortcuts alone still get their chips: a fresh install, or every app set to Don't suggest.
                 if (apps.isEmpty()) visibility = View.GONE
-                setPaddingRelative(appSide, (8 * a.dp).toInt(), appSide, (8 * a.dp).toInt())
+                setPaddingRelative(side, (8 * a.dp).toInt(), side, (8 * a.dp).toInt())
                 clipToPadding = false // a top badge pokes into the padding
                 // Empty slots keep each icon in its grid column.
                 for (i in 0 until gridCols) addView(
@@ -2262,7 +2231,7 @@ class Drawer(private val a: MainActivity) {
                 IconView(
                     a,
                     a.getString(R.string.search_web_for, e.query),
-                    GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, symbol = "globe"),
+                    GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, symbol = "globe", style = a.symbolStyle()),
                     iconStyle,
                     badgeStyle,
                     "",
@@ -2271,7 +2240,13 @@ class Drawer(private val a: MainActivity) {
                 IconView(
                     a,
                     e.name,
-                    e.photo ?: GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, text = e.name.take(1).uppercase()),
+                    e.photo
+                        ?: GlyphIcon(
+                            m3.primaryContainer,
+                            m3.onPrimaryContainer,
+                            text = e.name.take(1).uppercase(),
+                            style = a.symbolStyle(),
+                        ),
                     iconStyle,
                     badgeStyle,
                     "",

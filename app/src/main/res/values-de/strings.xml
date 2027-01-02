@@ -2,7 +2,7 @@
 <resources>
     <string name="a11y_menu">Menü</string>
     <string name="about">Über</string>
-    <string name="about_text">Ein Startbildschirm ohne Netzwerkzugriff: keine Werbung, keine Analyse, kein Tracking. Alles bleibt auf deinem Gerät.</string>
+    <string name="about_text">Ein lokaler Startbildschirm: keine Werbung, Analyse oder Tracking. Die Bildschirmfreigabe ist optional und bleibt in deinem lokalen WLAN; alles andere bleibt auf diesem Gerät.</string>
     <string name="accent_amoled">AMOLED-Schwarz (Hintergrundbildfarben auf Schwarz)</string>
     <string name="accent_appliance">Appliance (warmes Grau, Signalorange)</string>
     <string name="accessibility_title">Bedienungshilfen-Dienst aktivieren</string>
@@ -488,7 +488,7 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="restore_auto_confirm">Layout und Einstellungen durch die automatische Sicherung vom %1$s ersetzen?</string>
     <string name="restore">Wiederherstellen</string>
     <string name="import_launcher_backup">Aus anderem Launcher importieren</string>
-    <string name="perm_intro">Vulcan geht nie online. Mit diesen Berechtigungen kann Vulcan mehr. Jede davon wird erst wirksam, wenn du sie in den Android-Einstellungen erteilst.</string>
+    <string name="perm_intro">Diese Berechtigungen erlauben MiniPad mehr, und jede wird erst wirksam, nachdem du sie in den Android-Einstellungen erteilst. Die Bildschirmfreigabe bleibt in deinem lokalen WLAN und läuft nur, wenn du sie startest.</string>
     <string name="perm_count">%1$d von %2$d erlaubt</string>
     <string name="perm_notifications">Benachrichtigungszugriff</string>
     <string name="perm_notifications_info">Badges sowie Benachrichtigungen im Menü bei langem Drücken</string>
@@ -664,7 +664,7 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="review_row_widgets">Widgets</string>
     <plurals name="review_columns"><item quantity="one">%1$d Spalte</item><item quantity="other">%1$d Spalten</item></plurals>
     <plurals name="review_items_count"><item quantity="one">%1$d Element</item><item quantity="other">%1$d Elemente</item></plurals>
-    <string name="welcome_tagline">Ein Startbildschirm ohne Internetzugriff. Alles, was Vulcan tut, bleibt auf deinem Telefon.</string>
+    <string name="welcome_tagline">Ein lokaler Startbildschirm. Keine Werbung oder Tracking; die optionale Bildschirmfreigabe bleibt in deinem lokalen WLAN. Nichts anderes verlässt dein Telefon.</string>
     <string name="welcome_begin">Loslegen</string>
     <string name="welcome_fresh">Neu anfangen</string>
     <string name="welcome_import">Aus anderem Launcher importieren</string>
@@ -791,7 +791,7 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="tab_private_fixed">Immer nach dem Tab „Alle Apps“</string>
     <string name="work_paused">Arbeitsprofil pausiert</string>
     <string name="work_resumed">Arbeitsprofil aktiviert</string>
-    <string name="glanceStyle_theme">Groß in Appliance und MiniPad Glass, bei anderen Themes nur das Datum</string>
+    <string name="glanceStyle_theme">Groß im Appliance-Theme, bei anderen Themes nur das Datum</string>
     <plurals name="restore_missing">
         <item quantity="one">%1$d Symbol wurde ausgelassen: Die zugehörige App ist nicht installiert. Stelle die Sicherung erneut wieder her, sobald sie installiert ist.</item>
         <item quantity="other">%1$d Symbole wurden ausgelassen: Die zugehörigen Apps sind nicht installiert. Stelle die Sicherung erneut wieder her, sobald sie installiert sind.</item>

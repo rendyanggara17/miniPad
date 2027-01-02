@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Android Launcher With No Internet Permission — Vulcan Audit</title>
-<meta name="description" content="Every Android permission Vulcan requests, why it is needed, when it is asked, and how to verify zero INTERNET permission on any release APK with aapt2.">
+<title>Vulcan/MiniPad Permissions Audit — Local-First, Opt-In Screen Share</title>
+<meta name="description" content="Every Android permission Vulcan/MiniPad requests, why it is needed, when it is asked, and how to verify them with aapt2. MiniPad uses INTERNET only for opt-in local Wi-Fi Screen share, optional PACKAGE_USAGE_STATS only for local Screen Time, and the local Health page adds no permission.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://vulcanlauncher.dev/permissions">
 <meta property="og:site_name" content="Vulcan">
-<meta property="og:title" content="Android Launcher With No Internet Permission — Vulcan Audit">
+<meta property="og:title" content="Vulcan/MiniPad Permissions Audit — Local-First, Opt-In Screen Share">
 <meta property="og:description" content="Privacy as a property of the manifest: every permission Vulcan uses is documented, opt-in where possible, and verifiable with aapt2.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://vulcanlauncher.dev/permissions">
@@ -18,8 +18,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Vulcan Android launcher permissions audit and offline privacy verification">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Android Launcher With No Internet Permission — Vulcan Audit">
-<meta name="twitter:description" content="Every Android permission Vulcan uses, when each is requested, and how to independently verify zero INTERNET permission.">
+<meta name="twitter:title" content="Vulcan/MiniPad Permissions Audit — Local-First, Opt-In Screen Share">
+<meta name="twitter:description" content="Every Android permission Vulcan/MiniPad uses, when each is requested, and how to verify them with aapt2.">
 <meta name="twitter:image" content="https://vulcanlauncher.dev/og-card.png">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -36,7 +36,7 @@
       "@type": "WebPage",
       "@id": "https://vulcanlauncher.dev/permissions#webpage",
       "url": "https://vulcanlauncher.dev/permissions",
-      "name": "Android Launcher With No Internet Permission — Vulcan Audit",
+      "name": "Vulcan/MiniPad Permissions Audit — Local-First, Opt-In Screen Share",
       "inLanguage": "en",
       "isPartOf": { "@id": "https://vulcanlauncher.dev/#website" },
       "breadcrumb": { "@id": "https://vulcanlauncher.dev/permissions#breadcrumb" },
@@ -46,10 +46,10 @@
       "@type": "TechArticle",
       "@id": "https://vulcanlauncher.dev/permissions#article",
       "mainEntityOfPage": { "@id": "https://vulcanlauncher.dev/permissions#webpage" },
-      "headline": "Vulcan Privacy & Permissions Audit: An Offline Android Launcher with No Internet Permission",
-      "description": "Complete manifest audit of every Android permission Vulcan uses, opt-in feature controls, and how to verify zero INTERNET permission with aapt2.",
+      "headline": "Vulcan/MiniPad Privacy & Permissions Audit: A Local-First Android Launcher with Opt-In Screen Share",
+      "description": "Complete manifest audit of every Android permission Vulcan/MiniPad uses, opt-in feature controls, and how to verify them with aapt2.",
       "datePublished": "2026-12-10",
-      "dateModified": "2026-12-10",
+      "dateModified": "2026-12-31",
       "inLanguage": "en",
       "image": ["https://vulcanlauncher.dev/og-card.png"],
       "author": { "@type": "Person", "name": "Krishnanunni R", "url": "https://github.com/krishnanunnir" },
@@ -136,7 +136,7 @@
   <div class="wrap page-hero">
     <p class="kicker">Manifest-enforced privacy</p>
     <h1>Privacy by manifest, not by promise.</h1>
-    <p class="lede">Vulcan does not declare Android's <code>INTERNET</code> permission. The operating system itself prevents the app from opening network connections, and optional permissions stay off until you turn on the feature that needs them.</p>
+    <p class="lede">Upstream Vulcan does not declare Android's <code>INTERNET</code> permission. The MiniPad fork declares it for the opt-in local Wi-Fi <strong>Screen share</strong> session, which starts only after you tap Start and approve Android's screen-capture prompt, and the optional <strong>Huawei Health Kit sync</strong> uses the bundled official HMS Core Health Kit library (which adds <code>ACCESS_NETWORK_STATE</code>) only after AppGallery Connect is configured, Huawei ID scopes are authorized and you start a sync. The optional <code>PACKAGE_USAGE_STATS</code> special app-op powers local <strong>Screen Time</strong> and stays off until you enable Usage access in Android settings; the optional <code>SYSTEM_ALERT_WINDOW</code> special access powers touch-through <strong>Screen comfort</strong> dim/warmth overlays and stays off until you allow Display over other apps; the optional <code>WRITE_SETTINGS</code> special access lets the Quick Controls brightness slider change the system screen brightness and stays off until you allow Modify system settings. The local <strong>Health</strong> page and optional Health home widget read Zepp's exported on-device health receiver directly only when opened/refreshed or when the widget first appears/resumes with stale data/taps Refresh; they add no permission, no service, no network request and no Health Connect connection. Upstream has no remote servers, ads, analytics, or telemetry, and MiniPad adds none. Optional permissions stay off until you turn on the feature that needs them.</p>
     <div class="actions">
       <a class="pill go" href="download">Download &amp; verify APK</a>
       <a class="pill" href="privacy">Formal privacy policy</a>
@@ -147,7 +147,7 @@
   <section id="table">
     <div class="wrap">
       <h2>Every Android permission Vulcan can request</h2>
-      <p class="intro">Nothing outside this table exists in Vulcan's manifest, and there is no <code>INTERNET</code> or <code>ACCESS_NETWORK_STATE</code> permission.</p>
+      <p class="intro">Nothing outside this table exists in Vulcan's manifest. The MiniPad fork adds <code>INTERNET</code>, <code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_MEDIA_PROJECTION</code>, and <code>POST_NOTIFICATIONS</code> for the opt-in local Wi-Fi Screen share, the special app-op <code>PACKAGE_USAGE_STATS</code> only for the opt-in local Screen Time, the optional special access <code>SYSTEM_ALERT_WINDOW</code> for the opt-in Screen comfort / Ebook greyscale presets in Quick Controls below, the optional special access <code>WRITE_SETTINGS</code> for the opt-in Quick Controls brightness slider, and the existing one-time ADB <code>WRITE_SECURE_SETTINGS</code> grant. The official HMS Core Health Kit library bundled for the opt-in Huawei Health Kit sync adds <code>ACCESS_NETWORK_STATE</code> in the merged manifest and is used only when configured and authorized. The local <strong>Health</strong> page and Health home widget add no permission of their own (only package queries for Zepp and Huawei Health).</p>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
@@ -204,14 +204,44 @@
               <td><code>BIND_ACCESSIBILITY_SERVICE</code></td>
             </tr>
             <tr>
+              <th scope="row">Screen comfort dim / warmth &amp; Ebook greyscale (MiniPad)</th>
+              <td class="v">Off until you allow <strong>Display over other apps</strong> for Nexora Launcher (the Quick Controls card and Settings → Permissions explain it). Touch-through launcher-process-local overlay windows only while the process is alive; no service, notification, polling, sensor, or screen reading. Ebook greyscale additionally needs the one-time ADB <code>WRITE_SECURE_SETTINGS</code> grant; without it the toggle shows an ADB setup dialog and changes nothing.</td>
+              <td><code>SYSTEM_ALERT_WINDOW</code>, <code>WRITE_SECURE_SETTINGS</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Brightness slider in Quick Controls (MiniPad)</th>
+              <td class="v">Off until you allow <strong>Modify system settings</strong> for Nexora Launcher (Quick Controls explains it and opens the system page; Settings → Permissions also has a row). Dragging the brightness slider writes only Android's system screen brightness and switches brightness mode to manual; no other settings are changed and no service or background access is used. Without access the slider is disabled and changes nothing.</td>
+              <td><code>WRITE_SETTINGS</code></td>
+            </tr>
+            <tr>
               <th scope="row">Hiding the status bar clock on home</th>
-              <td class="v">Never granted automatically; only if you explicitly run <code>adb shell pm grant dev.vulcanlauncher android.permission.WRITE_SECURE_SETTINGS</code>.</td>
+              <td class="v">Never granted automatically; only if you explicitly run <code>adb shell pm grant dev.vulcanlauncher android.permission.WRITE_SECURE_SETTINGS</code>. The same one-time grant also lets the opt-in Ebook greyscale preset switch Android's global hardware monochrome color correction.</td>
               <td><code>WRITE_SECURE_SETTINGS</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Screen Time / App Analytics (MiniPad)</th>
+              <td class="v">Off until you enable Usage access for MiniPad in Android settings (the panel and Settings → Permissions explain it). Read on-device only when the panel opens or resumes on return; totals stay in memory, nothing is stored or sent, and no background service or polling runs.</td>
+              <td><code>PACKAGE_USAGE_STATS</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Local Wi-Fi Screen share (MiniPad)</th>
+              <td class="v">Off until Start in Settings → Screen share plus Android screen-capture consent (and Android 13+ notification permission). Visible-notification foreground service only while active; serves a random-token local viewer on private IPv4 addresses, nothing sent to the internet or saved; local HTTP is unencrypted.</td>
+              <td><code>INTERNET</code>, <code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_MEDIA_PROJECTION</code>, <code>POST_NOTIFICATIONS</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Health (MiniPad, direct Zepp read)</th>
+              <td class="v">Reads recent activity, sleep, heart summaries and the latest body measurements only when Settings → Health opens or Refresh is tapped, or when the optional Health home widget first appears, resumes with data older than five minutes, or its Refresh is tapped, by sending explicit read-only ordered broadcasts to Zepp's exported on-device receiver (<code>getProfile</code> supplies the latest body measurement; no history/trend is claimed). Results stay in memory for the Settings session or launcher process; no account, Health Connect, Huawei Health write, network request, service, background work or storage is used. The Export button only shares a locally built summary after an explicit tap via Android's share sheet. Huawei Health's own gated data is not read or written; the page explains this limitation and only offers an Open Huawei Health launch row.</td>
+              <td>None (local app-to-app broadcast; package <code>&lt;queries&gt;</code> for Zepp and Huawei Health only)</td>
+            </tr>
+            <tr>
+              <th scope="row">Huawei Health Kit sync (MiniPad, opt-in)</th>
+              <td class="v">Off until AppGallery Connect configuration is present, Huawei ID extended authorization grants the requested Health Kit read/write scopes, and you start sync while the screen is awake and unlocked. Uses the official HMS Core Health Kit SDK to write only the selected health metrics; failed writes stay in a local app-private retry queue. Without configuration it shows Setup needed and makes no authorization/data request. Huawei Health's data is never read or written directly.</td>
+              <td><code>ACCESS_NETWORK_STATE</code> (added by the HMS Health Kit SDK); HMS Core authorization/network flows only after opt-in</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="note">App shortcuts only require Vulcan to be your chosen default home app. Manifest <code>&lt;queries&gt;</code> entries only let Vulcan discover installed apps, widget providers, icon packs, shortcut creators, and voice/web search targets.</p>
+      <p class="note">App shortcuts only require Vulcan to be your chosen default home app. Manifest <code>&lt;queries&gt;</code> entries only let Vulcan discover installed apps, widget providers, icon packs, shortcut creators, and voice/web search targets. MiniPad's local Screen share, Screen Time, Screen comfort/Ebook and no-permission Health page justifications and opt-in behavior are documented in <code>docs/PERMISSIONS.md</code>. Ebook greyscale changes Android's global display color correction, so it is not confined to the launcher—turn it off in Quick Controls or Android accessibility settings when finished.</p>
     </div>
   </section>
 
@@ -220,14 +250,14 @@
       <h2>Verify the APK yourself in 10 seconds</h2>
       <p>You never have to take a privacy policy on faith. Download the latest release APK from GitHub or F-Droid and inspect its declared permissions with Android's <code>aapt2</code> tool:</p>
       <pre><code>aapt2 dump permissions vulcan-launcher.apk</code></pre>
-      <p>Check the output: <code>android.permission.INTERNET</code> is not there. You can also inspect <a href="https://github.com/krishnanunnir/vulcan-launcher/blob/main/app/src/main/AndroidManifest.xml">AndroidManifest.xml on GitHub</a> or check the signing-key fingerprint on the <a href="download">download and verification page</a>.</p>
+      <p>For upstream Vulcan, check the output: <code>android.permission.INTERNET</code> is not there. MiniPad's fork declares <code>INTERNET</code> for opt-in local Wi-Fi Screen share and the optional HMS Health Kit sync, adds the optional <code>PACKAGE_USAGE_STATS</code> special app-op for local Screen Time (off until you enable Usage access), and the official HMS Health Kit library contributes <code>ACCESS_NETWORK_STATE</code>; its direct Zepp Health page and widget add no permission. You can also inspect <a href="https://github.com/krishnanunnir/vulcan-launcher/blob/main/app/src/main/AndroidManifest.xml">AndroidManifest.xml on GitHub</a> or check the signing-key fingerprint on the <a href="download">download and verification page</a>.</p>
     </div>
   </section>
 
   <section id="wont-do">
     <div class="wrap">
       <h2>What Vulcan refuses to build</h2>
-      <p class="intro">Staying offline is a product commitment, not a temporary phase. Vulcan will never ship features that require network access:</p>
+      <p class="intro">Upstream Vulcan stays offline as a product commitment. MiniPad keeps its own code local-first and limits network use to the opt-in local Wi-Fi Screen share and the optional HMS Health Kit sync described above; it will never add these remote/collection features:</p>
       <div class="card-grid">
         <div class="card">
           <h3>No feeds, ads, or analytics</h3>
@@ -235,7 +265,7 @@
         </div>
         <div class="card">
           <h3>No accounts or cloud sync</h3>
-          <p>No sign-in, no cloud backup server, no remote weather API, and no self-updater. Backups are plain JSON files saved wherever you choose; updates come from F-Droid or Obtainium.</p>
+          <p>MiniPad itself has no sign-in, no cloud backup server, no remote weather API, and no self-updater. Its optional Settings profile header / Huawei Account area only opens Huawei's own Huawei ID system page on supported Huawei devices; the circular avatar is a bundled owner-supplied image (no account or photo data is read) and MiniPad does not read or store account data. Backups are plain JSON files saved wherever you choose; updates come from F-Droid or Obtainium.</p>
         </div>
       </div>
     </div>
@@ -246,8 +276,8 @@
       <h2>Privacy &amp; permissions FAQ</h2>
       <div class="faq">
         <details open>
-          <summary>How can I verify Vulcan has no INTERNET permission?</summary>
-          <p>Run <code>aapt2 dump permissions vulcan-launcher.apk</code> on any release APK, check the Permissions section on F-Droid, or open Android Settings → Apps → Vulcan → Permissions. <code>INTERNET</code> is absent.</p>
+          <summary>How can I verify Vulcan's permissions, including MiniPad's local Screen share, Screen Time and Health page?</summary>
+          <p>Run <code>aapt2 dump permissions vulcan-launcher.apk</code> on any release APK, check the Permissions section on F-Droid, or open Android Settings → Apps → Vulcan → Permissions. Upstream Vulcan has no <code>INTERNET</code>; MiniPad declares it for opt-in local Wi-Fi Screen share and the optional HMS Health Kit sync (whose official library adds <code>ACCESS_NETWORK_STATE</code>), and uses the optional <code>PACKAGE_USAGE_STATS</code> special app-op only for local Screen Time; the local Health page and widget add no permission, detailed in <code>docs/PERMISSIONS.md</code>.</p>
         </details>
         <details>
           <summary>Can Vulcan's accessibility service read my screen or keystrokes?</summary>
@@ -255,7 +285,7 @@
         </details>
         <details>
           <summary>How does web search work if Vulcan has no internet access?</summary>
-          <p>When you tap web search in the drawer, Vulcan simply passes your query to Android's default browser or search app via a standard Android intent. Vulcan itself never makes a network request.</p>
+          <p>When you tap web search in the drawer, Vulcan simply passes your query to Android's default browser or search app via a standard Android intent. Vulcan itself never makes a network request; MiniPad's own network use is limited to the opt-in local Wi-Fi Screen share, and the bundled HMS Health Kit SDK can use HMS Core authorization/network only for the opt-in Health Kit sync once configured and authorized.</p>
         </details>
         <details>
           <summary>Why does Vulcan optionally ask for approximate location?</summary>
@@ -291,7 +321,7 @@
     <div class="footer-grid">
       <div class="footer-col">
         <h3>Vulcan</h3>
-        <p style="margin:0;max-width:34ch;">Open-source Android home screen under 1&nbsp;MB. Zero third-party libraries, zero network permissions, MIT license.</p>
+        <p style="margin:0;max-width:34ch;">Open-source Android home screen under 1&nbsp;MB. Zero third-party libraries, local-first; INTERNET only for opt-in local Wi-Fi Screen share. MIT license.</p>
       </div>
       <div class="footer-col">
         <h3>Nova &amp; Guides</h3>

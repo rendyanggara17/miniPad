@@ -25,6 +25,9 @@ class EntryActivity : Activity() {
         /** The icon shortcut "Default home app" (shortcuts.xml). */
         const val HOME_SETTINGS = "dev.vulcanlauncher.action.HOME_SETTINGS"
 
+        /** Screen share notification tap: open Settings on the active local share page. */
+        const val ACTION_OPEN_SCREEN_SHARE = "dev.vulcanlauncher.action.OPEN_SCREEN_SHARE"
+
         private val OPEN_NAME = Regex("open-[0-9a-f-]+\\.tmp")
         private val clearedOnStart = java.util.concurrent.atomic.AtomicBoolean(false)
 
@@ -95,6 +98,7 @@ class EntryActivity : Activity() {
         if (savedInstanceState != null) return finish()
         when (intent.action) {
             Intent.ACTION_APPLICATION_PREFERENCES -> openSettings(applicationContext, "", null)
+            ACTION_OPEN_SCREEN_SHARE -> openSettings(applicationContext, "ScreenShare", null)
             HOME_SETTINGS -> {
                 if (!startFirst(*homeSettingsIntents())) toast(getString(R.string.no_app_handles))
                 finish()

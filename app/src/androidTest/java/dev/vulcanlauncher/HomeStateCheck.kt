@@ -16,8 +16,10 @@ import android.widget.TextView
 import dev.vulcanlauncher.home.CellLayout
 import dev.vulcanlauncher.home.OverlayKind
 import dev.vulcanlauncher.home.openFolder
+import dev.vulcanlauncher.home.showAnalytics
 import dev.vulcanlauncher.home.showNow
 import dev.vulcanlauncher.home.showOverview
+import dev.vulcanlauncher.home.showQuickControls
 import dev.vulcanlauncher.home.showResize
 import dev.vulcanlauncher.icons.IconView
 import dev.vulcanlauncher.model.App
@@ -125,6 +127,8 @@ class HomeStateCheck(private val test: Instrumentation) {
                         a.showResize(v.parent as CellLayout, action, v, 1, 1)
                     },
                 OverlayKind.NOW to { a.showNow(slide = false) },
+                OverlayKind.ANALYTICS to { a.showAnalytics(slide = false) },
+                OverlayKind.QUICK to { a.showQuickControls(slide = false) },
                 OverlayKind.MENU to { a.homeMenus.showPopup(a.views.getValue(action), action) },
             )
 

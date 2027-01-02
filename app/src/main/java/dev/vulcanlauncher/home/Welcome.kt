@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -60,7 +62,8 @@ import dev.vulcanlauncher.ui.withAlpha
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-// First run: a short guided flow on the brand's charcoal. The sun rises, then one idea per step: hello, make Vulcan
+// First run: a short guided flow on the brand's charcoal. The Nexora mark draws in, then one idea per step: hello, make
+// Vulcan
 // the home app (only when it isn't), and bring a layout over or start fresh. Shown once, on a fresh install.
 
 /** In Store.data: true from a fresh install until the user picks how to begin. */
@@ -284,9 +287,9 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             a.store.data.getString(WELCOME_STEP, "")!!.let { saved ->
                 steps.indexOf(saved).takeIf { it >= 0 } ?: if (saved.isEmpty()) 0 else steps.indexOf("setup")
             }
-    private val sunSize = px(300f)
-    private val sun = SunriseView(a, risen = steps[at] != "hello")
-    private val sunArea = View(a)
+    private val markSize = px(300f)
+    private val mark = NexoraMarkView(a, risen = steps[at] != "hello")
+    private val markArea = View(a)
     private val stage = FrameLayout(a)
     private var topInset = 0
     private var area = 0
@@ -309,11 +312,11 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         tag = WELCOME
         setBackgroundColor(CHARCOAL)
         isClickable = true // nothing reaches home under it
-        addView(sun, LayoutParams(sunSize, sunSize, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        addView(mark, LayoutParams(markSize, markSize, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         addView(
             LinearLayout(a).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(sunArea, LinearLayout.LayoutParams(-1, 0))
+                addView(markArea, LinearLayout.LayoutParams(-1, 0))
                 addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
             },
             LayoutParams(minOf(resources.displayMetrics.widthPixels, px(460f)), -1, Gravity.CENTER_HORIZONTAL),
@@ -326,20 +329,20 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         }
         val first = build(steps[at])
         stage.addView(first)
-        // The hello waits for the sunrise; a later step (a restart midway, the import's rebuild) eases in.
+        // The hello waits for the mark; a later step (a restart midway, the import's rebuild) eases in.
         if (ValueAnimator.areAnimatorsEnabled()) {
             hide(first)
-            if (steps[at] == "hello") sun.onRise = { reveal(first, 650) } else post { reveal(first, 60) }
+            if (steps[at] == "hello") mark.onRise = { reveal(first, 650) } else post { reveal(first, 60) }
         }
     }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
-        place(animate = false) // the sun's place, before its first frame
+        place(animate = false) // the mark's place, before its first frame
         post { place(animate = false) } // and the room under it: a size set during this layout pass would be dropped
     }
 
-    /** The sun's room at the top: large for the hello, then small above each step's title. */
+    /** The mark's room at the top: large for the hello, then small above each step's title. */
     private fun place(animate: Boolean) {
         if (height == 0) return
         val hello = steps[at] == "hello"
@@ -349,17 +352,17 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         areaAnim?.cancel()
         fun set(v: Int) {
             area = v
-            sunArea.layoutParams = sunArea.layoutParams.apply { height = v }
-            sun.translationY = v * (if (hello) 0.6f else 0.62f) - sunSize / 2f + (if (hello) 0f else px(8f).toFloat())
+            markArea.layoutParams = markArea.layoutParams.apply { height = v }
+            mark.translationY = v * (if (hello) 0.6f else 0.62f) - markSize / 2f + (if (hello) 0f else px(8f).toFloat())
         }
         if (!animate || !ValueAnimator.areAnimatorsEnabled()) {
             set(target)
-            sun.scaleX = scale
-            sun.scaleY = scale
+            mark.scaleX = scale
+            mark.scaleY = scale
             return
         }
         val from = area
-        val fromScale = sun.scaleX
+        val fromScale = mark.scaleX
         areaAnim =
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = 640
@@ -368,8 +371,8 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                     val f = it.animatedValue as Float
                     set((from + (target - from) * f).roundToInt())
                     val s = fromScale + (scale - fromScale) * f
-                    sun.scaleX = s
-                    sun.scaleY = s
+                    mark.scaleX = s
+                    mark.scaleY = s
                 }
                 start()
             }
@@ -431,7 +434,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 }
             addView(
                 android.widget.ImageView(a).apply {
-                    setImageDrawable(Symbol("check", CHARCOAL, px(16f)))
+                    setImageDrawable(Symbol("check", CHARCOAL, px(16f), a.symbolStyle()))
                     scaleType = android.widget.ImageView.ScaleType.CENTER
                     background =
                         GradientDrawable().apply {
@@ -615,7 +618,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             val glyph =
                 if (key == "drawerStyle") mapOf("grid" to "apps", "list" to "sort", "pages" to "carousel")[value]
                 else null
-            if (glyph != null) setImageDrawable(Symbol(glyph, CHARCOAL, px(18f)))
+            if (glyph != null) setImageDrawable(Symbol(glyph, CHARCOAL, px(18f), a.symbolStyle()))
             // Vulcan's own signal orange; Black keeps the wallpaper's colour on black.
             else if (key == "accent" && value != "system" && value != "wallpaper")
                 setImageDrawable(
@@ -1018,7 +1021,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         tag = null
         isClickable = false
         stage.animate().alpha(0f).setDuration(180).start()
-        sun.animate().alpha(0f).scaleX(sun.scaleX * 0.8f).scaleY(sun.scaleY * 0.8f).setDuration(260).start()
+        mark.animate().alpha(0f).scaleX(mark.scaleX * 0.8f).scaleY(mark.scaleY * 0.8f).setDuration(260).start()
         animate()
             .alpha(0f)
             .scaleX(1.08f)
@@ -1034,29 +1037,48 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
 }
 
 /**
- * The sunset logo drawn straight onto the charcoal, in its fixed brand colours, with the warm light it gives off. On
- * first show the horizon draws out from the middle and the sun rises from behind it, lighting the room. Geometry is the
+ * The Nexora mark drawn straight onto the charcoal, in its fixed brand colours: a white rounded N with an aqua spark
+ * and a cool azure glow. The N path draws itself in on first show and the spark settles in beside it. Geometry is the
  * launcher icon's (ic_launcher_foreground.xml).
  */
-class SunriseView(private val a: VulcanActivity, risen: Boolean) : View(a) {
+class NexoraMarkView(private val a: VulcanActivity, risen: Boolean) : View(a) {
     private var p = if (risen || !ValueAnimator.areAnimatorsEnabled()) 1f else 0f
     private var played = p == 1f
-    /** Runs as the sun starts to rise (the words follow it). */
+    /** Runs as the mark starts to draw (the words follow it). */
     var onRise: (() -> Unit)? = null
-    private val sun = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SIGNAL }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val horizon =
+    private val mark =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFE9E7E2.toInt()
+            color = 0xFFFFFFFF.toInt()
             style = Paint.Style.STROKE
             strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
         }
+    private val spark = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF9BEEFF.toInt() }
+    private val path =
+        Path().apply {
+            moveTo(35f, 70f)
+            lineTo(35f, 42f)
+            lineTo(65f, 70f)
+            lineTo(65f, 42f)
+        }
+    private val sparkPath =
+        Path().apply {
+            moveTo(72f, 31.6f)
+            quadTo(72.8f, 35.2f, 76.4f, 36f)
+            quadTo(72.8f, 36.8f, 72f, 40.4f)
+            quadTo(71.2f, 36.8f, 67.6f, 36f)
+            quadTo(71.2f, 35.2f, 72f, 31.6f)
+            close()
+        }
+    private val measure = PathMeasure(path, false)
+    private val segment = Path()
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    // Once the window is in front: on a cold start Android's opening transition would otherwise hide the sunrise.
+    // Once the window is in front: on a cold start Android's opening transition would otherwise hide the draw-in.
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (hasWindowFocus()) play()
@@ -1090,41 +1112,50 @@ class SunriseView(private val a: VulcanActivity, risen: Boolean) : View(a) {
         // The icon's 108-unit canvas, its 72-unit visible circle across 54% of the view; the rest is room for the
         // light.
         val s = width * 0.54f / 72f
-        fun y(v: Float) = cy + (v - 54f) * s
-        val base = y(58.44f)
-        val sr = 23.92f * s
         val t = ((p - 0.15f) / 0.85f).coerceIn(0f, 1f)
-        val rise = 1 - (1 - t).pow(4) // a slow settle, not a pop
+        val appear = 1 - (1 - t).pow(4) // a slow settle, not a pop
 
-        // The light comes up with the sun.
-        if (rise > 0f) {
+        // The cool aurora glow comes up with the mark.
+        if (appear > 0f) {
             val r = width / 2f
             glow.shader =
                 RadialGradient(
                     cx,
-                    base,
+                    cy,
                     r,
                     intArrayOf(
-                        SIGNAL.withAlpha((26 * rise).roundToInt()),
-                        SIGNAL.withAlpha((8 * rise).roundToInt()),
+                        0xFF4CA8FF.toInt().withAlpha((54 * appear).roundToInt()),
+                        0xFF22D3C5.toInt().withAlpha((22 * appear).roundToInt()),
                         0,
                     ),
-                    floatArrayOf(0f, 0.5f, 1f),
+                    floatArrayOf(0f, 0.55f, 1f),
                     Shader.TileMode.CLAMP,
                 )
-            c.drawCircle(cx, base, r, glow)
+            c.drawCircle(cx, cy, r, glow)
         }
-        val drawn = 1 - (1 - (p / 0.4f).coerceIn(0f, 1f)).pow(3)
+        val drawn = 1 - (1 - (p / 0.55f).coerceIn(0f, 1f)).pow(3)
         if (drawn > 0.01f) {
-            horizon.strokeWidth = 5.06f * s
-            val half = 22.08f * s * drawn
-            c.drawLine(cx - half, y(66.72f), cx + half, y(66.72f), horizon)
+            segment.reset()
+            measure.getSegment(0f, measure.length * drawn, segment, true)
+            mark.strokeWidth = 7.5f * s
+            c.save()
+            c.translate(cx - 54f * s, cy - 54f * s)
+            c.scale(s, s)
+            c.drawPath(segment, mark)
+            c.restore()
         }
-        val sy = base + sr * 1.05f * (1 - rise)
-        c.save()
-        c.clipRect(0f, 0f, width.toFloat(), base)
-        c.drawArc(cx - sr, sy - sr, cx + sr, sy + sr, 180f, 180f, true, sun)
-        c.restore()
+        val sparkIn = ((p - 0.45f) / 0.55f).coerceIn(0f, 1f)
+        if (sparkIn > 0.01f) {
+            val e = 1 - (1 - sparkIn).pow(3)
+            c.save()
+            c.translate(cx, cy)
+            c.scale(s, s)
+            c.translate(18f, -18f)
+            c.scale(e, e)
+            c.translate(-72f, -36f)
+            c.drawPath(sparkPath, spark)
+            c.restore()
+        }
     }
 }
 

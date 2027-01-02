@@ -36,6 +36,7 @@ import dev.vulcanlauncher.ui.rounded
 import dev.vulcanlauncher.ui.text
 import dev.vulcanlauncher.ui.tick
 import dev.vulcanlauncher.ui.well
+import dev.vulcanlauncher.withChevron
 import kotlin.math.roundToInt
 
 /**
@@ -127,9 +128,14 @@ fun SettingsActivity.thumbRow(
             )
             layoutParams = LinearLayout.LayoutParams((48 * dp).roundToInt(), (36 * dp).roundToInt())
         }
-    return listItem(null, title, summary, trailing = box, onClick = onClick?.let { fn -> { fn() } }).apply {
-        isEnabled = onClick != null
-    }
+    return listItem(
+            null,
+            title,
+            summary,
+            trailing = if (onClick != null) withChevron(box) else box,
+            onClick = onClick?.let { fn -> { fn() } },
+        )
+        .apply { isEnabled = onClick != null }
 }
 
 /** Pattern #03: Tactile `− value +` stepper row for small exact integer settings (e.g. Pages 1–9, Dock pages 1–3). */
@@ -877,7 +883,7 @@ fun SettingsActivity.colorLinkRow(
         null,
         title,
         summary,
-        trailing = dot,
+        trailing = if (enabled) withChevron(dot) else dot,
         onClick =
             if (enabled) {
                 { pickColor(c, initial = currentValue, save = onPicked) }

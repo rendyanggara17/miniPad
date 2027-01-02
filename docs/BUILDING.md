@@ -87,14 +87,14 @@ F-Droid builds each version tag itself and checks it against the published APK, 
 
 ## Logo exports
 
-The approved sunset is shared by the app, settings and About, README, website, browser and Apple shortcuts, and store metadata. Its source is `app/src/main/res/drawable/ic_launcher_foreground.xml` with `ic_launcher_background.xml`. After editing those vectors, run `python3 tools/export-logo.py` (requires Pillow) to regenerate `docs/icon.svg`, `docs/icon.png`, `docs/favicon.ico`, `docs/apple-touch-icon.png`, and the Fastlane store icon together. The exports use the same central 72/108 crop as Android's adaptive icon; Android controls its native outer mask.
+The original Nexora mark (rounded white N plus aqua spark on the navy/azure/aqua gradient) is shared by the app, settings and About, README, website, browser and Apple shortcuts, and store metadata. Its source is `app/src/main/res/drawable/ic_launcher_foreground.xml` with `ic_launcher_background.xml`. After editing those vectors, run `python3 tools/export-logo.py` (requires Pillow) to regenerate `docs/icon.svg`, `docs/icon.png`, `docs/favicon.ico`, `docs/apple-touch-icon.png`, and the Fastlane store icon together. The exports use the same central 72/108 crop as Android's adaptive icon; Android controls its native outer mask.
 
 ## Project docs
 
 - [docs/ARCHITECTURE.md](ARCHITECTURE.md): how the code fits together.
 - [docs/nova-reference.md](nova-reference.md): a snapshot of what static analysis of Nova Launcher 8.9.4 found, including its backup format. Used as a reference only; no Nova code is used here.
 
-The contributor rules (no network, every permission justified in [PERMISSIONS.md](PERMISSIONS.md)) are in [CLAUDE.md](../CLAUDE.md).
+The contributor rules (offline by default; every permission justified in [PERMISSIONS.md](PERMISSIONS.md); the only network/foreground-service feature is MiniPad's opt-in local Wi-Fi Screen share, and the only usage-history access is its opt-in local Screen Time) are in [CLAUDE.md](../CLAUDE.md).
 
 ## Google Play
 

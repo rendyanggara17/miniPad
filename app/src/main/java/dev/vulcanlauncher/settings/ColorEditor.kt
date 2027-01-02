@@ -16,6 +16,7 @@ import dev.vulcanlauncher.model.Choice
 import dev.vulcanlauncher.model.allTabName
 import dev.vulcanlauncher.model.choiceOf
 import dev.vulcanlauncher.model.takesAlpha
+import dev.vulcanlauncher.navChevron
 import dev.vulcanlauncher.panel
 import dev.vulcanlauncher.showPage
 import dev.vulcanlauncher.ui.COLOR_ROLES
@@ -79,6 +80,7 @@ fun SettingsActivity.colorsLink(): View {
         getString(R.string.custom_colors),
         if (day + night == 0) resources.getQuantityString(R.plurals.custom_colors_set, 0, 0)
         else getString(R.string.custom_colors_day_night, day, night),
+        trailing = navChevron(),
     ) {
         showPage(COLORS)
     }

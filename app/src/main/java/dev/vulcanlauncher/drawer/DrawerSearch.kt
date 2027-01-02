@@ -287,7 +287,7 @@ internal class DrawerSearch(private val a: MainActivity, private val m3: dev.vul
     }
 
     private fun glyph(symbol: String? = null, text: String? = null) =
-        GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, text, symbol)
+        GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, text, symbol, a.symbolStyle())
 
     /**
      * A quick answer as the first result: a sum or a conversion (tap to copy it), a timer or alarm, a number to call, a

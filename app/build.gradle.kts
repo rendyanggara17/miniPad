@@ -18,6 +18,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+if (file("agconnect-services.json").exists()) {
+    apply(plugin = "com.huawei.agconnect")
+}
+
 abstract class FilterL10nResTask : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -424,6 +428,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation("com.huawei.hms:health:6.11.0.303")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303") // real org.json for JVM tests; Android supplies its own at runtime
     testImplementation("net.sf.kxml:kxml2:2.3.0") // an XmlPullParser for JVM tests of icon-pack parsing; Android has its own

@@ -11,13 +11,19 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Outlined icons in the Material Symbols style, drawn on a 24-unit grid with round 2-unit strokes. Drawn here (not
- * copied from an icon font) so the APK carries no third-party assets.
+ * Outlined icons in the Material Symbols style, drawn on a 24-unit grid with round strokes. Drawn here (not copied from
+ * an icon font) so the APK carries no third-party assets. [style] selects an original drawing variant (Outline or
+ * Bold); the geometry stays the same 24-unit grid.
  */
-class Symbol(private val name: String, private val color: Int, private val size: Int) : Drawable() {
+class Symbol(
+    private val name: String,
+    private val color: Int,
+    private val size: Int,
+    private val style: SymbolStyle = SymbolStyle.OUTLINE,
+) : Drawable() {
     private val paint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            strokeWidth = 2f
+            strokeWidth = this@Symbol.style.strokeWidth
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
@@ -50,7 +56,7 @@ class Symbol(private val name: String, private val color: Int, private val size:
 
     private fun dot(x: Float, y: Float, r: Float = 1.7f) {
         fill()
-        c.drawCircle(x, y, r, paint)
+        c.drawCircle(x, y, r * style.dotScale, paint)
     }
 
     private fun rect(l: Float, t: Float, r: Float, b: Float, rad: Float, filled: Boolean = false) {
@@ -98,6 +104,7 @@ class Symbol(private val name: String, private val color: Int, private val size:
         canvas.scale(bounds.width() / 24f, bounds.height() / 24f)
         paint.color = color
         paint.alpha = (color ushr 24) * opacity / 255
+        paint.strokeWidth = style.strokeWidth
         // The back arrow points the way back: right in right-to-left languages.
         if (name == "back" && layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) canvas.scale(-1f, 1f, 12f, 12f)
         when (name) {
@@ -187,11 +194,115 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 line(7f, 7f, 17f, 7f)
                 dot(12f, 14.5f, 1.2f)
             }
+            "controls" -> {
+                line(4f, 7f, 7f, 7f)
+                circle(9.5f, 7f, 2.5f)
+                line(12f, 7f, 20f, 7f)
+                line(4f, 12f, 12f, 12f)
+                circle(14.5f, 12f, 2.5f)
+                line(17f, 12f, 20f, 12f)
+                line(4f, 17f, 7f, 17f)
+                circle(9.5f, 17f, 2.5f)
+                line(12f, 17f, 20f, 17f)
+            }
+            "volume" -> {
+                poly(4f, 9.5f, 8f, 9.5f, 12.5f, 5.5f, 12.5f, 18.5f, 8f, 14.5f, 4f, 14.5f, close = true)
+                arc(10f, 8f, 19f, 16f, -55f, 110f)
+                arc(10f, 4.5f, 23f, 19.5f, -55f, 110f)
+            }
+            "vibrate" -> {
+                rect(8.5f, 4f, 15.5f, 20f, 2.2f)
+                line(4.5f, 8f, 4.5f, 10f)
+                line(4.5f, 14f, 4.5f, 16f)
+                line(19.5f, 8f, 19.5f, 10f)
+                line(19.5f, 14f, 19.5f, 16f)
+                line(2.2f, 10.5f, 2.2f, 13.5f)
+                line(21.8f, 10.5f, 21.8f, 13.5f)
+            }
+            "mute" -> {
+                poly(3.5f, 9.5f, 7f, 9.5f, 11.5f, 5.5f, 11.5f, 18.5f, 7f, 14.5f, 3.5f, 14.5f, close = true)
+                line(15f, 9.5f, 20.5f, 15f)
+                line(20.5f, 9.5f, 15f, 15f)
+            }
+            "wifi" -> {
+                arc(2f, 8f, 22f, 28f, 225f, 90f)
+                arc(6f, 12f, 18f, 24f, 225f, 90f)
+                dot(12f, 18f, 1.5f)
+            }
+            "bluetooth" -> poly(7f, 7.5f, 17f, 16.5f, 12f, 21f, 12f, 3f, 17f, 7.5f, 7f, 16.5f)
+            "plane" ->
+                poly(
+                    12f,
+                    3f,
+                    13.5f,
+                    9f,
+                    21f,
+                    13f,
+                    21f,
+                    15.5f,
+                    13.5f,
+                    13.5f,
+                    13.5f,
+                    18.5f,
+                    16.5f,
+                    20.5f,
+                    16.5f,
+                    22f,
+                    12f,
+                    20.5f,
+                    7.5f,
+                    22f,
+                    7.5f,
+                    20.5f,
+                    10.5f,
+                    18.5f,
+                    10.5f,
+                    13.5f,
+                    3f,
+                    15.5f,
+                    3f,
+                    13f,
+                    10.5f,
+                    9f,
+                    close = true,
+                )
+            "battery" -> {
+                rect(2.5f, 7f, 18f, 17f, 3f)
+                line(21f, 10.5f, 21f, 13.5f)
+                rect(5.5f, 10f, 10f, 14f, 1f, filled = true)
+            }
+            "timer" -> {
+                circle(12f, 13.5f, 8f)
+                poly(12f, 13.5f, 12f, 9f)
+                line(9.5f, 2.5f, 14.5f, 2.5f)
+                line(12f, 2.5f, 12f, 5.5f)
+            }
+            "calculator" -> {
+                rect(5f, 2.5f, 19f, 21.5f, 3f)
+                line(8f, 6.5f, 16f, 6.5f)
+                for (y in listOf(11.5f, 15f, 18.5f)) {
+                    dot(8.5f, y, 1.15f)
+                    dot(12f, y, 1.15f)
+                    dot(15.5f, y, 1.15f)
+                }
+            }
+            "cast" -> {
+                rect(2.5f, 4f, 21.5f, 17f, 2.5f)
+                line(8f, 20.5f, 16f, 20.5f)
+                line(12f, 17f, 12f, 20.5f)
+                line(9.5f, 12.5f, 14.5f, 7.5f)
+                poly(10.5f, 7.5f, 14.5f, 7.5f, 14.5f, 11.5f)
+            }
             "bolt" -> poly(13f, 3f, 5f, 14f, 12f, 14f, 11f, 21f, 19f, 10f, 12f, 10f, close = true)
             "image" -> {
                 rect(3f, 4f, 21f, 20f, 3f)
                 circle(8.5f, 9.5f, 1.5f)
                 poly(3f, 17f, 9f, 11.5f, 13f, 15f, 16f, 12.5f, 21f, 17f)
+            }
+            "screen" -> {
+                rect(2.5f, 4f, 21.5f, 17f, 2.5f)
+                line(8f, 20.5f, 16f, 20.5f)
+                line(12f, 17f, 12f, 20.5f)
             }
             "carousel" -> {
                 rect(7f, 4f, 17f, 20f, 2f)
@@ -346,6 +457,24 @@ class Symbol(private val name: String, private val color: Int, private val size:
                     )
                 }
             }
+            "brightness" -> {
+                circle(12f, 12f, 5f)
+                for (k in 0 until 8) {
+                    val t = Math.toRadians(k * 45.0 + 22.5)
+                    line(
+                        12 + 7.5f * cos(t).toFloat(),
+                        12 + 7.5f * sin(t).toFloat(),
+                        12 + 9.5f * cos(t).toFloat(),
+                        12 + 9.5f * sin(t).toFloat(),
+                    )
+                }
+            }
+            "chart" -> {
+                line(4f, 20f, 20f, 20f)
+                line(7f, 17f, 7f, 12f)
+                line(12f, 17f, 12f, 6f)
+                line(17f, 17f, 17f, 9f)
+            }
             "briefcase" -> {
                 rect(3f, 7f, 21f, 20f, 2f)
                 poly(9f, 7f, 9f, 4f, 15f, 4f, 15f, 7f)
@@ -423,6 +552,60 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 circle(12f, 12f, 9f)
                 c.drawOval(RectF(8f, 3f, 16f, 21f), paint.apply { style = Paint.Style.STROKE })
                 line(3f, 12f, 21f, 12f)
+            }
+            "heart" ->
+                path {
+                    moveTo(12f, 20.5f)
+                    cubicTo(6f, 16f, 3f, 13f, 3f, 9f)
+                    cubicTo(3f, 6.2f, 5.2f, 4.5f, 7.6f, 4.5f)
+                    cubicTo(9.5f, 4.5f, 11f, 5.6f, 12f, 7.2f)
+                    cubicTo(13f, 5.6f, 14.5f, 4.5f, 16.4f, 4.5f)
+                    cubicTo(18.8f, 4.5f, 21f, 6.2f, 21f, 9f)
+                    cubicTo(21f, 13f, 18f, 16f, 12f, 20.5f)
+                    close()
+                }
+            "pulse" -> {
+                path {
+                    moveTo(12f, 20.5f)
+                    cubicTo(6f, 16f, 3f, 13f, 3f, 9f)
+                    cubicTo(3f, 6.2f, 5.2f, 4.5f, 7.6f, 4.5f)
+                    cubicTo(9.5f, 4.5f, 11f, 5.6f, 12f, 7.2f)
+                    cubicTo(13f, 5.6f, 14.5f, 4.5f, 16.4f, 4.5f)
+                    cubicTo(18.8f, 4.5f, 21f, 6.2f, 21f, 9f)
+                    cubicTo(21f, 13f, 18f, 16f, 12f, 20.5f)
+                    close()
+                }
+                poly(6.4f, 11.4f, 9.1f, 11.4f, 10.5f, 8.7f, 12.6f, 14.2f, 14f, 11.4f, 17.6f, 11.4f)
+            }
+            "flame" ->
+                path {
+                    moveTo(12f, 21f)
+                    cubicTo(7.8f, 21f, 5f, 18.1f, 5f, 14.4f)
+                    cubicTo(5f, 11.1f, 7.2f, 9f, 9.1f, 5.6f)
+                    cubicTo(9.8f, 4.4f, 10.7f, 3.3f, 12f, 3f)
+                    cubicTo(12.1f, 5.4f, 13.3f, 6.9f, 14.6f, 8.5f)
+                    cubicTo(16.3f, 10.5f, 19f, 12.1f, 19f, 14.9f)
+                    cubicTo(19f, 18.4f, 16f, 21f, 12f, 21f)
+                    close()
+                }
+            "steps" -> {
+                fun footprint(cx: Float, top: Float, tilt: Float) {
+                    canvas.save()
+                    canvas.rotate(tilt, cx, 12f)
+                    paint.style = Paint.Style.FILL
+                    canvas.drawOval(RectF(cx - 2.5f, top, cx + 2.5f, top + 6.3f), paint)
+                    canvas.drawOval(RectF(cx - 1.7f, top + 8.3f, cx + 1.7f, top + 12.2f), paint)
+                    canvas.restore()
+                }
+                footprint(8f, 4.1f, -14f)
+                footprint(16f, 7.5f, 14f)
+            }
+            "bed" -> {
+                line(3.5f, 19f, 3.5f, 6f)
+                line(3.5f, 13.8f, 20.5f, 13.8f)
+                line(20.5f, 13.8f, 20.5f, 19f)
+                line(3.5f, 16.8f, 20.5f, 16.8f)
+                rect(6f, 10.6f, 10.6f, 13.4f, 1.2f)
             }
             else -> dot(12f, 12f, 4f)
         }

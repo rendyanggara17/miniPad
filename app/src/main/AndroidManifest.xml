@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No INTERNET permission on purpose: nothing can leave the device. -->
+<!-- Local-first personal super app. INTERNET is used only by the opt-in local Wi-Fi Screen share session, which
+     serves a temporary page on the local network; the Health page reads Zepp on-device with no extra permission.
+     MiniPad has no remote server, ads, analytics, or telemetry. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Local Wi-Fi screen share (Settings → Screen share), active only after the user starts a session and approves
+         Android's screen-capture prompt. See docs/PERMISSIONS.md. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Swipe down on home opens the notification shade. -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
@@ -20,8 +29,21 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- "Hide clock": can only be granted from a computer (adb shell pm grant), never by the app itself. -->
+    <!-- Screen comfort (Quick Controls): the optional display-over-other-apps special access lets the launcher draw a
+         touch-through dim/warm overlay. Off until the user allows it in Android settings. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Brightness slider in Quick Controls: Android special app access ("Modify system settings"), off until the user
+         allows it in Android settings; writes only the system screen brightness while the user drags the slider. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- "Hide clock" and Ebook greyscale: can only be granted from a computer (adb shell pm grant), never by the app itself. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
+
+    <!-- Optional Screen Time: Android's special Usage Access app-op, off until the user enables it in system settings.
+         MiniPad reads local foreground events only while the Screen Time panel is open and sends nothing off-device. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
 
     <!-- Lets us see launchable apps without QUERY_ALL_PACKAGES. -->
@@ -65,6 +87,9 @@
         </intent>
         <package android:name="com.google.android.youtube" />
         <package android:name="app.revanced.android.youtube" />
+        <!-- Health page: Zepp's exported local health-export receiver (read-only) and the source apps it can open. -->
+        <package android:name="com.huami.watch.hmwatchmanager" />
+        <package android:name="com.huawei.health" />
     </queries>
 
     <application
@@ -172,6 +197,13 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Local Wi-Fi screen share: foreground only during an explicit user-started session, with a visible
+             notification and Stop action, and stopped when the system revokes capture or the session ends. -->
+        <service
+            android:name=".share.ScreenShareService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
 
         <!-- Screen lock, recents and power menu actions. Off until the user enables it in accessibility settings. -->
         <service

@@ -23,8 +23,9 @@ fun dockIndex(page: Int) = -1 - page
 /**
  * One thing placed on a home page, the dock or inside a folder: an app (pkg/cls/user), a widget (widgetId), a pinned
  * shortcut (pkg + shortcutId), a launcher action (action), an activity shortcut (pkg/cls + action "activity"), the
- * clock (action "clock") or a folder (children). A widget's children are the other widgets stacked with it. [w] and [h]
- * are in grid cells, except a Now page widget card's [h]: its height in NOW_CARD_STEPs, 1 for the widget's own.
+ * clock (action "clock"), the Health widget (action "health") or a folder (children). A widget's children are the other
+ * widgets stacked with it. [w] and [h] are in grid cells, except a Now page widget card's [h]: its height in
+ * NOW_CARD_STEPs, 1 for the widget's own.
  */
 /** [Item.action] of an imported widget's spot. */
 const val WIDGET_SLOT = "widgetSlot"
@@ -63,8 +64,12 @@ data class Item(
     val isClock
         get() = action == "clock"
 
+    /** The launcher-local Health widget (in-memory Zepp summary, tap opens Settings → Health). */
+    val isHealth
+        get() = action == "health"
+
     val isAction
-        get() = action.isNotEmpty() && action != "activity" && !isClock && !isWidgetSlot
+        get() = action.isNotEmpty() && action != "activity" && !isClock && !isHealth && !isWidgetSlot
 
     /** An imported widget's spot, waiting for a new widget from provider [pkg]/[cls] (see BackupImport). */
     val isWidgetSlot
@@ -72,7 +77,7 @@ data class Item(
 
     /** Keeps its own size when moved, and never goes in the dock or a folder. */
     val isBlock
-        get() = isWidget || isClock || isWidgetSlot
+        get() = isWidget || isClock || isHealth || isWidgetSlot
 
     /** A plain app icon: can be merged into folders. */
     val isApp
@@ -1004,17 +1009,7 @@ private val LEGACY_CARD_DATA_KEYS = setOf("cards", "cardParams", "cardState")
 
 /** data keys whose stored string value is JSON (not plain user text like allTabName). */
 private val JSON_DATA_KEYS =
-    setOf(
-        "hidden",
-        "favourites",
-        "groups",
-        "custom",
-        "launches",
-        "unsuggested",
-        "drawerOrder",
-        "nowCustom",
-        "minipadLibraryKnown",
-    )
+    setOf("hidden", "favourites", "groups", "custom", "launches", "unsuggested", "drawerOrder", "nowCustom")
 
 /** data keys read with getBoolean, which throws on text: on every start, for a hand-edited "hideWorkTab": "on". */
 val DATA_FLAGS =

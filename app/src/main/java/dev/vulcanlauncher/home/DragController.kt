@@ -922,8 +922,8 @@ class DragController(private val a: MainActivity) {
         val moving = asItem(payload)
         if (moving == null && asChild(payload) == null) return null
         val toDock = isDock(cell.page)
-        // Clocks stay on home pages; widgets and widget slots can live in the 1-row dock (#146).
-        if (toDock && moving?.isClock == true) return null
+        // Clocks and the Health widget stay on home pages; widgets and widget slots can live in the 1-row dock (#146).
+        if (toDock && (moving?.isClock == true || moving?.isHealth == true)) return null
         val (w, h) = dropSpan(moving, toDock, a.sub, cell.cols, cell.rows)
         val (gx, gy) = cell.toGrid(px, py)
         val x = (gx - w / 2f + 0.5f).toInt().coerceIn(0, maxOf(0, cell.cols - w))
